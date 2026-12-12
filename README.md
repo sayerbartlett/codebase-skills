@@ -98,36 +98,39 @@ the requested scope. If you only want a plan, leave both off.
 
 ## Architecture map
 
-```mermaid
-flowchart TD
-    U["You choose the goal and delivery mode"] --> D["Driver · the model you launched"]
-    D --> S["Simplify · find unnecessary complexity"]
-    D --> B["Brainstorm · solve a known problem"]
-    S --> P["Driver measures and proposes a plan"]
-    B --> P
-    P -.-> C["Council · challenge the plan"]
-    C -.-> A["Driver checks the evidence and decides"]
-    P --> A
-    A -->|Assessment or plan only| R["Report and save state"]
-    A -->|Implementation requested| I["Driver implements and tests"]
-    I -.-> V["Review · check the actual changes"]
-    V -.-> F["Driver verifies findings and outcomes"]
-    I --> F
-    F -->|More work needed| I
-    F -->|Verified| L["Local commits"]
-    L -->|Full Stop| H["Hand off for inspection"]
-    L -->|Full Send| T["Push, deploy and verify"]
+The model you start with is the **driver**. You choose where it stops.
+
+```text
+                    You
+                     │
+                  Driver
+        ┌────────────┴────────────┐
+    Simplify                 Brainstorm
+        └────────────┬────────────┘
+                     │
+                   Plan        ←── Council
+                     │
+              Driver decides   ──→ Report only
+                     │
+             Implement & test
+                     │
+                  Verify       ←── Review
+                     │
+                  Commit
+        ┌────────────┴────────────┐
+    Full Stop                 Full Send
+   Keep local          Push, deploy & verify
 ```
 
-The map shows the two main planning paths. A known task can go straight
-to implementation. Dotted arrows show where the driver brings in another
-perspective. Council challenges a proposal. Review examines what actually
-changed. Both also work on their own.
+**Council** challenges the plan. **Review** checks the actual changes.
+The driver tests their claims and decides what to change. If a check fails,
+the driver fixes the issue and verifies it again before committing.
+Simplify requires an independent review of the combined changes before
+implementation is complete.
 
-The driver checks each important claim against code, tests or measurements.
-One reproducible failure outweighs several approvals. A substantial
-Simplify implementation requires an independent cumulative review before
-completion, even if individual low-risk steps needed no outside help.
+Simplify and Brainstorm stop at a report by default. Add Full Stop or
+Full Send to implement the plan. If you already know what to build, you
+can use either delivery mode directly.
 
 ## What changes when you switch models?
 
