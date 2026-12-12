@@ -1,0 +1,8 @@
+# Projects
+
+Paths are relative to this file. Update the examples to match your checkouts.
+
+| Project | Local path | Remote | Purpose |
+|---|---|---|---|
+| Example web app | `../web` | `your-account/web` | Browser client |
+| Example service | `../api` | `your-account/api` | Application API |

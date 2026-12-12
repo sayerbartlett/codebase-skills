@@ -1,0 +1,60 @@
+---
+name: review
+description: Independently check an implemented change or cumulative diff for bugs, regressions and unnecessary complexity. Supports named reviewers and bounded follow-up. Use council for plans.
+---
+
+# Review
+
+The launching model owns the verdict. Standalone review is read-only unless
+fixes are requested. During implementation, use the caller's edit authority.
+This skill never commits, pushes or deploys.
+
+## Establish exactly what changed
+
+Read the request, repo rules and `git status --short`. Identify the original
+base, task paths, untracked files and any unrelated edits. Review the scoped
+`git diff HEAD -- <paths>` plus new files for uncommitted work. For a series
+use `git diff <original-base> -- <paths>` plus new files, accounting separately
+for pre-existing edits and unrelated commits. Inspect renames, deletions and
+callers. If mixed ownership is unclear, do not edit or include others' work.
+Record scope, diff size, checks run and any existing failures. Check the diff
+yourself first. Reproduce concerns when safe. Never claim unrun checks.
+
+## Get independent criticism
+
+Use [reviewer selection and transport](../council/references/reviewers.md).
+Honor requests like `$review with Fable`, `$review with Opus and Fable`,
+`$review with Sol` or `$review with Neon`. Default to one correctness reviewer.
+Add architecture review for materially changed boundaries or a broad final
+assessment. Batch related work. Use one brief per reviewer and snapshot.
+
+Give the reviewer the exact scope and diff command, new files, goal,
+exclusions, evidence and remaining uncertainty. Ask them to read surrounding
+code, find concrete counterexamples, broken callers, data loss, regressions
+and avoidable complexity. Ask for stable finding IDs, file and line, impact,
+reproduction or proof, smallest remedy and verdict. Skip cosmetic nits.
+For a Simplify run supply the behavior inventory and original comparison
+point. Check interactions across waves, including removed code and tests.
+
+## Decide
+
+Verify every material finding. Severity follows demonstrated consequences,
+including rare cases with serious impact. Reject unsupported claims with
+evidence. Record disagreement. Never waive a real regression for a vote.
+
+- For review only, report prioritized findings and remaining gaps. Do not
+  apply fixes, write files or change tests. Keep the record in the reply.
+- With edit authority, resolve confirmed in-scope problems with the smallest
+  change. Re-run proof and inspect the revised diff. Flag unrelated issues
+  separately. Do not broaden the task to satisfy a reviewer.
+- Up to three rounds total per snapshot and its fixes. Follow up only on
+  unresolved material findings or changed logic. Send prior IDs, evidence,
+  decisions and the delta. Reuse completed reviews of identical scope.
+  Stop early when settled. If the final logic is unreviewed or a material
+  issue remains unresolved, report the gap and hold affected delivery.
+  A substantiated rejection by the driver closes a finding.
+
+Report actual reviewers, rounds, scope, before/after size, findings fixed or
+declined, checks, and unresolved risks. Distinguish the driver's conclusion
+from each reviewer's verdict. Record [reviewer value](../council/references/memory.md).
+If independent review is unavailable, provide your own findings labeled as such.

@@ -1,0 +1,16 @@
+# Working across projects
+
+Read [the project index](repos.md) to locate a project. Resolve relative paths
+from this repository. Confirm the target root and read its instructions,
+working tree status and build commands before making changes.
+
+Keep project-specific work in its own checkout. Apply the user's current
+instructions to each task. Never assume that permission to release one
+project applies to any other project.
+
+## Shared preferences
+
+- Explain user-visible effects and the evidence for them.
+- Keep secrets, production data and credentials out of this repository.
+- Record conventions shared by multiple projects here. Keep each project's
+  test commands and release instructions in that project's own documentation.

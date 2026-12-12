@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brainstorm"
+  short_description: "Measure a problem and plan the smallest effective fix"
+  default_prompt: "Use $brainstorm to investigate this problem and recommend a plan."

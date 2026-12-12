@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full Stop"
+  short_description: "Prove, review, and commit locally without pushing"
+  default_prompt: "Use $full-stop to get this committed and ready for me to push."

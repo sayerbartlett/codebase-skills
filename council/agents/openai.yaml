@@ -1,0 +1,4 @@
+interface:
+  display_name: "Council"
+  short_description: "Challenge a plan with targeted independent advice"
+  default_prompt: "Use $council to challenge this plan and weigh the evidence."

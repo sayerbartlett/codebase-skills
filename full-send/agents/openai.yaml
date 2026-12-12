@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full Send"
+  short_description: "Plan, build, review, and deploy to production unattended"
+  default_prompt: "Use $full-send to take this live in production. I am not watching this thread."

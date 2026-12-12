@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review"
+  short_description: "Check changes independently for regressions and excess code"
+  default_prompt: "Use $review to check the current change and report findings without editing it."
