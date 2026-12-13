@@ -32,7 +32,39 @@ verified repo tool or explicit inventory. Keep definitions stable, including
 renames. Do not compare different coverage as savings. File counts alone
 cannot establish dead code, duplication, readability or behavior.
 
-## Four investigations
+## Judge feasibility
+
+For each measurable goal, record the workload, start and finish, baseline,
+target, gap, assumptions and confidence. Use realistic user actions, including
+bulk operations where supported. Separate deliberate stress cases. For a
+broad goal list every material workflow, including those without a baseline.
+Measure missing cases when authorized, or name the specific missing access,
+fixture or observation. Keep the original target even if you estimate a
+different attainable range.
+
+Estimate the best possible effect of each idea on the whole outcome. For
+time, remove its cost on paper and recompute the longest dependency chain,
+including parallel branches. For other goals bound how much of the measured
+cost the change can affect. Test the assumptions behind any apparent floor.
+Classify each target early and revisit it when evidence changes.
+
+| Judgment | Evidence needed |
+|---|---|
+| Achievable | A measured result or a supported path fits the budget. Only a verified result counts as achieved. |
+| Challenging | A plausible path could meet the target but substantial work or proof remains. |
+| Architecture-dependent | The current design prevents success. Identify the changeable constraint and a replacement to test. |
+| Infeasible under current constraints | An unavoidable bound or required guarantee rules out the target. Show the calculation or contradiction and what would have to change. |
+| Undetermined | Evidence cannot distinguish the cases yet. Name the smallest check that could. |
+
+For example, a required external acknowledgment with a guaranteed minimum
+of 20 ms rules out a 1 ms end-to-end target while that contract holds.
+A 20 ms delay introduced by the app invites redesign. A 20 ms sample alone
+proves neither. If the target is ruled out, explain it promptly. Identify
+the best useful improvement within scope. Pursue it when implementation is
+authorized unless the user made the threshold a condition of doing the work.
+Keep any hard acceptance gate intact.
+
+## Investigations
 
 **Structural.** Map import boundaries, fan-in, cycles, dependency ownership,
 obsolete migrations and adapters, abandoned flags, wrappers, conflicting
@@ -65,11 +97,41 @@ of truth and competing conventions a maintainer must understand. Show one
 specific example of how a proposed design shortens that path. Explain where
 extra separation reduces risk.
 
+**Development and operations.** Follow a routine edit through setup, build,
+test and delivery, and a failure through diagnosis, retry and recovery.
+Identify repeated work, fragile manual steps, conflicting instructions and
+obsolete compatibility paths. Separate necessary safeguards from friction.
+Use local evidence or a walkthrough where a live action would be unsafe.
+
+## Investigate the hard cases
+
+For a broad assessment, look across active workflows as well as unused code.
+Follow the most promising leads beyond counts. Check past edits or incidents
+when available. Where must a maintainer remember to change two things? Can
+two writers disagree? Which state, ordering rule or exception makes that hard
+to fix? Show the current and proposed path for one realistic change. Count
+what actually gets easier, including any new coordination the proposal adds.
+
+For example, two writers might build the same record but handle retries
+differently. Trace when each checks for an existing record and which effects
+precede that check. Try sharing the common construction while keeping retry
+decisions with each caller. Specify how to compare fresh writes, replay,
+partial failure and ordering. Keep separate rules when their contracts differ.
+Assessment stops at the proof plan. Authorized implementation tests it.
+
 ## Challenge the design
 
-Sketch the simplest clean-slate design for the same requirements. Compare
-it to the actual system. Use differences to identify incremental changes.
-Prefer retaining a complex boundary when the simpler alternative loses a
-guarantee. Require measured justification for a redesign. Rank by demonstrated
-impact, reach, confidence, effort and regression risk. Include a do-nothing
-option, testable rejection criteria and remaining essential complexity.
+For each material source of cost or complexity, identify the guarantee it
+provides and who depends on it. Starting from those requirements, compare
+keeping it, improving it in place, eliminating the work and replacing the
+representation, ownership or sequence. Would you still build this layer
+if starting today? For example, could an existing index answer the question
+that currently requires rebuilding thousands of rows?
+
+Rank alternatives on the same terms. Consider end-to-end impact, reach,
+confidence, implementation and proof effort, ongoing operational burden,
+migration, rollback and risk. Include new work shifted to readers, retries
+or cleanup. A large redesign can rank first. Give the cheapest experiment
+that could rule it out, the most dangerous counterexample and a reversible
+first step. Distinguish guarantees required by callers from implementation
+choices that can change safely.

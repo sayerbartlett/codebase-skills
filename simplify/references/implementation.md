@@ -9,7 +9,8 @@ success, boundary, failure and recovery paths. Examples include permissions,
 rounding and dates, ordering, API and file formats, persistence and upgrades,
 offline reconciliation, retries, concurrency and partial failures.
 
-Run existing checks before edits. Add characterization tests against the
+Run relevant checks before edits. Reuse baseline tests that can detect the
+specific regression. Fill gaps with characterization tests against the
 original implementation. Where feasible show a deliberate mismatch is
 detected using a disposable fixture. Capture representative sanitized inputs
 and expected outputs. Freeze time, random seeds and dependencies as needed.
@@ -22,15 +23,31 @@ keyboard behavior and accessibility where affected. Control nondeterminism
 and inspect every unexplained difference. Test speed and resource use with
 the same workloads and account for measurement noise. Document justified
 internal differences such as fewer queries with identical returned data.
-If protection is insufficient, improve it or defer the affected change.
+
+For a complex change, first isolate a decision or transformation small enough
+to compare. Run old and proposed paths on the same representative inputs,
+including cases where callers diverge. Check stored state, operation order,
+errors and side effects as well as return values. A smaller extraction may
+preserve an important distinction that a wholesale merger would erase.
+
+For a replacement, test the smallest slice that could invalidate the design
+before extending it. Compare old and new readers and writers across upgrade,
+in-flight work and rollback. Inject failure on either side of confirmation.
+Check which result becomes visible, when it becomes current, which error wins
+and whether retries still recover. Moving validation past success, omitting
+a capacity check or returning stale data changes the contract. Keep designs
+that require a different contract as explicit alternatives for the owner.
 
 ## Work in reversible waves
 
-Choose by dependency and risk. A typical order is confirmed dead code,
-duplicate logic, local abstractions and UI, domain logic, state ownership,
-architectural boundaries, then remaining measured operational costs.
-Skip empty waves. Start each with the expected gain, affected inventory
-items, proof commands, rollback point and stop criteria.
+Choose by value, dependency and risk. Batch related low-risk cleanup.
+Separate consequential changes at useful rollback points. For each wave
+record the gain, affected cases, proof commands and stop criteria. Capture
+the exact starting state of affected paths, including uncommitted work,
+so your edits can be removed independently. Match proof to the failure
+mode. Removing an unused helper may need a caller search, build and focused
+tests. Changing a shared writer also needs evidence for retries, concurrent
+updates and stored results where applicable.
 
 Never compress syntax, remove useful explanations, merge unrelated modules,
 create generic frameworks, shift code into dependencies or generated files,
@@ -41,25 +58,117 @@ appropriate when it removes a demonstrated maintenance burden.
 
 After each wave replay the affected cases against the original baseline,
 run relevant checks and inspect the diff. Verify the expected simplification
-actually occurred. On regression, isolate and repair or undo only your
-own affected change. Recheck. Defer a change if risk exceeds value. Apply
-[Review](../../review/SKILL.md) to consequential waves before committing.
-Use the selected delivery mode for local checkpoints. Update state and
-remeasure. Reopen rejected ideas only on new evidence.
+actually occurred. Use [Review](../../review/SKILL.md) before consequential
+checkpoints. Combine questions for the same reviewer and snapshot. The
+final wave review can cover the cumulative diff and challenge stopping in
+one pass. Retain required project gates. Reuse valid evidence for unchanged
+code and assumptions. Record each verified checkpoint and remeasure.
+
+Recalculate the remaining gap against the original goal. Update the
+[feasibility judgment](measurement.md#judge-feasibility) and roadmap.
+Follow the limiting step. Account for slower cases, added resource cost,
+work moved to the next operation and overlapping gains. If an idea fails,
+try an independent alternative or another workflow.
+
+## Test a different design
+
+When local improvements fall short or their combined upper bound cannot
+meet the goal, challenge the structure that creates the cost. Start with
+the guarantee callers need. Consider eliminating the work, changing its
+representation, or moving responsibility while keeping that guarantee.
+
+Choose the strongest plausible alternative. State which result would rule
+it out. If reasoning and existing evidence cannot settle it, run the smallest
+safe, reversible experiment now. For example, replay representative inputs
+through a disposable replacement reader and writer in isolated storage.
+Compare the original and candidate on matched workloads and measure the
+whole journey, including downstream costs. A local prototype can settle
+a design question even when deploying or migrating would need permission.
+Respect the current authority for each action.
+
+If the experiment holds up, carry it through implementation and the same
+behavior, compatibility and rollback checks as any other wave. Remove
+failed or inconclusive experiments safely. When evidence rules out one
+design, reassess the remaining options. Rejecting a design settles only
+that design.
+
+## When proof stalls
+
+- Diagnose the first failure. Distinguish an existing failure, a broken
+  test setup, an actual change in behavior and a gap in the comparison.
+  Try a materially different approach when safe, such as isolating the
+  shared step or adding a missing boundary case.
+- Default to the initial attempt plus at most two targeted retries per
+  unresolved obstacle in this run. Each retry needs a new hypothesis and a
+  check that can settle it. Stop sooner when no safe alternative remains,
+  evidence stops improving or a user limit is reached. Do not spend retries
+  on a proven limit. Changing labels, splitting the same problem, resuming
+  or passing it to another model never resets the budget. Reopen an
+  exhausted obstacle only with materially new evidence or changed constraints.
+- On unexplained differences, exhausted proof or no meaningful improvement,
+  undo only the unverified edits from that attempt. Compare with the saved
+  starting state and rerun affected checks. Protect user work and verified
+  checkpoints. If restoration is ambiguous or fails, stop dependent work,
+  report the exact state and hold delivery. Never reset the checkout, rewrite
+  history, lower a test threshold or accept changed behavior to finish.
+- Save the attempted approaches, decisive evidence, remaining uncertainty
+  and what would enable another attempt. Continue unrelated verified work.
+  Distinguish a rejected experiment from an unmet requested outcome. Keep
+  incomplete work out of commits and never ship a partial run. Ask only for
+  a real decision, missing authority or essential input. A focused follow-up
+  should have a new approach or new evidence to pursue.
+
+## Decide whether to stop
+
+Check the original request against the latest measurements. Keep each
+workflow's outcome separate from the status of its ideas. In the run
+record give each material opportunity a disposition and decisive evidence.
+
+| Disposition | What closes the opportunity |
+|---|---|
+| Achieved | Implemented and verified against its stated outcome. |
+| Disproved | A test, counterexample or upper bound rules out the expected gain or safety claim. |
+| Infeasible | A proven constraint prevents this approach under the required guarantees. |
+| Blocked | A specific resource, authority or decision is missing after safe alternatives were checked. |
+| Exhausted | Bounded, distinct attempts stopped producing evidence or ran out of retries. Record the attempts, rollback and remaining uncertainty. |
+
+An untested lead remains open unless evidence already settles it. Continue
+if a safe, authorized measurement or experiment could materially change
+the result. A missing benchmark, a difficult migration or a passing test
+suite alone cannot close a missed goal. When a target is met, check
+remaining requested work. Avoid chasing
+minor gains beyond the request. Drop superseded or immaterial ideas with
+a reason. For open-ended cleanup, explain why the remaining gains no
+longer justify their costs.
+
+Ask an independent reviewer to challenge the stopping decision using the
+original request, workflow gaps, dispositions and evidence. Combine this
+with the cumulative review. If there is no diff, use an independent plan
+challenge for the decision. Ask which bound is really a design choice,
+which workflow is missing and what safe experiment could still matter.
+Check credible objections and resume work when warranted. Reuse reviews
+of unchanged evidence. If independent review is unavailable, disclose it
+and follow the selected mode's blocker rules.
+
+Stop when the requested outcomes are verified or the dispositions explain
+why no material authorized work remains. Report every miss, including a
+target still undetermined after exhausting proof. Never infer impossibility
+from a retry limit. A justified stop can still leave the objective unmet.
 
 ## Final comparison
 
 Compare the complete scoped change from the original state, including tests,
-new files, deleted behavior and interactions across commits. Run the full
+new files, deleted behavior and interactions across commits. Cover the full
 applicable suite, build, representative workflows, visual comparisons and
-performance checks again. Revisit the simpler paths for incorrect outcomes
-that were harder to spot originally. Replay new leads against the original
-and current versions with the same inputs. Update the [bug findings](record.md)
-and scorecard. Treat unexplained behavior differences as unresolved until
-investigated, even if the new outcome looks better. Obtain an independent
+performance checks on the final result. Rerun affected and integration checks,
+reusing valid results for unchanged paths. Revisit the simpler paths for
+incorrect outcomes that were harder to spot originally. Replay new leads
+against the original and current versions with the same inputs. Update the
+[bug findings](record.md) and scorecard. Investigate every unexplained
+difference, even if the new outcome looks better. Obtain an independent
 cumulative review before the final checkpoint. Ask for missed regressions,
-pre-existing defects and worthwhile remaining simplifications. For broad architectural work
-include a structural assessment. Resolve findings, repeat affected proof
-and reassess if material opportunities remain. Retain the original baseline
-throughout. Never call a run complete on partial or missing material proof.
+pre-existing defects and worthwhile remaining simplifications. For broad
+architectural work include a structural assessment. Resolve findings,
+repeat affected proof and reassess if material opportunities remain.
+Retain the original baseline throughout. Never call a run complete on partial or missing material proof.
 State what was verified and what remains unknown. No absolute guarantees.

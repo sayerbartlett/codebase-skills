@@ -1,4 +1,4 @@
 interface:
   display_name: "Simplify"
-  short_description: "Find and safely remove unnecessary complexity and cost"
-  default_prompt: "Use $simplify to assess this application and rank behavior-preserving improvements."
+  short_description: "Rethink complex designs and find safe performance gains"
+  default_prompt: "Use $simplify to assess this application, challenge its design and rank safe improvements."

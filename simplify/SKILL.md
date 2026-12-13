@@ -1,15 +1,18 @@
 ---
 name: simplify
-description: Assess or safely reduce application complexity, duplication, runtime cost and waste while preserving behavior. Use for a codebase or subsystem audit, architecture simplification or operational efficiency investigation. Assessment only by default.
+description: Assess codebase health, judge whether targets are feasible and safely simplify an application or subsystem. Use for codebase audits, duplication, maintainability, technical debt, architecture, development friction, performance and operating costs. Preserve behavior. Assessment only by default.
 ---
 
 # Simplify
 
 The launching model owns the work and decides. Seek the simplest maintainable
-implementation of the same application. Separate inherent requirements from
-complexity accumulated during development. Preserve behavior, appearance,
-data integrity, security, reliability and performance. Improve understanding,
-maintenance and operating costs. Treat line reduction as evidence, never a quota.
+way to meet the application's requirements. Question whether expensive
+work, storage, coordination and even whole subsystems need to exist.
+Give a redesign the same consideration as a local improvement. Preserve
+behavior, appearance, data integrity, security, reliability and performance.
+Make the system easier to understand, change and operate. Treat line
+reduction as evidence, never a quota.
+Give the user a plain-language verdict and scorecard **in chat** every time.
 
 ## Choose scope and authority first
 
@@ -36,23 +39,31 @@ maintenance and operating costs. Treat line reduction as evidence, never a quota
    contracts and fragile boundaries. Record the original revision and actual
    working state, including existing failures. No live writes.
 2. Follow [measurement and investigation](references/measurement.md).
-   Establish a baseline **before** proposing fixes. Use the same scope and
-   measurement methods throughout.
+   Establish a baseline **before** proposing fixes. Judge [feasibility](references/measurement.md#judge-feasibility)
+   for each measurable objective. Keep the scope and measures consistent.
+   For a substantial speed investigation or explicit model comparison,
+   use [independent discovery](references/discovery.md)
+   **before sharing any proposed fixes**. For routine cleanup skip that step.
 3. Look for likely bugs as you trace each workflow. Compare what callers,
    tests and documented rules expect with what actually happens. Check for
    lost updates, wrong units or boundaries, ignored errors and contradictory
    branches. Follow concrete leads within scope. Record [bug findings](references/record.md)
    separately from simplifications. A surprising result alone is a lead.
-4. Develop your own ranked roadmap. For each change give evidence, expected
-   benefit, dependencies, risks, proof, rollback and a reason to stop.
-   Include what to retain and why. Distinguish hypotheses from demonstrated
-   savings. Set a realistic reduction range only when evidence supports one.
+4. Rank your own options independently. Where discovery ran, check the
+   competing plans and combine the strongest supported ideas into one
+   roadmap. For each change give evidence, expected benefit, dependencies,
+   risks, proof, rollback and a reason to stop.
+   Rank structural gains in their own right. One owner for a rule, fewer
+   places to edit or fewer ways for a retry to go wrong can justify work
+   even with no speed, billing or line savings. Separate quick wins, deeper
+   work and complexity worth keeping. Label estimates and uncertainties.
+   Set a realistic reduction range only when evidence supports one.
 5. Use [Council](../council/SKILL.md) for targeted challenges. For broad
    work request architecture and correctness challenges, including the
    protection strategy. Apply Council's reviewer selection for the actual
-   driver. For narrow tasks scale to risk. Decide yourself.
-   In assessment mode return the baseline, prioritized plan, bug findings
-   and gaps here.
+   driver. Discovery generates alternatives. It cannot satisfy required
+   design or code reviews. For narrow tasks scale to risk. Decide yourself.
+   In assessment mode finish with the [chat report](references/record.md#chat-report).
 
 Pre-existing bugs are follow-up work, even under Full Send. Fix them only
 when separately requested, after the behavior-preserving comparison, with
@@ -66,8 +77,20 @@ Protect existing behavior before edits. Implement small reversible waves,
 verify and record each, then reassess the changed system. Reuse the same
 plan and reviews across execution skills. No separate preliminary rollout.
 
-Stop when no remaining material simplification offers a demonstrated benefit
-worth its cost and risk, after independently challenging that conclusion for
-substantial runs. Never chase a percentage. If blocked, distinguish incomplete
-work from diminishing returns. Finish the [report](references/record.md) and
-apply the selected delivery boundary.
+Treat an authorized goal as one run across all requested workflows. Prioritize
+the largest material opportunity in active code, even when easier wins are
+available. Reassess the gap after each verified checkpoint. If improvements
+in place fall short, [test a different design](references/implementation.md#test-a-different-design).
+Complexity calls for stronger proof. An unmeasured benefit can justify an
+experiment. Require evidence before adopting the change.
+
+Take the next safe, authorized step that could materially advance the goal
+in this run, including obtaining missing evidence. Do not defer that work
+to a suggested follow-up or ask for another invocation.
+Use the [retry and rollback rules](references/implementation.md#when-proof-stalls)
+when proof stalls. Continue independent work even if one path is blocked.
+
+Apply the [stopping check](references/implementation.md#decide-whether-to-stop)
+to every requested outcome. Require independent challenge of the stopping
+decision. Never weaken a guarantee to hit a number. Finish the
+[chat report](references/record.md#chat-report) and apply the selected delivery boundary.
