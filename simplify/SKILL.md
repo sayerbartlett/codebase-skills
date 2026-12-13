@@ -40,9 +40,11 @@ including after deployment. Keep the user's requested format if specified.
    contracts and fragile boundaries. Record the original revision and actual
    working state, including existing failures. No live writes.
 2. Load [project benchmarks](references/benchmarks.md) even on a fresh run.
-   Follow [measurement and investigation](references/measurement.md).
-   [Preserve the original baseline](references/benchmarks.md#preserve-the-starting-point)
-   and measure this run's starting state **before** proposing fixes.
+   Start every broad assessment with **What changed since the last run?**
+   [Compare the current project with prior evidence](references/benchmarks.md#what-changed-since-the-last-run).
+   On narrow runs limit this to the requested area and its dependencies.
+   [Measure](references/measurement.md) the entry state and refresh affected
+   benchmarks before ranking fixes. Preserve the original baseline.
    [Check coverage](references/benchmarks.md#check-coverage) against the
    current application. Set goals for uncovered areas and [reassess every
    open goal](references/benchmarks.md#reassess-open-goals), including on
@@ -130,7 +132,8 @@ Use 🟢, 🟡, 🔴 and ⚪ with plain-language labels. Show the tables for
 **codebase health**. Explain experiments, open issues, remaining opportunities,
 why work stopped and what was verified. Keep the report proportional to scope.
 
-Before sending, check the reply against the records. Every major area,
+Before sending, include **What changed since the last run?** separately
+from this run's gains. Check the reply against the records. Every major area,
 unmet goal and confirmed issue needs a visible outcome and reason. Separate
 new evidence from older results. A successful release cannot substitute for
 the scorecard. If the reply could describe the release without explaining

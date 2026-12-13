@@ -11,7 +11,7 @@ the following files as they become useful.
 | state.md | Goal, scope, baseline and checkpoint SHAs, active work, next action, links and blockers |
 | architecture.md | Workflows, ownership, integrations, clean-slate comparison |
 | behavior-inventory.md | Case, expected result and effects, protection, status, gaps |
-| baseline.md | This run's starting state, reproduction, environment, methods, failures and link to the permanent original |
+| baseline.md | Changes since the last run, affected workflows, refreshed entry measurements, reproduction, environment, methods, failures and link to the permanent original |
 | findings.md | ID, file and line, observed cause, measurement, alternative, expected gain, uncertainty |
 | bugs.md | Confirmed pre-existing defects, suspected problems and what to check next |
 | roadmap.md | Ordered IDs, dependencies, risks, proof, rollback and stop criteria |
@@ -90,6 +90,23 @@ evidence. Never mix delivery, test counts and stretch goals into one grade.
 Use totals only for an explicit, reconciled set. Count workflows separately
 from goals when one workflow has several targets.
 
+### What changed since the last run?
+
+Identify the prior checkpoint and this run's starting point. Summarize
+[intervening changes](benchmarks.md#what-changed-since-the-last-run) and
+how they changed the plan. Report new goals, reopened opportunities and
+affected measurements, including uncommitted changes when relevant.
+
+| Change before this run | Affected workflow | Evidence at entry | Decision |
+|---|---|---|---|
+| Shared parser replaced | Open document | 🟡 Remeasured at 1.3 s against a 1 s goal | Reopen and profile parsing |
+| New export format | Export | ⚪ Fixture unavailable under current permissions | Keep prior format separate |
+
+Give reasons for reuse and blockers for missing readings. If nothing
+material changed, say what was checked. On first use identify the new
+baseline and any missing coverage. Keep this section separate from credit
+for improvements below.
+
 ### What changed this run
 
 | Measure | At entry | Final | Change | Why it matters |
@@ -118,7 +135,7 @@ observation has no historical gain.
 |---|---:|---|---|
 | Build · required | ≤60 s | 56 s · measured this run | 🟢 Met by 4 s |
 | Build · stretch | ≤50 s | Same measurement | 🟡 6 s over |
-| Export · stretch | ≤2 s | 2.4 s · earlier version | ⚪ Stale after format change |
+| Export · stretch | ≤2 s | Unknown · 2.4 s on prior format | ⚪ New fixture unavailable |
 
 Cover **all** major in-scope workflows, including untouched ones and every
 open goal. Group comparable rows by area. Combine history and benchmark

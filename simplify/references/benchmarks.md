@@ -23,8 +23,9 @@ the following information.
   reproduction method and relevant environment.
 - Original baseline, goal, source, rationale and binding requirements.
 - Previous and latest comparable results, gap to goal, verdict, confidence,
-  date, revision and evidence link. Keep failed or inconclusive observations
-  separate. Reused evidence is a recheck, never another sample.
+  date, revision, relevant uncommitted changes and evidence link. Keep
+  failed or inconclusive observations separate. Reuse preserves the
+  measurement's actual date and revision and adds no sample.
 - Remaining constraint, experiments already tried and what would justify
   reopening them. Append a short dated history of material changes.
 
@@ -62,6 +63,41 @@ cumulative change. For elapsed time use `100 × (original - current) / original`
 for percentage reduction with a positive baseline. Never add successive
 percentages or attribute intervening work to Simplify. A first observation
 has no trend. Show incompatible series separately with no cross-series delta.
+
+## What changed since the last run?
+
+Before selecting work, compare the last verified run with the actual entry
+state. Also check each measurement's own revision and conditions. A recent
+run may have carried forward much older evidence. On resume separate this
+run's checkpoints from outside changes and keep the original entry state.
+
+In Git inspect the net diff from each relevant revision to HEAD, staged and
+unstaged edits and relevant untracked files. Account for any differences
+already present in the saved working state. Check dependencies, configuration,
+fixtures, workload scale, environment and measurement method even when HEAD
+matches. Use equivalent snapshots outside Git. If history is missing or
+incomparable, state the gap and establish current evidence without guessing
+what changed. On first use [capture the baseline](#preserve-the-starting-point).
+
+Trace material changes through shared dependencies to affected workflows.
+Check for new costs, regressions and opportunities. Revisit rejected designs
+when their assumptions changed. For each affected benchmark record a decision
+in the scorecard before choosing fixes.
+
+| Evidence | Required action |
+|---|---|
+| Still valid | Cite the original result and explain why the changes cannot affect it. |
+| Changed or uncertain | Rerun the affected measurement now under comparable conditions, including previously met goals. Record this as the run's entry result. |
+| New or incompatible | Measure the new case, start a separate series where needed and [set objectives](#set-objectives). Preserve earlier results without comparing unlike workloads. |
+| Retired | Confirm the workflow is gone, archive its history and check any replacement. |
+
+Use the [comparison rules](measurement.md#compare-performance) within the
+current authority. If a refresh fails, try a safe equivalent or isolate the
+obstacle. A functional check alone cannot refresh a timing. When blocked,
+record the specific failed attempt or permission boundary, what is missing
+and what would enable measurement. Keep the current value unknown and the
+older reading historical. Never bypass required proof. Continue independent
+work. A feasible refresh still outstanding keeps the assessment open.
 
 ## Check coverage
 
@@ -134,7 +170,8 @@ Never repeat failed work merely to fill a quota.
 
 Ask the independent reviewer to compare the actual application surface
 with the coverage table, prior exclusions, new investigations and remaining
-gaps. Require a distinct judgment on whether the investigation was deep
+gaps. Challenge any reused result exposed to changes and any missing
+refresh. Require a distinct judgment on whether the investigation was deep
 enough. Ask which major component was overlooked, which previous conclusion
 was applied too broadly and which safe test would most change the decision.
 Use the existing plan challenge for assessment and cumulative review for
