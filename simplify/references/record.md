@@ -86,14 +86,16 @@ Mark later steps pending until due. Recheck affected items after changes.
   No material, safe, authorized test remains within budget. In assessment
   check the proof plan instead.
 - [ ] Independent [depth and stopping verdict](benchmarks.md#challenge-assessment-depth)
-  recorded, including the case for continuing and resolution of objections.
+  covers the full request, including untouched areas, the case for
+  continuing and resolution of objections.
 - [ ] For execution, behavior, final comparison, regressions, review
   conditions and [failed checks](measurement.md#reconcile-failed-checks)
   reconciled with the governing requirements and exact candidate.
 - [ ] Delivery authority, scope, prerequisites, payload, rollback and
   launching agent's decision verified for the step. Record actual delivery
   and post-release evidence afterward.
-- [ ] Index, latest verified link, scorecard and reply agree at handoff.
+- [ ] Index, latest verified link and scorecard agree at handoff. The
+  [actual chat reply](#check-the-reply) conveys the decisions and evidence.
 
 Do open work now. Hold the affected step for missing prerequisites. Continue
 independent work. A documented stretch miss can satisfy the investigation
@@ -101,12 +103,12 @@ check while the goal stays unmet. Keep this checklist in the record.
 
 ## Chat report
 
-Write a compact decision summary in chat and mirror it in the saved report.
-Aim for a one-minute scan. Use short labels, a few compact tables and
-brief explanations. Give each fact one home. Leave full matrices, trial
-logs and the checklist in the linked records. Keep blockers, failures,
-regressions, uncertainties and decisions visible. Expand when requested or
-needed for material risks. Adapt the examples below to the evidence.
+For a broad run, use all the sections below in chat and in the saved report.
+Aim for roughly 300–400 words including table cells, flexible for evidence
+and risk. Use compact comparisons and short decision lines. Combine related
+rows, give each fact one home and keep full matrices, logs and the checklist
+in the linked records. Use plain language and adapt the examples to the
+evidence. For a narrow request scale to its scope. Honor user format choices.
 
 ### At a glance
 
@@ -128,9 +130,11 @@ a first baseline, unchanged state or missing history explicitly.
 | Build | 80 s | 60 s | 58 → 56 s | 2 s less this run, 30% less overall |
 | Places to edit one rule | — | 3 | 3 → 1 | One edit covers all commands |
 
-Use representative comparisons. Keep [historical progress](benchmarks.md#preserve-the-starting-point)
-distinct from this run. Merge identical prior and entry columns when
-labeled. Mark incompatible series. Don't credit noise, unrelated changes
+Show both this run's gains and [historical progress](benchmarks.md#preserve-the-starting-point)
+in one table. Include representative long-term maintenance and user
+outcomes when tracked, even when flat. Give the overall change separately
+from credit this run. Merge identical prior and entry columns when labeled.
+Mark missing or incompatible history. Don't credit noise, unrelated changes
 or line counts alone. On a no-change run explain what held. In assessment
 show current evidence and proposed work.
 
@@ -161,6 +165,8 @@ and linking exact figures. Never hide mixed outcomes, new misses or
 unresolved failed trials in an aggregate. Distinguish fresh, reused (date
 or revision), stale and unknown evidence. Use a short note for trial count,
 spread, clock boundaries, scale, environment and limits on comparison.
+Share a note only across measurements it actually covers. Leave unknown
+sample counts and missing historical values explicit.
 Separate diagnostic findings, with their impact on acceptance.
 
 Identify automatic targets and why any were added, reopened or revised.
@@ -169,7 +175,7 @@ Where supported use a compact labeled chart for a useful comparison in
 place of redundant rows. Use like units or clearly label normalization.
 Keep values, targets and verdicts readable without interaction.
 
-### Health and decisions
+### Codebase health
 
 | Area | Finding | Decision or reason |
 |---|---|---|
@@ -181,19 +187,47 @@ friction, operations and debt. Combine related findings. For [complexity](measur
 name a real task, what makes it difficult, what is necessary or avoidable,
 and any missing protection or frequent edits. A raw score alone is incomplete.
 
-Rank remaining opportunities. For each material gap give the strongest
-alternative and decisive test, blocker or reopening condition. Distinguish
-new trials, reversions, prior evidence and untested ideas. In assessment
-give the first experiment. For [issues](#bug-findings) state impact,
+### Experiments and discoveries
+
+| Investigation | Evidence | Decision |
+|---|---|---|
+| Skip unchanged pages | New replay saved 2 s but missed deletions | Reverted to keep exports complete |
+| Change the format | Earlier trial broke older readers | Ruled out this format only |
+
+Rank by impact. Include useful negative results, surprises and discarded
+options that changed the plan, even when nothing shipped from them.
+Quantify material findings. Distinguish fresh trials, earlier evidence,
+reversions and untested ideas. If no new experiment ran, explain why.
+For each material gap give the strongest alternative and decisive test,
+blocker or reopening condition. Group only shared decisions. In assessment
+give proposed tests. For [issues](#bug-findings) state impact,
 evidence, action and reason. Separate suspicions and their next check.
 Group unchanged follow-ups with a shared reason. Link available tickets.
 For requested model comparisons show contributions and differences together.
 
-### Decision and delivery
+### Why work stopped
 
-Close with the independent depth verdict, strongest argument to continue
-and the launching agent's decision. Summarize verification, failed trials
-and their resolution, review findings, exact revision, delivery state,
-rollback and remaining risks as applicable. Distinguish local proof from
-live verification. Include mode-specific disclosures. End with links to the
+Give the independent **continue** or **stop** verdict and what scope it
+covered. State the strongest case for continuing, the launching agent's
+decision and the evidence that would reopen the highest-value opportunity.
+If coverage or work remains incomplete, say what remains and why. In
+assessment explain the priority and first test.
+
+### Verification and delivery
+
+Group passing checks in one line where possible. Preserve failed trials
+and their resolution, material review findings, exact revision, delivery
+state, rollback and remaining risks. Distinguish local proof from live
+verification. Include mode-specific disclosures. End with links to the
 original, current benchmarks and detailed run evidence where available.
+
+## Check the reply
+
+After the last delivery update, compare the actual chat draft with the
+completed checklist, scorecard and decision record in both directions.
+Can a reader distinguish cumulative progress from this run's gains?
+Check for the largest remaining gaps, concrete maintenance risks, results
+that affected decisions and reasons for stopping or holding the work.
+Check that each claim has support and each material finding, failure,
+unknown and reviewer condition has a visible outcome. Correct the draft
+and saved report together. Links alone cannot satisfy a missing section.

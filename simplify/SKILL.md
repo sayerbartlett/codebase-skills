@@ -94,7 +94,10 @@ by this run must be resolved before completing the affected work.
 Follow [protection and implementation](references/implementation.md).
 State the priorities, stretch goals and binding requirements before edits.
 Proceed without waiting for routine confirmation. Protect existing behavior.
-Start with the largest material opportunity. Implement small reversible
+Start with the largest material opportunity. When successive passes yield
+smaller maintenance gains and material gaps persist, [prioritize a structural
+experiment](references/benchmarks.md#choose-where-to-focus) before another
+round of minor cleanup. Implement small reversible
 waves, verify and record each, then reassess the changed system. Reuse the
 same plan and reviews across execution skills. No separate preliminary rollout.
 
@@ -121,8 +124,10 @@ Continue independent work while any release question is pending.
 [Compare with prior passes](references/benchmarks.md#learn-from-each-pass).
 For each material miss [challenge the strongest remaining design](references/implementation.md#decide-whether-to-stop).
 A failed experiment closes only the options its evidence rules out.
-Require independent challenge of [assessment depth](references/benchmarks.md#challenge-assessment-depth)
-and the [stopping decision](references/implementation.md#decide-whether-to-stop).
+Require a separate independent [depth verdict](references/benchmarks.md#challenge-assessment-depth)
+on the **whole requested scope**, including untouched areas, and the
+[stopping decision](references/implementation.md#decide-whether-to-stop).
+Code approval alone leaves this check open.
 Never weaken a guarantee to hit a number. Prepare the simplification report
 before release. Personally complete the [checklist](references/record.md#completion-checklist)
 and [reconcile failed checks](references/measurement.md#reconcile-failed-checks)
@@ -136,7 +141,9 @@ After the last review, approval or deployment, reopen the run scorecard,
 benchmark index, findings and stopping decision. [Reconcile the current
 table and latest verified run](references/benchmarks.md#keep-one-project-record)
 with the evidence. Update the delivery section of the prepared report.
-Return a **compact [visual report](references/record.md#chat-report) in chat**,
-including after delivery. Keep full evidence in the linked records. Make the
-outcome, changes, gaps, risks and stopping decision clear without opening
-them. Check each verdict against the evidence before sending.
+Return the **[visual report](references/record.md#chat-report) in chat**,
+including after delivery. Broad runs must show changes and history, goals
+and gaps, codebase health, experiments and discoveries, why work stopped,
+and verification and delivery. Compress repeated prose, preserve findings.
+[Check the actual reply](references/record.md#check-the-reply) against the
+completed checklist before sending. Repair omissions in chat.

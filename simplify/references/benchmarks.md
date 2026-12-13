@@ -165,23 +165,29 @@ quota, require an edit or carry a one-off percentage into every later run.
 
 ## Choose where to focus
 
-At the start of a broad run, compare the value of recent changes with
-today's largest gaps. Record the choice and what would change it. Revisit
-after each wave. On first use rely on the current inventory and evidence.
+At the start of a broad run, compare what successive passes saved in user
+wait, resources, maintenance effort or risk with today's largest gaps.
+Record which opportunity comes first and why. Revisit after each wave.
+On first use rely on the current inventory and evidence.
 
 - **Simplify locally** when duplication or coordination still imposes a
   meaningful maintenance cost. Estimate the edits, errors or effort saved.
-- **Investigate the design** when small edits yield little but significant
-  costs remain. Trace the dominant work and test whether it must exist.
-  Include [structural alternatives](implementation.md#test-a-different-design)
-  even when a different design failed previously.
+- **Prioritize architecture** when successive cleanup passes deliver
+  diminishing value while a significant cost persists. Move the strongest
+  unresolved structural opportunity ahead of more minor cleanup. Trace
+  the dominant work, ask what could disappear and [test a different
+  design](implementation.md#test-a-different-design) in execution. Record
+  the result or show why existing proof, a concrete blocker or the retry
+  budget settles that test. Continue to the next material opportunity.
+  A risky rollout can still allow an isolated experiment.
 - **Verify and stop** when the remaining benefit cannot justify the work
   under current constraints. Check for regressions and apply the usual
   [stopping decision](implementation.md#decide-whether-to-stop). Leave
   misses visible. No-change runs are valid.
 
-Do not infer convergence from shrinking diffs alone. Choose independently
-by area. A successful cleanup cannot settle an unrelated performance goal.
+Do not infer convergence from shrinking diffs alone. A newly discovered
+high-impact cleanup can take priority with evidence. A successful cleanup
+cannot settle an unrelated performance goal. Respect scope and safeguards.
 In assessment mode rank the experiments without implementing them.
 
 ## Reassess open goals
@@ -208,20 +214,23 @@ Never repeat failed work merely to fill a quota.
 
 ## Challenge assessment depth
 
-Ask the independent reviewer to compare the actual application surface
-with the coverage table, prior exclusions, new investigations and remaining
-gaps. Challenge any reused result exposed to changes and any missing
-refresh. Require a distinct judgment on whether the investigation was deep
-enough. Ask which major component was overlooked, which previous conclusion
-was applied too broadly and which safe test would most change the decision.
-Use the existing plan challenge for assessment and cumulative review for
-execution. Supply the full coverage and decision records. Ask for an
-explicit **continue** or **stop** recommendation, the strongest challenge
-to stopping and the evidence behind it. In assessment this concerns the
-depth of the plan. Record the answer and the launching agent's response
-separately from code approval. If the review covered only correctness,
-obtain the missing judgment. Resolve credible omissions and verify any
-conditions on approval before relying on it.
+Give an independent reviewer the original request, workflow inventory,
+recent outcomes, scorecard and decisions. Use the existing plan challenge
+in assessment or cumulative review in execution. Require an explicit
+**continue** or **stop** verdict on investigation depth, separate from
+correctness and release advice. In assessment judge the proof plan.
+
+Ask the reviewer to check the whole requested scope against actual entry
+points, including untouched workflows, reused evidence and prior exclusions.
+Did the investigation follow the largest remaining opportunity? Which
+omission or alternative would most change the decision? What safe test
+remains, or what evidence settles it?
+
+Record the reviewer's verdict, scope checked, strongest case for continuing,
+evidence and the launching agent's response. A verdict covering only the
+patch or its immediate neighbors leaves the broad check open. Obtain the
+missing review, address credible gaps and verify conditions before closing.
+Revisit the verdict when material evidence or scope changes.
 
 ## Learn from each pass
 
