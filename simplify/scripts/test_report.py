@@ -1,0 +1,97 @@
+"""Exercise the documented report example and CLI without touching a project."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+SCRIPT = Path(__file__).resolve().with_name("report.py")
+GUIDE = SCRIPT.parents[1] / "references" / "reporting.md"
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+        self.data = json.loads(guide.split("```json\n")[1].split("```")[0])
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        self.report = self.folder / "final-report.md"
+        self.proposal = self.folder / "modernization.md"
+
+    def cli(self, *options, invalid=False, raw=None):
+        source = self.folder / "report.json"
+        source.write_text(raw or json.dumps(self.data), encoding="utf-8")
+        result = subprocess.run([sys.executable, str(SCRIPT), str(source), *options],
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 2 if invalid else 0, result.stderr)
+        return result.stderr if invalid else result.stdout
+
+    def test_preview_matches_saved_report_regardless_of_key_order(self):
+        preview = self.cli()
+        self.assertFalse(self.report.exists())
+        self.assertFalse(self.proposal.exists())
+        self.assertEqual(preview, self.cli("--write", raw=json.dumps(self.data, sort_keys=True)))
+        self.assertEqual(preview, self.report.read_text(encoding="utf-8"))
+        plan = self.proposal.read_text(encoding="utf-8")
+        for value in self.data["modernization"][0].values():
+            self.assertIn(value, plan)
+        self.assertIn(self.data["modernization"][0]["approval"], preview)
+        self.assertIn(self.data["investigations"][0]["evidence"], preview)
+        self.cli("--check")
+        for path in (self.report, self.proposal):
+            with self.subTest(path=path.name):
+                path.write_text("edited", encoding="utf-8")
+                self.assertIn(path.name, self.cli("--check", invalid=True))
+                self.cli("--write")
+
+    def test_ordinary_run_and_retired_proposal(self):
+        self.cli("--write")
+        self.data.update(modernization=[], links="Records unavailable outside checkout.")
+        self.assertIn("stale", self.cli("--check", invalid=True))
+        self.assertIn("stale", self.cli("--write", invalid=True))
+        self.proposal.rename(self.folder / "archived.md")
+        self.data["history"][0]["measure"] = "Upload | export"
+        self.assertIn("Upload &#124; export", self.cli("--write"))
+        self.assertFalse(self.proposal.exists())
+        self.cli("--check")
+
+    def test_read_only_preview_includes_plan_without_writes(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "-"], cwd=self.folder,
+                                input=json.dumps(self.data), capture_output=True,
+                                text=True, encoding="utf-8", check=True)
+        self.assertIn(self.data["modernization"][0]["rollback"], result.stdout)
+        self.assertEqual([], list(self.folder.iterdir()))
+
+    def test_reject_incomplete_records_before_replacing_evidence(self):
+        self.cli("--write")
+        saved = self.report.read_bytes()
+        for section in self.data:
+            with self.subTest(section=section):
+                bad = dict(self.data)
+                del bad[section]
+                self.assertIn(section, self.cli("--write", invalid=True, raw=json.dumps(bad)))
+        self.assertIn("duplicate", self.cli(invalid=True, raw='{"goals":[],"goals":[]}'))
+        for key in ("history", "goals", "health", "investigations"):
+            with self.subTest(empty=key):
+                self.assertIn(key, self.cli(invalid=True, raw=json.dumps({**self.data, key: []})))
+        self.data["modernization"][0]["rollback"] = " "
+        self.assertIn("rollback", self.cli("--write", invalid=True))
+        self.assertEqual(saved, self.report.read_bytes())
+
+    def test_stretch_miss_allows_delivery_but_required_failure_blocks_it(self):
+        self.data.update(delivery="deployed", release="C deployed and verified")
+        self.cli()
+        self.data["verdict"] = "continue"
+        self.assertIn("review", self.cli(invalid=True))
+        self.data["verdict"] = "stop"
+        self.data["goals"][0].update(status="unverified", result="No sample", gap="Unknown")
+        self.assertIn("unresolved", self.cli(invalid=True))
+        self.data.update(delivery="held", release="Missing required proof")
+        self.assertIn("🔴 Unverified", self.cli())
+
+
+if __name__ == "__main__":
+    unittest.main()

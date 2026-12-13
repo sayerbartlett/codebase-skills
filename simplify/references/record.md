@@ -18,7 +18,9 @@ the following files as they become useful.
 | decisions.md | Chosen and rejected options, dissent, reviewer value and revisit conditions |
 | verification.md | Wave, task paths, commands, results, discrepancies, evidence links and commits |
 | scorecard.md | Baseline, current results and deltas using consistent definitions |
-| final-report.md | Same visual report as the reply, updated with the final delivery outcome |
+| report.json | Structured benchmark, investigation, review, proposal and delivery data |
+| final-report.md | Generated chat report, updated with the final delivery outcome |
+| modernization.md | Generated only for material proposals outside the current authority |
 
 ## Bug findings
 
@@ -94,7 +96,10 @@ Mark later steps pending until due. Recheck affected items after changes.
 - [ ] Delivery authority, scope, prerequisites, payload, rollback and
   launching agent's decision verified for the step. Record actual delivery
   and post-release evidence afterward.
-- [ ] Index, latest verified link and scorecard agree at handoff. The
+- [ ] Every material transition outside scope has a [proposal](modernization.md)
+  with evidence, impact, risks, rollback and approval boundaries.
+- [ ] Index, latest verified link and scorecard agree at handoff.
+  [Generate and validate](reporting.md#commands) the report and any proposals. The
   [actual chat reply](#check-the-reply) conveys the decisions and evidence.
 
 Do open work now. Hold the affected step for missing prerequisites. Continue
@@ -103,32 +108,26 @@ check while the goal stays unmet. Keep this checklist in the record.
 
 ## Chat report
 
-For a broad run, use all the sections below in chat and in the saved report.
+Use [report.py](../scripts/report.py) with the [input format and commands](reporting.md).
+These sections describe what to put into the generator. Keep the output
+in chat and in the saved report.
 Aim for roughly 300–400 words including table cells, flexible for evidence
 and risk. Use compact comparisons and short decision lines. Combine related
 rows, give each fact one home and keep full matrices, logs and the checklist
-in the linked records. Use plain language and adapt the examples to the
-evidence. For a narrow request scale to its scope. Honor user format choices.
+in the linked records. Use plain language. For a narrow request scale to
+its scope. Honor user format choices.
 
 ### At a glance
 
-**🟢 This run · shared validation** · **🟡 Goals · 1 stretch miss** · **🟢 Delivery · verified**
-
-Lead with the practical benefit and biggest remaining limitation. If a
-required check is unresolved, lead with 🔴 and the held step. Report any
-already completed action accurately. Separate required outcomes from
-stretch progress. Use counts only for reconciled sets of goals.
+Summarize the practical benefit and biggest remaining limitation. If a
+required check is unresolved, name the held step. Report any completed
+action accurately. Reconcile the goal counts with the benchmark index.
 
 **Since last run** — Give the prior and entry revisions, material intervening
 changes and how they affected evidence or priorities in one line. Identify
 a first baseline, unchanged state or missing history explicitly.
 
 ### Changes and progress
-
-| Measure | Original | Prior | Entry → final | Impact |
-|---|---:|---:|---|---|
-| Build | 80 s | 60 s | 58 → 56 s | 2 s less this run, 30% less overall |
-| Places to edit one rule | — | 3 | 3 → 1 | One edit covers all commands |
 
 Show both this run's gains and [historical progress](benchmarks.md#preserve-the-starting-point)
 in one table. Include representative long-term maintenance and user
@@ -145,19 +144,6 @@ they share a measurement. Use [one labeled status per goal](benchmarks.md#track-
 For regressions or failed requirements use 🔴 as the only marker on the
 affected row and give any progress status in words.
 
-**Required**
-
-| Check | Result / limit | Verdict |
-|---|---|---|
-| Build | 56 s / ≤60 s | 🟢 Achieved · 4 s spare |
-
-**Stretch**
-
-| Workflow | Result / goal | Change needed | Status |
-|---|---|---|---|
-| Build | 56 s / ≤50 s | −6 s (10.7%) | 🔵 Improving |
-| Export | Unknown / ≤2 s | Missing fixture | ⚪ Unverified |
-
 Show [gaps](measurement.md#calculate-the-remaining-gap) in units and percent
 where meaningful. Include all required checks and material goals. Group
 minor or unchanged goals by shared status and reason, naming the workflows
@@ -171,16 +157,11 @@ Separate diagnostic findings, with their impact on acceptance.
 
 Identify automatic targets and why any were added, reopened or revised.
 Keep the original verdict visible. Users can change or pin automatic goals.
-Where supported use a compact labeled chart for a useful comparison in
-place of redundant rows. Use like units or clearly label normalization.
+Where supported, supplement the report with a compact comparison chart
+when useful. Use like units or clearly label normalization.
 Keep values, targets and verdicts readable without interaction.
 
 ### Codebase health
-
-| Area | Finding | Decision or reason |
-|---|---|---|
-| Maintenance | 🟢 One validation rule | Removed two copies |
-| Recovery | 🟡 Retry can repeat a write | Keep the safeguard, verify interrupted retries |
 
 On broad runs cover architecture, duplication, maintainability, development
 friction, operations and debt. Combine related findings. For [complexity](measurement.md#explain-complexity)
@@ -188,11 +169,6 @@ name a real task, what makes it difficult, what is necessary or avoidable,
 and any missing protection or frequent edits. A raw score alone is incomplete.
 
 ### Experiments and discoveries
-
-| Investigation | Evidence | Decision |
-|---|---|---|
-| Skip unchanged pages | New replay saved 2 s but missed deletions | Reverted to keep exports complete |
-| Change the format | Earlier trial broke older readers | Ruled out this format only |
 
 Rank by impact. Include useful negative results, surprises and discarded
 options that changed the plan, even when nothing shipped from them.
@@ -204,6 +180,12 @@ give proposed tests. For [issues](#bug-findings) state impact,
 evidence, action and reason. Separate suspicions and their next check.
 Group unchanged follow-ups with a shared reason. Link available tickets.
 For requested model comparisons show contributions and differences together.
+
+### Modernization
+
+When applicable, include the generated opportunity, projected benefit and
+specific decision needed. Follow the [proposal guidance](modernization.md).
+Keep forecasts separate from delivered results.
 
 ### Why work stopped
 
@@ -229,5 +211,6 @@ Can a reader distinguish cumulative progress from this run's gains?
 Check for the largest remaining gaps, concrete maintenance risks, results
 that affected decisions and reasons for stopping or holding the work.
 Check that each claim has support and each material finding, failure,
-unknown and reviewer condition has a visible outcome. Correct the draft
-and saved report together. Links alone cannot satisfy a missing section.
+unknown and reviewer condition has a visible outcome. Correct the input
+and regenerate before returning the checked Markdown. Links alone cannot
+satisfy a missing section.

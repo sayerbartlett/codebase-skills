@@ -99,8 +99,10 @@ leaves local experiments open. A failed setup proves only a setup problem.
    and recovery. Record what the prototype established and what remains
    uncertain. A prototype alone cannot establish release readiness.
 
-If the experiment holds up, carry it through implementation and the same
-behavior, compatibility and rollback checks as any other wave. Remove
+If the experiment holds up and the design is authorized, carry it through
+implementation and the same behavior, compatibility and rollback checks
+as any other wave. If the next stage exceeds authority, [prepare a
+modernization proposal](modernization.md) and keep it out of the release. Remove
 failed or inconclusive experiments safely. When evidence rules out one
 design, reassess the remaining options. Rejecting a design settles only
 that design.
@@ -151,7 +153,9 @@ decisive prior evidence that covers this design under current conditions,
 or the concrete reason even isolated proof is unavailable. Apply the
 [existing budget](#when-proof-stalls). If no material candidate remains,
 show which behavior, bound or measured tradeoff settles that judgment.
-In assessment give the ranked proof plan.
+In assessment give the ranked proof plan. For a material opportunity
+requiring a separate transition, include the [proposal](modernization.md)
+in this decision and have the depth reviewer challenge its assumptions.
 
 Give each material opportunity its own disposition. Success on one workload
 cannot close another.

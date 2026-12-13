@@ -36,6 +36,7 @@ including after deployment. Keep the user's requested format if specified.
 ## Assess
 
 1. Read project rules and establish the [run record](references/record.md).
+   Maintain [structured report data](references/reporting.md) as you work.
    Map entry points, workflows, dependencies, sources of truth, external
    contracts and fragile boundaries. Record the original revision and actual
    working state, including existing failures. Before testing, [define
@@ -74,6 +75,9 @@ including after deployment. Keep the user's requested format if specified.
    even with no speed, billing or line savings. Separate quick wins, deeper
    work and complexity worth keeping. Label estimates and uncertainties.
    Set a realistic reduction range only when evidence supports one.
+   For material improvements requiring a separate rollout, migration or
+   change in guarantees outside scope, prepare a [modernization proposal](references/modernization.md).
+   Proposals grant no authority to execute those steps, even with Full Send.
 5. Use [Council](../council/SKILL.md) for targeted challenges. For broad
    work request architecture and correctness challenges, including the
    protection strategy. Apply Council's reviewer selection for the actual
@@ -128,7 +132,7 @@ Require a separate independent [depth verdict](references/benchmarks.md#challeng
 on the **whole requested scope**, including untouched areas, and the
 [stopping decision](references/implementation.md#decide-whether-to-stop).
 Code approval alone leaves this check open.
-Never weaken a guarantee to hit a number. Prepare the simplification report
+Never weaken a guarantee to hit a number. [Validate and preview the report](references/reporting.md#commands)
 before release. Personally complete the [checklist](references/record.md#completion-checklist)
 and [reconcile failed checks](references/measurement.md#reconcile-failed-checks)
 before allowing any delivery step. Hold for any unmet or unproven
@@ -140,10 +144,12 @@ checks if release work changes the solution.
 After the last review, approval or deployment, reopen the run scorecard,
 benchmark index, findings and stopping decision. [Reconcile the current
 table and latest verified run](references/benchmarks.md#keep-one-project-record)
-with the evidence. Update the delivery section of the prepared report.
-Return the **[visual report](references/record.md#chat-report) in chat**,
+with the evidence. Update `report.json`, [generate and check](references/reporting.md#commands)
+the final report and any proposals with the bundled Python script.
+Return the **generated [visual report](references/record.md#chat-report) in chat**,
 including after delivery. Broad runs must show changes and history, goals
 and gaps, codebase health, experiments and discoveries, why work stopped,
 and verification and delivery. Compress repeated prose, preserve findings.
 [Check the actual reply](references/record.md#check-the-reply) against the
-completed checklist before sending. Repair omissions in chat.
+completed checklist before sending. Correct omissions in the input and
+regenerate. Do not replace the generated report with a shorter recap.
