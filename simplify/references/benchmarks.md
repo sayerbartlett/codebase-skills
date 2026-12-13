@@ -168,13 +168,18 @@ quota, require an edit or carry a one-off percentage into every later run.
 At the start of a broad run, compare what successive passes saved in user
 wait, resources, maintenance effort or risk with today's largest gaps.
 Record which opportunity comes first and why. Revisit after each wave.
-On first use rely on the current inventory and evidence.
+On first use rely on the current inventory and evidence. Compare removing
+the source of the cost with polishing its implementation from the start.
+There is no cleanup prerequisite. When cleanup must come first, identify
+the specific uncertainty or test gap it resolves and return to the design
+question in the same run.
 
 - **Simplify locally** when duplication or coordination still imposes a
   meaningful maintenance cost. Estimate the edits, errors or effort saved.
-- **Prioritize architecture** when successive cleanup passes deliver
-  diminishing value while a significant cost persists. Move the strongest
-  unresolved structural opportunity ahead of more minor cleanup. Trace
+- **Prioritize architecture** when changing the design has the greatest
+  credible benefit or cleanup yields less while a significant cost persists.
+  Move the strongest unresolved structural opportunity ahead of minor
+  cleanup. Trace
   the dominant work, ask what could disappear and [test a different
   design](implementation.md#test-a-different-design) in execution. Record
   the result or show why existing proof, a concrete blocker or the retry

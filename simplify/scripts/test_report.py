@@ -18,6 +18,7 @@ class ReportTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
+        self.chat = self.folder / "chat.md"
         self.report = self.folder / "final-report.md"
         self.proposal = self.folder / "modernization.md"
 
@@ -31,17 +32,29 @@ class ReportTests(unittest.TestCase):
 
     def test_preview_matches_saved_report_regardless_of_key_order(self):
         preview = self.cli()
+        self.assertFalse(self.chat.exists())
         self.assertFalse(self.report.exists())
         self.assertFalse(self.proposal.exists())
         self.assertEqual(preview, self.cli("--write", raw=json.dumps(self.data, sort_keys=True)))
-        self.assertEqual(preview, self.report.read_text(encoding="utf-8"))
+        self.assertEqual(preview, self.chat.read_text(encoding="utf-8"))
+        full = self.report.read_text(encoding="utf-8")
+        for path in (self.report, self.proposal):
+            self.assertIn(f"]({path.name})", preview)
+        self.assertLess(len(preview), len(full))
+        advice = self.data["modernization"][0]["recommendation"]
+        self.assertLess(preview.index(advice), preview.index(self.data["health"][0]["finding"]))
         plan = self.proposal.read_text(encoding="utf-8")
         for value in self.data["modernization"][0].values():
             self.assertIn(value, plan)
         self.assertIn(self.data["modernization"][0]["approval"], preview)
-        self.assertIn(self.data["investigations"][0]["evidence"], preview)
+        evidence = self.data["investigations"][0]["evidence"]
+        self.assertIn(evidence, full)
+        self.assertNotIn(evidence, preview)
+        for goal in self.data["goals"]:
+            self.assertIn(goal["target"], full)
+            self.assertEqual(goal["target"] in preview, goal["display"] == "chat")
         self.cli("--check")
-        for path in (self.report, self.proposal):
+        for path in (self.chat, self.report, self.proposal):
             with self.subTest(path=path.name):
                 path.write_text("edited", encoding="utf-8")
                 self.assertIn(path.name, self.cli("--check", invalid=True))
@@ -54,7 +67,8 @@ class ReportTests(unittest.TestCase):
         self.assertIn("stale", self.cli("--write", invalid=True))
         self.proposal.rename(self.folder / "archived.md")
         self.data["history"][0]["measure"] = "Upload | export"
-        self.assertIn("Upload &#124; export", self.cli("--write"))
+        self.assertNotIn("modernization.md", self.cli("--write"))
+        self.assertIn("Upload &#124; export", self.report.read_text(encoding="utf-8"))
         self.assertFalse(self.proposal.exists())
         self.cli("--check")
 
@@ -63,6 +77,7 @@ class ReportTests(unittest.TestCase):
                                 input=json.dumps(self.data), capture_output=True,
                                 text=True, encoding="utf-8", check=True)
         self.assertIn(self.data["modernization"][0]["rollback"], result.stdout)
+        self.assertNotIn("](final-report.md)", result.stdout)
         self.assertEqual([], list(self.folder.iterdir()))
 
     def test_reject_incomplete_records_before_replacing_evidence(self):
@@ -80,6 +95,32 @@ class ReportTests(unittest.TestCase):
         self.data["modernization"][0]["rollback"] = " "
         self.assertIn("rollback", self.cli("--write", invalid=True))
         self.assertEqual(saved, self.report.read_bytes())
+
+    def test_scope_and_uncertainty(self):
+        preview = self.cli()
+        for area in self.data["health"]:
+            self.assertIn(area["finding"], preview)
+        self.data["health"] = self.data["health"][:1]
+        self.assertIn("broad health", self.cli(invalid=True))
+        self.data["brief"]["scope"] = "focused"
+        self.data["health"][0].update(rating="unknown", trend="better")
+        self.assertIn("trend", self.cli(invalid=True))
+        self.data["health"][0]["trend"] = "unknown"
+        self.assertIn("No comparison", self.cli())
+        self.data["health"] *= 2
+        self.assertIn("duplicate", self.cli(invalid=True))
+
+    def test_regressions_cannot_be_hidden(self):
+        goal = self.data["goals"][1]
+        goal.update(display="detail")
+        self.assertIn("at least one goal", self.cli(invalid=True))
+        goal.update(status="regressed", result="15 s")
+        preview = self.cli()
+        self.assertIn("15 s", preview)
+        self.assertIn("🔴 Regressed", preview)
+        self.assertNotIn("Required checks passed", preview)
+        self.data["delivery"] = "pushed"
+        self.assertIn("unresolved", self.cli(invalid=True))
 
     def test_stretch_miss_allows_delivery_but_required_failure_blocks_it(self):
         self.data.update(delivery="deployed", release="C deployed and verified")

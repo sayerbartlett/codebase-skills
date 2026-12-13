@@ -98,10 +98,10 @@ by this run must be resolved before completing the affected work.
 Follow [protection and implementation](references/implementation.md).
 State the priorities, stretch goals and binding requirements before edits.
 Proceed without waiting for routine confirmation. Protect existing behavior.
-Start with the largest material opportunity. When successive passes yield
-smaller maintenance gains and material gaps persist, [prioritize a structural
-experiment](references/benchmarks.md#choose-where-to-focus) before another
-round of minor cleanup. Implement small reversible
+Start with the largest material opportunity, including [architectural
+work](references/benchmarks.md#choose-where-to-focus) from the first run.
+When cleanup yields less and material gaps persist, test the leading
+structural alternative before more minor cleanup. Implement small reversible
 waves, verify and record each, then reassess the changed system. Reuse the
 same plan and reviews across execution skills. No separate preliminary rollout.
 
@@ -145,11 +145,9 @@ After the last review, approval or deployment, reopen the run scorecard,
 benchmark index, findings and stopping decision. [Reconcile the current
 table and latest verified run](references/benchmarks.md#keep-one-project-record)
 with the evidence. Update `report.json`, [generate and check](references/reporting.md#commands)
-the final report and any proposals with the bundled Python script.
-Return the **generated [visual report](references/record.md#chat-report) in chat**,
-including after delivery. Broad runs must show changes and history, goals
-and gaps, codebase health, experiments and discoveries, why work stopped,
-and verification and delivery. Compress repeated prose, preserve findings.
-[Check the actual reply](references/record.md#check-the-reply) against the
-completed checklist before sending. Correct omissions in the input and
-regenerate. Do not replace the generated report with a shorter recap.
+the chat summary, detailed report and any proposals with the bundled script.
+Return the **[chat summary](references/record.md#chat-report)** with working
+links to the full report and proposals, including after delivery. Keep the
+user's requested format and all material warnings. [Check the actual
+reply](references/record.md#check-the-reply) against the completed checklist.
+Correct omissions in the input and regenerate.

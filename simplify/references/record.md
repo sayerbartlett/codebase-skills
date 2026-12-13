@@ -19,7 +19,8 @@ the following files as they become useful.
 | verification.md | Wave, task paths, commands, results, discrepancies, evidence links and commits |
 | scorecard.md | Baseline, current results and deltas using consistent definitions |
 | report.json | Structured benchmark, investigation, review, proposal and delivery data |
-| final-report.md | Generated chat report, updated with the final delivery outcome |
+| chat.md | Generated plain-language summary for the user |
+| final-report.md | Generated detailed report with the final delivery outcome |
 | modernization.md | Generated only for material proposals outside the current authority |
 
 ## Bug findings
@@ -109,13 +110,21 @@ check while the goal stays unmet. Keep this checklist in the record.
 ## Chat report
 
 Use [report.py](../scripts/report.py) with the [input format and commands](reporting.md).
-These sections describe what to put into the generator. Keep the output
-in chat and in the saved report.
-Aim for roughly 300–400 words including table cells, flexible for evidence
-and risk. Use compact comparisons and short decision lines. Combine related
-rows, give each fact one home and keep full matrices, logs and the checklist
-in the linked records. Use plain language. For a narrow request scale to
-its scope. Honor user format choices.
+Return the generated `chat.md` by default. Aim for a 30-second scan,
+roughly 120–180 words including table cells, flexible for safety and the
+user's requested detail. Lead with the effect someone would notice, or
+say when only maintenance improved. Use a few meaningful comparisons,
+the health scorecard, the reason for stopping, verification and the most
+important decision. Keep technical evidence accessible in the linked
+`final-report.md` and proposal. Keep blockers, regressions, serious risks,
+uncertainty affecting conclusions and required disclosures in chat even
+when space is tight. Adapt relative links for the host.
+
+## Detailed report
+
+Use the following coverage for the linked report. Preserve the evidence
+even when only a few results are featured in chat. Scale to the request.
+Keep raw logs and the checklist in the linked records.
 
 ### At a glance
 
@@ -163,8 +172,9 @@ Keep values, targets and verdicts readable without interaction.
 
 ### Codebase health
 
-On broad runs cover architecture, duplication, maintainability, development
-friction, operations and debt. Combine related findings. For [complexity](measurement.md#explain-complexity)
+On broad runs cover architecture, maintainability, duplication, development
+friction, operations, technical debt, performance and reliability. Give
+each a current assessment and direction since the last pass. For [complexity](measurement.md#explain-complexity)
 name a real task, what makes it difficult, what is necessary or avoidable,
 and any missing protection or frequent edits. A raw score alone is incomplete.
 
@@ -205,12 +215,10 @@ original, current benchmarks and detailed run evidence where available.
 
 ## Check the reply
 
-After the last delivery update, compare the actual chat draft with the
-completed checklist, scorecard and decision record in both directions.
-Can a reader distinguish cumulative progress from this run's gains?
-Check for the largest remaining gaps, concrete maintenance risks, results
-that affected decisions and reasons for stopping or holding the work.
-Check that each claim has support and each material finding, failure,
-unknown and reviewer condition has a visible outcome. Correct the input
-and regenerate before returning the checked Markdown. Links alone cannot
-satisfy a missing section.
+After the last delivery update, compare both outputs to the completed
+checklist, scorecard and decisions. Can a reader tell what changed this
+run, whether it matters, what is still uncertain, why work stopped and
+what needs approval without knowing the implementation? Check that every
+claim has support, every material finding and reviewer condition has a
+disposition in the full report, and no summary omits an important risk.
+Check links, correct the input and regenerate before replying.

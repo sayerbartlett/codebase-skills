@@ -1,4 +1,4 @@
-"""Validate a Simplify run and render its Markdown report and optional proposals."""
+"""Validate a Simplify run and render a chat summary, detailed report and optional proposals."""
 import argparse
 import json
 import os
@@ -17,8 +17,14 @@ DELIVERY = {
     "held": "🔴 Held", "local": "Local only", "pushed": "Pushed",
     "deployed": "🟢 Deployed and verified", "rolled-back": "🔴 Rolled back",
 }
+AREAS = ("Architecture", "Maintainability", "Duplication", "Development",
+         "Operations", "Technical debt", "Performance", "Reliability")
+HEALTH = {"healthy": "🟢 Good", "watch": "🟡 Watch", "risk": "🔴 Risk", "unknown": "⚪ Unknown"}
+TREND = {"better": "↑ Better", "steady": "→ Steady", "worse": "↓ Worse",
+         "new": "First look", "unknown": "No comparison"}
 PLAN = {
-    "opportunity": "Opportunity", "evidence": "Current constraint and evidence",
+    "opportunity": "Opportunity", "recommendation": "Recommendation",
+    "evidence": "Current constraint and evidence",
     "design": "Proposed change and alternative", "benefit": "Projected impact and confidence",
     "risk": "Risks, effort and dependencies", "phases": "Stages and compatibility",
     "proof": "Experiment and acceptance criteria", "rollback": "Stop and recovery plan",
@@ -70,20 +76,64 @@ def table(headers, records):
     return "\n".join([row(headers), row(["---"] * len(headers)), *map(row, records)])
 
 
-def render(data):
+def health_table(health, detailed=False):
+    headers = ["Area", "Health", "Since last run", "Why"]
+    if detailed:
+        headers.append("Effect")
+    records = []
+    for item in health:
+        rating, trend = item["rating"], item["trend"]
+        if rating not in HEALTH or trend not in TREND:
+            raise ValueError(f"unknown health rating or trend for {item['area']}")
+        if rating == "unknown" and trend not in ("new", "unknown"):
+            raise ValueError("unknown health cannot establish a trend")
+        record = [item["area"], HEALTH[rating], TREND[trend], item["finding"]]
+        if detailed:
+            record.append(item["consequence"])
+        records.append(record)
+    return table(headers, records)
+
+
+def chat_report(info, brief, health, highlights, headline, plans, with_links):
+    parts = [headline, info["summary"], brief["progress"],
+             table(["What we measured", "Result", "Goal", "Status"], highlights),
+             f"**Decision** — {info['decision']}"]
+    links = ["[Full report](final-report.md)"]
+    if plans:
+        top = plans[0]
+        parts.append(f"**Recommendation** — {top['recommendation']} {top['approval']}")
+        links.append("[Proposal details](modernization.md)")
+    parts.extend([brief["proof"], "### Codebase health", health_table(health)])
+    if with_links:
+        parts.append(" · ".join(links))
+    return "\n\n".join(parts) + "\n"
+
+
+def render(data, with_links=True):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
-    fields(data, text + ["history", "goals", "health", "investigations", "modernization"], "report")
+    fields(data, text + ["brief", "history", "goals", "health", "investigations", "modernization"], "report")
     info = {name: line(data[name], name) for name in text}
+    brief_keys = ("scope", "progress", "proof")
+    fields(data["brief"], brief_keys, "brief")
+    brief = {k: line(data["brief"][k], f"brief.{k}") for k in brief_keys}
+    if brief["scope"] not in ("broad", "focused"):
+        raise ValueError("brief.scope must be broad or focused")
     history = rows(data, "history", "measure original prior entry final impact".split())
-    goals = rows(data, "goals", "kind name result target gap status".split())
-    health = rows(data, "health", "area finding consequence".split())
+    goals = rows(data, "goals", "kind name result target gap status display".split())
+    health = rows(data, "health", "area rating trend finding consequence".split())
+    areas = [item["area"] for item in health]
+    if len(areas) != len(set(areas)):
+        raise ValueError("duplicate health area")
+    if brief["scope"] == "broad" and set(areas) != set(AREAS):
+        raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
     trials = rows(data, "investigations", "question evidence decision".split())
     plans = rows(data, "modernization", PLAN, optional=True)
     delivery = info["delivery"]
     if delivery not in DELIVERY or info["verdict"] not in ("stop", "continue", "pending"):
         raise ValueError("unknown delivery or review verdict")
     groups = {"required": [], "stretch": []}
+    highlights = []
     blocked = False
     seen = set()
     for i, goal in enumerate(goals):
@@ -94,27 +144,33 @@ def render(data):
         if identity in seen:
             raise ValueError(f"goals[{i}]: duplicate goal, distinguish workloads")
         seen.add(identity)
-        label = STATUS[status]
-        if kind == "required" and status != "achieved":
-            label = "🔴 " + status.capitalize()
-            blocked = True
-        if status == "regressed":
-            blocked = True
+        required_miss = kind == "required" and status != "achieved"
+        blocker = required_miss or status == "regressed"
+        blocked = blocked or blocker
+        label = "🔴 " + status.capitalize() if blocker else STATUS[status]
+        if goal["display"] not in ("chat", "detail"):
+            raise ValueError(f"goals[{i}]: display must be chat or detail")
+        if goal["display"] == "chat" or blocker:
+            target = f"{kind.capitalize()} {goal['target']}"
+            highlights.append([goal["name"], goal["result"], target, label])
         groups[kind].append([goal["name"], goal["result"], goal["target"], goal["gap"], label])
 
     if delivery in ("deployed", "pushed") and (blocked or info["verdict"] != "stop"):
         raise ValueError("successful delivery conflicts with unresolved checks or depth review")
-    missed = sum(g["kind"] == "stretch" and g["status"] != "achieved" for g in goals)
-    if blocked:
-        headline = "🔴 Unresolved checks"
-    elif missed:
-        headline = f"🟡 {missed} stretch {'goals' if missed != 1 else 'goal'} unmet or unknown"
-    else:
-        headline = "🟢 Reported goals met"
+    if not highlights:
+        raise ValueError("choose at least one goal to display in chat")
+    labels = [DELIVERY[delivery]]
+    if blocked and delivery not in ("held", "rolled-back"):
+        labels.append("🔴 Unresolved checks")
+    if not blocked and groups["required"]:
+        labels.append("🟢 Required checks passed")
+    if not blocked and any(g["kind"] == "stretch" and g["status"] != "achieved" for g in goals):
+        labels.append("🟡 Stretch goals open")
+    headline = "**" + " · ".join(labels) + "**"
     same_start = all(h["prior"] == h["entry"] for h in history)
     baseline = ["Prior / entry", "Final"] if same_start else ["Prior", "Entry → final"]
     parts = [
-        f"**{headline} · {DELIVERY[delivery]}**", info["summary"],
+        headline, info["summary"], brief["progress"],
         f"**Since last run** — {info['since']}", "### Changes and progress",
         table(["Measure", "Original", *baseline, "Impact"],
               ([h["measure"], h["original"], h["prior"],
@@ -127,7 +183,7 @@ def render(data):
                           table(["Workflow", "Result", "Target", "Margin or gap", "Status"], records)])
     parts.extend([
         info["conditions"], "### Codebase health",
-        table(["Area", "Finding", "Impact"], (h.values() for h in health)),
+        health_table(health, detailed=True),
         "### Experiments and discoveries",
         table(["Investigation", "Evidence", "Decision"], (t.values() for t in trials)),
     ])
@@ -150,6 +206,7 @@ def render(data):
         "### Verification and delivery", info["verification"], info["release"], info["links"],
     ])
     files["final-report.md"] = "\n\n".join(parts) + "\n"
+    files["chat.md"] = chat_report(info, brief, health, highlights, headline, plans, with_links)
     return files
 
 
@@ -165,7 +222,7 @@ def main():
         parser.error("file operations require report.json")
     try:
         raw = sys.stdin.read() if args.input == "-" else path.read_text(encoding="utf-8")
-        files = render(json.loads(raw, object_pairs_hook=unique_object))
+        files = render(json.loads(raw, object_pairs_hook=unique_object), with_links=args.input != "-")
         if args.write or args.check:
             if path.name != "report.json":
                 parser.error("file operations require report.json")
@@ -182,9 +239,11 @@ def main():
                         draft.write_bytes(contents.encode("utf-8"))
                         os.replace(draft, output)
         if not args.check:
-            sys.stdout.write(files["final-report.md"])
-            if args.input == "-" and "modernization.md" in files:
-                sys.stdout.write("\n" + files["modernization.md"])
+            sys.stdout.write(files["chat.md"])
+            if args.input == "-":
+                sys.stdout.write("\n" + files["final-report.md"])
+                if "modernization.md" in files:
+                    sys.stdout.write("\n" + files["modernization.md"])
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
 

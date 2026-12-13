@@ -14,7 +14,10 @@ run. An unfamiliar design or a missed stretch goal alone is insufficient.
    tried. Explain exactly which assumption failed.
 2. In execution, finish safe [isolated experiments](implementation.md#test-a-different-design)
    now within the proof budget. No live migrations, provider calls or
-   rollout rehearsals on real data. In assessment give the proof plan.
+   rollout rehearsals on real data. If existing software cannot read the
+   new format, test a disposable version that reads both when safe and
+   material. Distinguish this local test from shipping it. In assessment
+   give the proof plan.
 3. Separate the improvement that can ship safely now from the change that
    needs a new decision. Continue independent work. If current acceptance
    depends on that change, hold the affected delivery. Never count a
@@ -23,12 +26,14 @@ run. An unfamiliar design or a missed stretch goal alone is insufficient.
 ## Make the decision actionable
 
 Add a ranked entry to `modernization` in the [report record](reporting.md).
-The generator produces a short decision table and a detailed proposal.
+The generator highlights the top recommendation in chat and preserves
+every decision in the detailed report and linked proposals.
 Use one clear field per item.
 
 | Field | Include |
 |---|---|
 | opportunity | Workflow and the specific change under consideration |
+| recommendation | Plain-language problem, likely benefit or uncertainty, main risk and your recommendation |
 | evidence | Current cost, target, affected users, evidence reference and why compatible options fall short |
 | design | Preferred design, alternative including staying put, and the tradeoff |
 | benefit | End-to-end estimate or bound, basis, confidence and shifted costs. If unknown, say why and how to measure it |
