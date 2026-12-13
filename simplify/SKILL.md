@@ -12,8 +12,8 @@ Give a redesign the same consideration as a local improvement. Preserve
 behavior, appearance, data integrity, security, reliability and performance.
 Make the system easier to understand, change and operate. Treat line
 reduction as evidence, never a quota.
-Give a [self-contained report](references/record.md#chat-report) in chat.
-Lead with what this run actually accomplished. Show historical gains separately.
+Use the [visual report](#final-reply) for the final answer in every mode,
+including after deployment. Keep the user's requested format if specified.
 
 ## Choose scope and authority first
 
@@ -112,8 +112,26 @@ Continue independent work while any release question is pending.
 [Compare with prior passes](references/benchmarks.md#learn-from-each-pass).
 Require independent challenge of [assessment depth](references/benchmarks.md#challenge-assessment-depth)
 and the [stopping decision](references/implementation.md#decide-whether-to-stop).
-Never weaken a guarantee to hit a number. Record the simplification
-result before proceeding to release. Only then
-apply the selected delivery boundary. If release work changes the solution,
-reopen affected checks. Give the [chat report](references/record.md#chat-report)
-even when release is on hold.
+Never weaken a guarantee to hit a number. Prepare the simplification report
+before release. Apply the selected delivery boundary and reopen affected
+checks if release work changes the solution.
+
+## Final reply
+
+After the last review, approval or deployment, reopen the run scorecard,
+benchmark index, findings and stopping decision. Reconcile stale summaries
+with later evidence. Update the delivery section of the prepared report.
+Return the **whole [visual report](references/record.md#chat-report) in chat**
+even if earlier messages or linked files covered some of it.
+
+Start with separate verdicts for **this run · benchmarks · delivery**.
+Use 🟢, 🟡, 🔴 and ⚪ with plain-language labels. Show the tables for
+**this run**, **historical progress**, **workflow goals and gaps**, and
+**codebase health**. Explain experiments, open issues, remaining opportunities,
+why work stopped and what was verified. Keep the report proportional to scope.
+
+Before sending, check the reply against the records. Every major area,
+unmet goal and confirmed issue needs a visible outcome and reason. Separate
+new evidence from older results. A successful release cannot substitute for
+the scorecard. If the reply could describe the release without explaining
+what improved and what remains open, complete it first.
