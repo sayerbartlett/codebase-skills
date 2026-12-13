@@ -163,6 +163,27 @@ material gaps. Where an area is already healthy, name the evidence to
 preserve and the check that would detect deterioration. Never invent a
 quota, require an edit or carry a one-off percentage into every later run.
 
+## Choose where to focus
+
+At the start of a broad run, compare the value of recent changes with
+today's largest gaps. Record the choice and what would change it. Revisit
+after each wave. On first use rely on the current inventory and evidence.
+
+- **Simplify locally** when duplication or coordination still imposes a
+  meaningful maintenance cost. Estimate the edits, errors or effort saved.
+- **Investigate the design** when small edits yield little but significant
+  costs remain. Trace the dominant work and test whether it must exist.
+  Include [structural alternatives](implementation.md#test-a-different-design)
+  even when a different design failed previously.
+- **Verify and stop** when the remaining benefit cannot justify the work
+  under current constraints. Check for regressions and apply the usual
+  [stopping decision](implementation.md#decide-whether-to-stop). Leave
+  misses visible. No-change runs are valid.
+
+Do not infer convergence from shrinking diffs alone. Choose independently
+by area. A successful cleanup cannot settle an unrelated performance goal.
+In assessment mode rank the experiments without implementing them.
+
 ## Reassess open goals
 
 For **each** missed, inconclusive or unmeasured goal, including automatic
@@ -194,8 +215,13 @@ refresh. Require a distinct judgment on whether the investigation was deep
 enough. Ask which major component was overlooked, which previous conclusion
 was applied too broadly and which safe test would most change the decision.
 Use the existing plan challenge for assessment and cumulative review for
-execution. Record the answer separately from code approval and release
-readiness. Address credible omissions before closing the assessment.
+execution. Supply the full coverage and decision records. Ask for an
+explicit **continue** or **stop** recommendation, the strongest challenge
+to stopping and the evidence behind it. In assessment this concerns the
+depth of the plan. Record the answer and the launching agent's response
+separately from code approval. If the review covered only correctness,
+obtain the missing judgment. Resolve credible omissions and verify any
+conditions on approval before relying on it.
 
 ## Learn from each pass
 
@@ -232,7 +258,9 @@ or missing proof visible regardless of progress.
 | 🔵 Improving | Still short, with reliable progress toward the goal on comparable measurements. |
 | 🟡 Open | Other verified misses, including flat results and unresolved alternatives. |
 
-Use the first applicable row. Flag regressions separately in red. Recheck
+Use the first applicable row. Flag regressions separately in red. Carry a
+verified practical limit forward while its evidence and assumptions hold.
+Preserve the miss and the reopening condition across unchanged runs. Recheck
 constraints and limits when dependencies, workload, evidence or guarantees
 change. A limit on one design, a flat trend or exhausted retries alone
 cannot prove a practical limit. An unattainable target can still leave

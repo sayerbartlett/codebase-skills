@@ -135,20 +135,23 @@ that design.
 
 Use the [scorecard](record.md#scorecard) as a checklist. Before recommending
 a stop, record a short decision for each missed or uncertain objective
-in scope, including carried goals outside the edited code.
+in scope, including carried goals outside the edited code. Link each
+material gap in the scorecard to its decision in the run record. Share a
+decision only across goals addressed by the same evidence.
 
 | Limiting cost and gap | What the evidence rules out | Strongest different design | Test and result or specific blocker | Decision and reopening condition |
 |---|---|---|---|---|
 | Build needs 6 s less | A packed output broke older readers | Keep the format and skip unchanged outputs | Replay edits and compare every output, including deletions | Open until tested |
 
-Treat a row with only a proposed test as unfinished in execution mode.
-Challenge the structure producing the cost even when the current run made
-only maintenance changes. For reused evidence cite the experiment and
-verify its assumptions still hold. Explain why it also covers the strongest
-remaining alternative or [test that alternative](#test-a-different-design)
-within the [existing budget](#when-proof-stalls). If no material candidate
-remains, show which required behavior, cost bound or measured tradeoff
-settles that judgment. In assessment mode give the ranked proof plan.
+For each material gap identify the required guarantee, the work that
+could disappear and a design that avoids the previous failure mechanism.
+Estimate the whole-workflow benefit. In execution a proposed test alone
+is unfinished. Attach the [experiment](#test-a-different-design) and result,
+decisive prior evidence that covers this design under current conditions,
+or the concrete reason even isolated proof is unavailable. Apply the
+[existing budget](#when-proof-stalls). If no material candidate remains,
+show which behavior, bound or measured tradeoff settles that judgment.
+In assessment give the ranked proof plan.
 
 Give each material opportunity its own disposition. Success on one workload
 cannot close another.
@@ -172,14 +175,10 @@ longer justify their costs.
 
 Include the [depth check](benchmarks.md#challenge-assessment-depth) in
 the independent cumulative review. Supply the original request, final
-measurements and per-goal decisions. Ask for the strongest argument to
-continue, including noisy claims, unexplained regressions, supposed fixed
-limits and proposed goal revisions. Ask whether a rejected design was mistaken
-for an exhausted opportunity and which safe test could change that verdict.
-Resolve credible omissions. Require a separate stopping verdict with evidence
-even if the code is approved. Record objections and responses.
-Resolve material omissions and revisit changed conclusions. Time spent,
-test counts and release readiness cannot establish adequate coverage.
+measurements and per-goal decisions. Have the reviewer challenge unresolved
+failures, fixed limits, noisy claims, goal revisions and any design rejection
+applied too broadly. Revisit changed conclusions. Time spent, test counts
+and release readiness cannot establish adequate coverage.
 With no diff, use a focused plan challenge. Reuse a
 prior verdict only if it explicitly covers the same decision, scope, goals,
 evidence and unchanged system. If review is unavailable, follow the

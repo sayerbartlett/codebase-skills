@@ -4,6 +4,36 @@ Use only the investigations and metrics relevant to the requested scope.
 For a cost-only question, start with event traces and billing. Skip source
 counts unless they help answer it.
 
+## Define acceptance conditions
+
+Before testing, identify each binding check from the user or project rules.
+Record its source, applicable delivery step, workload, readiness condition,
+clock, threshold, statistic and any retry or exclusion rule. Use only the
+conditions that apply. Separate required checks, stretch goals and optional
+diagnostic or stress tests. Record pre-existing failures alongside the
+applicable check. Their origin does not change its authority.
+
+Keep different starting conditions separate even when the command is the
+same. For example, the first request while a service recovers and the first
+after recovery measure different workloads. Resolve ambiguity from the
+governing instructions. If it affects acceptance and remains unresolved,
+hold the affected step and seek the missing decision.
+
+## Reconcile failed checks
+
+For every failure keep the original result, conditions, cause or uncertainty,
+subsequent evidence and final disposition in the verification record. Check
+the final revision against the original rule. A passing retry counts only
+as that rule allows. Explain any invalid trial with evidence and replace
+it under the required conditions. Never discard a valid miss by relabeling
+it, waiting longer, changing the workload or selecting the best trial.
+
+An unresolved required failure or missing proof blocks the step it governs,
+even if the baseline also failed or reviewers approved. For an optional
+diagnostic, explain why it is outside the requirement and assess the risk
+independently. Investigate regressions and hold for unresolved material
+risk. Keep failures visible in the reply even when resolved.
+
 ## Baseline
 
 Use real local or test workloads with reproducible inputs. Record the commit,

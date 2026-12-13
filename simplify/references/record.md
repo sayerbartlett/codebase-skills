@@ -68,163 +68,132 @@ reasons. Zero baseline has no percentage change. Separate targets from results.
   Keep unmeasured workflows visible.
 - Reviewer contributions, elapsed time and measured usage if available.
 
+## Completion checklist
+
+The launching agent checks these items in the run record before concluding
+assessment or execution and before each authorized delivery step. Use the
+existing records. For each applicable item record **verified** with evidence,
+**open** with the next action, or **blocked** with the reason. Explain any
+exclusion. Include additional project, user and selected mode requirements.
+Mark later steps pending until due. Recheck affected items after changes.
+
+- [ ] Scope, authority, original baseline, intervening changes, current
+  coverage and [choice of focus](benchmarks.md#choose-where-to-focus) established.
+- [ ] Every goal has a source, comparable evidence or explicit unknown,
+  [status](benchmarks.md#track-progress), gap and decision. Complexity has
+  a concrete example and maintenance consequence.
+- [ ] Every material miss links to an [architectural decision](implementation.md#decide-whether-to-stop).
+  No material, safe, authorized test remains within budget. In assessment
+  check the proof plan instead.
+- [ ] Independent [depth and stopping verdict](benchmarks.md#challenge-assessment-depth)
+  recorded, including the case for continuing and resolution of objections.
+- [ ] For execution, behavior, final comparison, regressions, review
+  conditions and [failed checks](measurement.md#reconcile-failed-checks)
+  reconciled with the governing requirements and exact candidate.
+- [ ] Delivery authority, scope, prerequisites, payload, rollback and
+  launching agent's decision verified for the step. Record actual delivery
+  and post-release evidence afterward.
+- [ ] Index, latest verified link, scorecard and reply agree at handoff.
+
+Do open work now. Hold the affected step for missing prerequisites. Continue
+independent work. A documented stretch miss can satisfy the investigation
+check while the goal stays unmet. Keep this checklist in the record.
+
 ## Chat report
 
-Use the following layout in the final reply. Populate it from the run
-record. Replace examples with actual evidence. On broad runs keep every
-section. On narrower runs combine sections while retaining the relevant
-goals, evidence and decisions. In assessment mode show findings and
-proposed work. On a no-change run show what was checked and why it held.
+Write a compact decision summary in chat and mirror it in the saved report.
+Aim for a one-minute scan. Use short labels, a few compact tables and
+brief explanations. Give each fact one home. Leave full matrices, trial
+logs and the checklist in the linked records. Keep blockers, failures,
+regressions, uncertainties and decisions visible. Expand when requested or
+needed for material risks. Adapt the examples below to the evidence.
 
 ### At a glance
 
-Open with the main benefit and largest unresolved item. Use a strip of
-three independent verdicts. A mixed outcome might look like this.
+**🟢 This run · shared validation** · **🟡 Goals · 1 stretch miss** · **🟢 Delivery · verified**
 
-**🟢 This run · 2 cleanup goals met**   **🟡 Benchmarks · requirements passed, 1 stretch miss and 1 unknown**   **🟢 Delivery · verified**
+Lead with the practical benefit and biggest remaining limitation. If a
+required check is unresolved, lead with 🔴 and the held step. Report any
+already completed action accurately. Separate required outcomes from
+stretch progress. Use counts only for reconciled sets of goals.
 
-Pair each marker with a label. For summary verdicts use 🟢 for verified success, 🟡 for a
-shortfall, uncertainty or remaining work, 🔴 for a regression, failed
-requirement or blocker, and ⚪ for unavailable, stale or inapplicable
-evidence. Never mix delivery, test counts and stretch goals into one grade.
-Use totals only for an explicit, reconciled set. Count workflows separately
-from goals when one workflow has several targets.
+**Since last run** — Give the prior and entry revisions, material intervening
+changes and how they affected evidence or priorities in one line. Identify
+a first baseline, unchanged state or missing history explicitly.
 
-### What changed since the last run?
+### Changes and progress
 
-Identify the prior checkpoint and this run's starting point. Summarize
-[intervening changes](benchmarks.md#what-changed-since-the-last-run) and
-how they changed the plan. Report new goals, reopened opportunities and
-affected measurements, including uncommitted changes when relevant.
+| Measure | Original | Prior | Entry → final | Impact |
+|---|---:|---:|---|---|
+| Build | 80 s | 60 s | 58 → 56 s | 2 s less this run, 30% less overall |
+| Places to edit one rule | — | 3 | 3 → 1 | One edit covers all commands |
 
-| Change before this run | Affected workflow | Evidence at entry | Decision |
-|---|---|---|---|
-| Shared parser replaced | Open document | 🟡 Remeasured at 1.3 s against a 1 s goal | Reopen and profile parsing |
-| New export format | Export | ⚪ Fixture unavailable under current permissions | Keep prior format separate |
+Use representative comparisons. Keep [historical progress](benchmarks.md#preserve-the-starting-point)
+distinct from this run. Merge identical prior and entry columns when
+labeled. Mark incompatible series. Don't credit noise, unrelated changes
+or line counts alone. On a no-change run explain what held. In assessment
+show current evidence and proposed work.
 
-Give reasons for reuse and blockers for missing readings. If nothing
-material changed, say what was checked. On first use identify the new
-baseline and any missing coverage. Keep this section separate from credit
-for improvements below.
+### Goals
 
-### What changed this run
+Keep binding requirements and stretch goals in separate blocks even when
+they share a measurement. Use [one labeled status per goal](benchmarks.md#track-progress).
+For regressions or failed requirements use 🔴 as the only marker on the
+affected row and give any progress status in words.
 
-| Measure | At entry | Final | Change | Why it matters |
-|---|---:|---:|---:|---|
-| Places to edit one rule | 3 | 1 | 🟢 2 fewer | One edit now covers all three commands |
+**Required**
 
-Quantify the main changes, in absolute and relative terms where meaningful.
-Explain what was removed, shared or retained, and what users or maintainers
-gain. Translate internal scores into everyday language and note their limits.
-Identify untouched paths. Say explicitly when no new timings were taken.
-
-### Progress since the first measurement
-
-| Measure | Original | Previous run | At entry | Latest | Total change |
-|---|---:|---:|---:|---:|---:|
-| Build time | 80 s | 60 s | 58 s | 56 s | 🟢 24 s less (30%) |
-
-Follow [baseline rules](benchmarks.md#preserve-the-starting-point). Separate
-intervening changes from gains this run. Use the actual date or revision
-of reused readings. Mark missing or incompatible comparisons. A first
-observation has no historical gain.
-
-### Workflow benchmarks
-
-Use separate tables for binding requirements and stretch goals when both
-apply, including when they share a measurement. Show the actual target,
-[remaining gap](measurement.md#calculate-the-remaining-gap) in units and
-percent where meaningful, and [progress](benchmarks.md#track-progress)
-for each. Show failed requirements in red even if improving. An unknown
-required result blocks acceptance. Flag any failed trials and their
-resolution alongside the verdict.
-
-**Requirements**
-
-| Workflow | Requirement | Latest evidence | Verdict and margin |
-|---|---:|---|---|
-| Build | ≤60 s | 56 s · measured this run | 🟢 Achieved · 4 s spare |
-
-**Stretch goals**
-
-| Workflow | Target | Latest evidence | Change still needed | Status |
-|---|---:|---|---|---|
-| Build | ≤50 s | 56 s · matched trials | Reduce by 6 s (10.7%) | 🔵 Improving |
-| Export | ≤2 s | Unknown · new fixture unavailable | Unknown | ⚪ Unverified |
-
-Cover **all** major in-scope workflows, including untouched ones and every
-open goal. Group comparable rows by area. Combine history and benchmark
-tables only if all distinctions remain clear. Separate fresh trials, valid
-reuse, stale readings and unknowns. Never put an earlier value in a fresh
-column. Give the direction of progress, sample strength, uncertainty and
-material slowdowns. Use consistent units, describe when each clock starts
-and ends, and distinguish cumulative waits from additional time.
-
-Label automatic goals, the basis for new targets, and which goals reopened
-or stayed met. For [revisions](benchmarks.md#learn-from-each-pass), show the
-original outcome and explain the future change. When applicable add
-“Simplify set these goals from the evidence. You can ask to change or pin them.”
-
-Where inline visualization is supported, add a compact comparison chart
-for the most decision-relevant measures. Label values and targets directly.
-Use a shared scale for like units or label each row's normalization. Keep
-exact figures and status text readable in chat without interacting with a
-chart. Markdown tables with labeled status dots work on text-only hosts.
-
-### Codebase health
-
-| Area | Assessment | Evidence and practical impact |
+| Check | Result / limit | Verdict |
 |---|---|---|
-| Duplication | 🟢 Improved | Two commands now share validation |
-| Operations | ⚪ Unverified | Recovery was outside the measured workload |
+| Build | 56 s / ≤60 s | 🟢 Achieved · 4 s spare |
 
-Cover architecture, duplication, maintainability, development friction,
-operational complexity and technical debt on broad runs. Identify strengths
-worth preserving and remaining risks. A local improvement alone cannot
-establish overall health. Explain [complexity](measurement.md#explain-complexity)
-through concrete cases. Distinguish necessary rules, avoidable work, gaps
-in protection and frequently edited hotspots. Attribute changes before
-entry separately. A count alone cannot explain maintenance risk.
+**Stretch**
 
-### Experiments and discoveries
-
-State what was tested this run, what failed or was reverted, and what the
-results actually rule out. Separate earlier attempts and untested ideas.
-When comparing investigators, show contributions, agreement, differences
-and what survived checking side by side.
-
-For each [issue](#bug-findings) explain the consequence, evidence, origin,
-action and why it remains open or was fixed. Rank by impact. Link the issue
-when available. A ticket alone cannot demonstrate investigation.
-
-| Finding | What someone experiences | Evidence | Action and reason |
+| Workflow | Result / goal | Change needed | Status |
 |---|---|---|---|
-| 🟡 Existing defect | An export omits the final page | Reproduced before and after | Tracked separately. A fix changes existing behavior and needs its own authorization. |
+| Build | 56 s / ≤50 s | −6 s (10.7%) | 🔵 Improving |
+| Export | Unknown / ≤2 s | Missing fixture | ⚪ Unverified |
 
-Separate suspected issues from confirmed ones. Identify the smallest
-remaining check for each suspicion. Preserve the existing bug-fix boundary.
-Resolve introduced regressions before completion.
+Show [gaps](measurement.md#calculate-the-remaining-gap) in units and percent
+where meaningful. Include all required checks and material goals. Group
+minor or unchanged goals by shared status and reason, naming the workflows
+and linking exact figures. Never hide mixed outcomes, new misses or
+unresolved failed trials in an aggregate. Distinguish fresh, reused (date
+or revision), stale and unknown evidence. Use a short note for trial count,
+spread, clock boundaries, scale, environment and limits on comparison.
+Separate diagnostic findings, with their impact on acceptance.
 
-### Remaining opportunities
+Identify automatic targets and why any were added, reopened or revised.
+Keep the original verdict visible. Users can change or pin automatic goals.
+Where supported use a compact labeled chart for a useful comparison in
+place of redundant rows. Use like units or clearly label normalization.
+Keep values, targets and verdicts readable without interaction.
 
-Rank material opportunities by expected impact, confidence, effort and risk.
-Distinguish the best verified result, plausible range and proven limits.
-In assessment give the first experiment and proof plan.
+### Health and decisions
 
-### Why work stopped
+| Area | Finding | Decision or reason |
+|---|---|---|
+| Maintenance | 🟢 One validation rule | Removed two copies |
+| Recovery | 🟡 Retry can repeat a write | Keep the safeguard, verify interrupted retries |
 
-Summarize the [decision for each open goal](implementation.md#decide-whether-to-stop)
-in chat. Name the strongest different design, the decisive test and result
-or specific obstacle, and what would reopen the decision. Distinguish
-fresh experiments from prior proof. Group only decisions supported by
-the same evidence. Include the independent assessment of investigation
-depth and the strongest argument for continuing. If an authorized material
-experiment remains, run it before handing off.
+On broad runs cover architecture, duplication, maintainability, development
+friction, operations and debt. Combine related findings. For [complexity](measurement.md#explain-complexity)
+name a real task, what makes it difficult, what is necessary or avoidable,
+and any missing protection or frequent edits. A raw score alone is incomplete.
 
-### Verification and delivery
+Rank remaining opportunities. For each material gap give the strongest
+alternative and decisive test, blocker or reopening condition. Distinguish
+new trials, reversions, prior evidence and untested ideas. In assessment
+give the first experiment. For [issues](#bug-findings) state impact,
+evidence, action and reason. Separate suspicions and their next check.
+Group unchanged follow-ups with a shared reason. Link available tickets.
+For requested model comparisons show contributions and differences together.
 
-Separate fresh checks from reused proof. Give reviewer findings and their
-resolution, the launching agent's decision, exact commit, delivery state,
-post-release evidence and limits where applicable. Report outstanding
-decisions and risks. End with links to the baseline, benchmarks and run
-record when available. Keep all substantive conclusions in the reply.
+### Decision and delivery
+
+Close with the independent depth verdict, strongest argument to continue
+and the launching agent's decision. Summarize verification, failed trials
+and their resolution, review findings, exact revision, delivery state,
+rollback and remaining risks as applicable. Distinguish local proof from
+live verification. Include mode-specific disclosures. End with links to the
+original, current benchmarks and detailed run evidence where available.

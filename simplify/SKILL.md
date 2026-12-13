@@ -38,7 +38,9 @@ including after deployment. Keep the user's requested format if specified.
 1. Read project rules and establish the [run record](references/record.md).
    Map entry points, workflows, dependencies, sources of truth, external
    contracts and fragile boundaries. Record the original revision and actual
-   working state, including existing failures. No live writes.
+   working state, including existing failures. Before testing, [define
+   acceptance conditions](references/measurement.md#define-acceptance-conditions).
+   No live writes.
 2. Load [project benchmarks](references/benchmarks.md) even on a fresh run.
    Start every broad assessment with **What changed since the last run?**
    [Compare the current project with prior evidence](references/benchmarks.md#what-changed-since-the-last-run).
@@ -51,7 +53,8 @@ including after deployment. Keep the user's requested format if specified.
    repeat runs. Track [progress per goal](references/benchmarks.md#track-progress)
    separately for binding requirements and stretch goals. Explain
    [complexity](references/measurement.md#explain-complexity) through
-   real maintenance decisions.
+   real maintenance decisions. On broad runs [choose where to focus](references/benchmarks.md#choose-where-to-focus)
+   from current evidence and previous returns before selecting experiments.
    [Judge feasibility](references/measurement.md#judge-feasibility) and
    budget the work needed for each outcome. Keep measures consistent.
    For a substantial speed investigation or explicit model comparison,
@@ -77,7 +80,8 @@ including after deployment. Keep the user's requested format if specified.
    driver. Discovery generates alternatives. It cannot satisfy required
    design or code reviews. For narrow tasks scale to risk. Decide yourself.
    In assessment mode include a [depth check](references/benchmarks.md#challenge-assessment-depth)
-   in the plan challenge and finish with the [chat report](references/record.md#chat-report).
+   in the plan challenge, complete the applicable [checklist](references/record.md#completion-checklist)
+   and finish with the [chat report](references/record.md#chat-report).
    If no work is warranted, explain that finding instead of inventing a plan.
 
 Pre-existing bugs are follow-up work, even under Full Send. Fix them only
@@ -120,7 +124,10 @@ A failed experiment closes only the options its evidence rules out.
 Require independent challenge of [assessment depth](references/benchmarks.md#challenge-assessment-depth)
 and the [stopping decision](references/implementation.md#decide-whether-to-stop).
 Never weaken a guarantee to hit a number. Prepare the simplification report
-before release. Apply the selected delivery boundary and reopen affected
+before release. Personally complete the [checklist](references/record.md#completion-checklist)
+and [reconcile failed checks](references/measurement.md#reconcile-failed-checks)
+before allowing any delivery step. Hold for any unmet or unproven
+prerequisite. Apply the selected delivery boundary and reopen affected
 checks if release work changes the solution.
 
 ## Final reply
@@ -129,20 +136,7 @@ After the last review, approval or deployment, reopen the run scorecard,
 benchmark index, findings and stopping decision. [Reconcile the current
 table and latest verified run](references/benchmarks.md#keep-one-project-record)
 with the evidence. Update the delivery section of the prepared report.
-Return the **whole [visual report](references/record.md#chat-report) in chat**
-even if earlier messages or linked files covered some of it.
-
-Start with separate verdicts for **this run · benchmarks · delivery**.
-Use labeled status dots. Show the tables for
-**this run**, **historical progress**, **workflow goals and gaps**, and
-**codebase health**. Separate requirements from stretch goals. Show the
-remaining change in units and percent where meaningful, and each goal's
-current status. Explain experiments, open issues, remaining opportunities,
-why work stopped and what was verified. Keep the report proportional to scope.
-
-Before sending, include **What changed since the last run?** separately
-from this run's gains. Check the reply against the records. Every major area,
-unmet goal and confirmed issue needs a visible outcome and reason. Separate
-new evidence from older results. A successful release cannot substitute for
-the scorecard. If the reply could describe the release without explaining
-what improved and what remains open, complete it first.
+Return a **compact [visual report](references/record.md#chat-report) in chat**,
+including after delivery. Keep full evidence in the linked records. Make the
+outcome, changes, gaps, risks and stopping decision clear without opening
+them. Check each verdict against the evidence before sending.
