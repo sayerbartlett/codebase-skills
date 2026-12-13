@@ -16,8 +16,16 @@ payloads. Keep tracked records read-only unless edits are authorized.
 In read-only mode report proposed entries in chat. Explain that ignored
 records stay in this checkout and can be lost if it is cleaned or replaced.
 
-Use a short table and link details to run records. Each entry should cover
-the following information.
+Keep one authoritative **Current** table in the index. Above it link the
+immutable original and the latest verified run with date, revision and
+scope. Keep pending work separate. Use one row per workload, comparable
+series and goal, with links to supporting details.
+
+| Workflow | Goal and source | Original | Previous | Entry | Latest | Gap | Status | Evidence and reopening condition |
+|---|---|---:|---:|---:|---:|---|---|---|
+| Build | ≤50 s automatic stretch | 80 s | 60 s | 58 s | 56 s | 6 s (10.7%) | 🔵 Improving | Matched trials, continue if packaging still dominates |
+
+Keep these details in the row or its linked record.
 
 - Stable name, workload, scale, start and end, metric, direction, statistic,
   reproduction method and relevant environment.
@@ -26,12 +34,23 @@ the following information.
   date, revision, relevant uncommitted changes and evidence link. Keep
   failed or inconclusive observations separate. Reuse preserves the
   measurement's actual date and revision and adds no sample.
-- Remaining constraint, experiments already tried and what would justify
-  reopening them. Append a short dated history of material changes.
+- [Progress](#track-progress), limiting constraint, experiments already
+  tried and what would justify reopening them.
 
-Update at verified checkpoints and final handoff. Keep proposals distinct
-from measured results. Preserve prior values when a goal changes. Never
-store raw private inputs, credentials or inferred release authority.
+At verified checkpoints update affected rows in place and label the active
+run and checkpoint. Keep the latest verified run link on the last completed
+run until verified handoff, then advance it even for a no-change result.
+Keep the same previous run for all comparisons within a run. On rollback
+restore affected rows to the last valid evidence. Append dated outcomes,
+goal changes and reasons to chronological **History** below the table.
+Preserve older evidence, including superseded and retired series.
+On existing projects reconcile stale links and scattered updates from
+verified records before reuse. Keep unresolved conflicts visible.
+
+Reopen the index and verify links, revision, values and statuses against
+the final scorecard. A narrow run updates only its scope. Retain the latest
+broad assessment link and dates of untouched rows. Respect concurrent
+updates. Never store private inputs, credentials or release authority.
 
 ## Preserve the starting point
 
@@ -197,6 +216,28 @@ target is supported. Record old and new values, reason, evidence, date
 and confidence. If no replacement is defensible, leave it unresolved.
 Never turn a miss into a pass retroactively or revise a user or project
 requirement on the agent's authority.
+
+## Track progress
+
+Assign one status per goal in the index and report. Review it at entry and
+handoff. Record changes and their evidence. Keep the binding pass, failure
+or missing proof visible regardless of progress.
+
+| Status | When to use it |
+|---|---|
+| ⚪ Unverified | No trustworthy current result, including stale or inconclusive evidence for the threshold. |
+| 🟢 Achieved | Current evidence meets the target under its stated conditions. Preserve the check. |
+| 🟣 Practical limit | A demonstrated bound or contradiction rules out further material gains under named guarantees. Show the best verified result, gap and what would have to change. |
+| 🟠 Constrained | A specific obstacle blocks further material progress after checking safe alternatives. Name the missing capability or decision. |
+| 🔵 Improving | Still short, with reliable progress toward the goal on comparable measurements. |
+| 🟡 Open | Other verified misses, including flat results and unresolved alternatives. |
+
+Use the first applicable row. Flag regressions separately in red. Recheck
+constraints and limits when dependencies, workload, evidence or guarantees
+change. A limit on one design, a flat trend or exhausted retries alone
+cannot prove a practical limit. An unattainable target can still leave
+useful improvements. Only achieved goals count as met. Status alone never
+authorizes stopping or release.
 
 ## Recheck and finish
 

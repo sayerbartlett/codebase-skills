@@ -56,6 +56,26 @@ introduced regressions. Hold affected work if material risk remains
 unresolved. Retain a change with inconclusive timing only for a separately
 verified benefit with adequate evidence of no material harm.
 
+## Calculate the remaining gap
+
+Use the original goal's units, direction, statistic and comparison operator.
+Translate a percentage goal once using its agreed baseline. Keep that
+target fixed across runs. For example, halving 80 s means reaching 40 s.
+At 50 s the remaining reduction is 10 s, or 20% of today's time.
+
+For a miss subtract the target from the current result when lower is better,
+or the current result from the target when higher is better. For a positive
+current value on a ratio scale, divide the gap by that value and multiply
+by 100. Label the required increase or decrease. For metrics expressed
+as percentages give the absolute gap in percentage points. Omit meaningless
+percentages for zero, signed or qualitative measures.
+For a pass show headroom. Evaluate before rounding. Equality misses a strict
+limit. Report the need to cross it even if the displayed gap rounds to zero.
+
+Preserve observed ranges and uncertainty. Use the specified statistic or
+show the range of gaps. A range crossing a target needs the agreed
+acceptance rule or an explicit unknown. Never select a favorable endpoint.
+
 ## Judge feasibility
 
 For each measurable goal, record the workload, start and finish, baseline,
@@ -131,6 +151,26 @@ test and delivery, and a failure through diagnosis, retry and recovery.
 Identify repeated work, fragile manual steps, conflicting instructions and
 obsolete compatibility paths. Separate necessary safeguards from friction.
 Use local evidence or a walkthrough where a live action would be unsafe.
+
+## Explain complexity
+
+Translate a complexity threshold into the decisions or paths a maintainer
+must reason about. Compare the prior run, entry and final counts under
+the same definition. Trace representative high-impact examples and explain
+their consequences in ordinary language.
+
+- **Essential complexity** protects distinct requirements. Give an example
+  that would break if the distinction disappeared.
+- **Avoidable complexity** repeats a decision or adds unnecessary state.
+  Show which change would become simpler.
+- **High-risk complexity** has consequential failure paths with thin
+  protection. Name the missing check.
+- **Maintenance hotspots** combine difficult logic with frequent edits,
+  coordination or incidents. Cite history when available.
+
+These can overlap. State what was sampled and where evidence is missing.
+Do not classify an entire codebase from a sample or treat every threshold
+crossing as technical debt.
 
 ## Investigate the hard cases
 

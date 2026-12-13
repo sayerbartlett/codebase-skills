@@ -48,7 +48,10 @@ including after deployment. Keep the user's requested format if specified.
    [Check coverage](references/benchmarks.md#check-coverage) against the
    current application. Set goals for uncovered areas and [reassess every
    open goal](references/benchmarks.md#reassess-open-goals), including on
-   repeat runs. Distinguish stretch goals from binding acceptance criteria.
+   repeat runs. Track [progress per goal](references/benchmarks.md#track-progress)
+   separately for binding requirements and stretch goals. Explain
+   [complexity](references/measurement.md#explain-complexity) through
+   real maintenance decisions.
    [Judge feasibility](references/measurement.md#judge-feasibility) and
    budget the work needed for each outcome. Keep measures consistent.
    For a substantial speed investigation or explicit model comparison,
@@ -112,6 +115,8 @@ coverage. With Full Send, apply the same depth of investigation as Full Stop.
 Continue independent work while any release question is pending.
 
 [Compare with prior passes](references/benchmarks.md#learn-from-each-pass).
+For each material miss [challenge the strongest remaining design](references/implementation.md#decide-whether-to-stop).
+A failed experiment closes only the options its evidence rules out.
 Require independent challenge of [assessment depth](references/benchmarks.md#challenge-assessment-depth)
 and the [stopping decision](references/implementation.md#decide-whether-to-stop).
 Never weaken a guarantee to hit a number. Prepare the simplification report
@@ -121,15 +126,18 @@ checks if release work changes the solution.
 ## Final reply
 
 After the last review, approval or deployment, reopen the run scorecard,
-benchmark index, findings and stopping decision. Reconcile stale summaries
-with later evidence. Update the delivery section of the prepared report.
+benchmark index, findings and stopping decision. [Reconcile the current
+table and latest verified run](references/benchmarks.md#keep-one-project-record)
+with the evidence. Update the delivery section of the prepared report.
 Return the **whole [visual report](references/record.md#chat-report) in chat**
 even if earlier messages or linked files covered some of it.
 
 Start with separate verdicts for **this run · benchmarks · delivery**.
-Use 🟢, 🟡, 🔴 and ⚪ with plain-language labels. Show the tables for
+Use labeled status dots. Show the tables for
 **this run**, **historical progress**, **workflow goals and gaps**, and
-**codebase health**. Explain experiments, open issues, remaining opportunities,
+**codebase health**. Separate requirements from stretch goals. Show the
+remaining change in units and percent where meaningful, and each goal's
+current status. Explain experiments, open issues, remaining opportunities,
 why work stopped and what was verified. Keep the report proportional to scope.
 
 Before sending, include **What changed since the last run?** separately

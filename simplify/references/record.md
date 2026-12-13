@@ -81,9 +81,9 @@ proposed work. On a no-change run show what was checked and why it held.
 Open with the main benefit and largest unresolved item. Use a strip of
 three independent verdicts. A mixed outcome might look like this.
 
-**🟢 This run · 2 cleanup goals met**   **🟡 Benchmarks · 1 miss, 1 unknown**   **🟢 Delivery · verified**
+**🟢 This run · 2 cleanup goals met**   **🟡 Benchmarks · requirements passed, 1 stretch miss and 1 unknown**   **🟢 Delivery · verified**
 
-Pair each marker with a label. Use 🟢 for verified success, 🟡 for a
+Pair each marker with a label. For summary verdicts use 🟢 for verified success, 🟡 for a
 shortfall, uncertainty or remaining work, 🔴 for a regression, failed
 requirement or blocker, and ⚪ for unavailable, stale or inapplicable
 evidence. Never mix delivery, test counts and stretch goals into one grade.
@@ -120,9 +120,9 @@ Identify untouched paths. Say explicitly when no new timings were taken.
 
 ### Progress since the first measurement
 
-| Measure | Original | Previous run | Latest | Total change |
-|---|---:|---:|---:|---:|
-| Build time | 80 s | 60 s | 56 s | 🟢 24 s less (30%) |
+| Measure | Original | Previous run | At entry | Latest | Total change |
+|---|---:|---:|---:|---:|---:|
+| Build time | 80 s | 60 s | 58 s | 56 s | 🟢 24 s less (30%) |
 
 Follow [baseline rules](benchmarks.md#preserve-the-starting-point). Separate
 intervening changes from gains this run. Use the actual date or revision
@@ -131,11 +131,26 @@ observation has no historical gain.
 
 ### Workflow benchmarks
 
-| Workflow | Goal | Latest evidence | Gap and verdict |
+Use separate tables for binding requirements and stretch goals when both
+apply, including when they share a measurement. Show the actual target,
+[remaining gap](measurement.md#calculate-the-remaining-gap) in units and
+percent where meaningful, and [progress](benchmarks.md#track-progress)
+for each. Show failed requirements in red even if improving. An unknown
+required result blocks acceptance. Flag any failed trials and their
+resolution alongside the verdict.
+
+**Requirements**
+
+| Workflow | Requirement | Latest evidence | Verdict and margin |
 |---|---:|---|---|
-| Build · required | ≤60 s | 56 s · measured this run | 🟢 Met by 4 s |
-| Build · stretch | ≤50 s | Same measurement | 🟡 6 s over |
-| Export · stretch | ≤2 s | Unknown · 2.4 s on prior format | ⚪ New fixture unavailable |
+| Build | ≤60 s | 56 s · measured this run | 🟢 Achieved · 4 s spare |
+
+**Stretch goals**
+
+| Workflow | Target | Latest evidence | Change still needed | Status |
+|---|---:|---|---|---|
+| Build | ≤50 s | 56 s · matched trials | Reduce by 6 s (10.7%) | 🔵 Improving |
+| Export | ≤2 s | Unknown · new fixture unavailable | Unknown | ⚪ Unverified |
 
 Cover **all** major in-scope workflows, including untouched ones and every
 open goal. Group comparable rows by area. Combine history and benchmark
@@ -166,7 +181,10 @@ chart. Markdown tables with labeled status dots work on text-only hosts.
 Cover architecture, duplication, maintainability, development friction,
 operational complexity and technical debt on broad runs. Identify strengths
 worth preserving and remaining risks. A local improvement alone cannot
-establish overall health.
+establish overall health. Explain [complexity](measurement.md#explain-complexity)
+through concrete cases. Distinguish necessary rules, avoidable work, gaps
+in protection and frequently edited hotspots. Attribute changes before
+entry separately. A count alone cannot explain maintenance risk.
 
 ### Experiments and discoveries
 
@@ -195,8 +213,10 @@ In assessment give the first experiment and proof plan.
 
 ### Why work stopped
 
-For each open goal give the cause, strongest remaining alternative, evidence
-for stopping and what would reopen it. Group only decisions supported by
+Summarize the [decision for each open goal](implementation.md#decide-whether-to-stop)
+in chat. Name the strongest different design, the decisive test and result
+or specific obstacle, and what would reopen the decision. Distinguish
+fresh experiments from prior proof. Group only decisions supported by
 the same evidence. Include the independent assessment of investigation
 depth and the strongest argument for continuing. If an authorized material
 experiment remains, run it before handing off.

@@ -133,11 +133,25 @@ that design.
 
 ## Decide whether to stop
 
-Use the [scorecard](record.md#scorecard) as a checklist. For each missed
-or uncertain objective identify the limiting constraint, the strongest
-remaining alternative and the evidence that closes it. If the alternative
-is testable and material, continue. Give each material opportunity its own
-disposition. Success on one workload cannot close another.
+Use the [scorecard](record.md#scorecard) as a checklist. Before recommending
+a stop, record a short decision for each missed or uncertain objective
+in scope, including carried goals outside the edited code.
+
+| Limiting cost and gap | What the evidence rules out | Strongest different design | Test and result or specific blocker | Decision and reopening condition |
+|---|---|---|---|---|
+| Build needs 6 s less | A packed output broke older readers | Keep the format and skip unchanged outputs | Replay edits and compare every output, including deletions | Open until tested |
+
+Treat a row with only a proposed test as unfinished in execution mode.
+Challenge the structure producing the cost even when the current run made
+only maintenance changes. For reused evidence cite the experiment and
+verify its assumptions still hold. Explain why it also covers the strongest
+remaining alternative or [test that alternative](#test-a-different-design)
+within the [existing budget](#when-proof-stalls). If no material candidate
+remains, show which required behavior, cost bound or measured tradeoff
+settles that judgment. In assessment mode give the ranked proof plan.
+
+Give each material opportunity its own disposition. Success on one workload
+cannot close another.
 
 | Disposition | What closes the opportunity |
 |---|---|
@@ -160,8 +174,10 @@ Include the [depth check](benchmarks.md#challenge-assessment-depth) in
 the independent cumulative review. Supply the original request, final
 measurements and per-goal decisions. Ask for the strongest argument to
 continue, including noisy claims, unexplained regressions, supposed fixed
-limits and proposed goal revisions. Require a separate stopping verdict
-with evidence even if the code is approved. Record objections and responses.
+limits and proposed goal revisions. Ask whether a rejected design was mistaken
+for an exhausted opportunity and which safe test could change that verdict.
+Resolve credible omissions. Require a separate stopping verdict with evidence
+even if the code is approved. Record objections and responses.
 Resolve material omissions and revisit changed conclusions. Time spent,
 test counts and release readiness cannot establish adequate coverage.
 With no diff, use a focused plan challenge. Reuse a
