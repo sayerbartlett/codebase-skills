@@ -14,10 +14,9 @@ requested measures of success.
   event to the result the user cares about. Distinguish acknowledgment,
   visible result, current data and all work complete. Say what the timer
   excludes. Separate cold, warm, queued, fallback and recovery cases.
-- Translate the requested goal into a budget per journey. Halving elapsed
-  time means 4 seconds becomes 2 seconds on that journey. A fast average
-  cannot offset a miss elsewhere. Use targets as aspirations unless the
-  user makes them acceptance criteria. Keep existing gates intact.
+- Give both investigators the same [objectives](benchmarks.md#set-objectives)
+  and binding constraints. Ask each to derive a budget per journey.
+  A fast average cannot offset a miss elsewhere.
 - Apply the [feasibility check](measurement.md#judge-feasibility) to each
   workflow. If removing a whole stage still misses the goal, identify the
   other stages or design assumptions that must change together.

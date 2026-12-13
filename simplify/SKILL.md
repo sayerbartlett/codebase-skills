@@ -38,9 +38,16 @@ Give the user a plain-language verdict and scorecard **in chat** every time.
    Map entry points, workflows, dependencies, sources of truth, external
    contracts and fragile boundaries. Record the original revision and actual
    working state, including existing failures. No live writes.
-2. Follow [measurement and investigation](references/measurement.md).
-   Establish a baseline **before** proposing fixes. Judge [feasibility](references/measurement.md#judge-feasibility)
-   for each measurable objective. Keep the scope and measures consistent.
+2. Load [project benchmarks](references/benchmarks.md) even on a fresh run.
+   Follow [measurement and investigation](references/measurement.md).
+   [Preserve the original baseline](references/benchmarks.md#preserve-the-starting-point)
+   and measure this run's starting state **before** proposing fixes. Check existing goals
+   and derive evidence-based stretch goals for uncovered components.
+   Distinguish them from binding acceptance criteria. If the goals hold,
+   [verify the stopping point](references/benchmarks.md#recheck-and-finish)
+   before proposing more work.
+   [Judge feasibility](references/measurement.md#judge-feasibility) and
+   budget the work needed for each outcome. Keep measures consistent.
    For a substantial speed investigation or explicit model comparison,
    use [independent discovery](references/discovery.md)
    **before sharing any proposed fixes**. For routine cleanup skip that step.
@@ -64,6 +71,7 @@ Give the user a plain-language verdict and scorecard **in chat** every time.
    driver. Discovery generates alternatives. It cannot satisfy required
    design or code reviews. For narrow tasks scale to risk. Decide yourself.
    In assessment mode finish with the [chat report](references/record.md#chat-report).
+   If no work is warranted, explain that finding instead of inventing a plan.
 
 Pre-existing bugs are follow-up work, even under Full Send. Fix them only
 when separately requested, after the behavior-preserving comparison, with
@@ -73,16 +81,18 @@ by this run must be resolved before completing the affected work.
 ## Execute only with authority
 
 Follow [protection and implementation](references/implementation.md).
-Protect existing behavior before edits. Implement small reversible waves,
-verify and record each, then reassess the changed system. Reuse the same
-plan and reviews across execution skills. No separate preliminary rollout.
+State the priorities, stretch goals and binding requirements before edits.
+Proceed without waiting for routine confirmation. Protect existing behavior.
+Start with the largest material opportunity. Implement small reversible
+waves, verify and record each, then reassess the changed system. Reuse the
+same plan and reviews across execution skills. No separate preliminary rollout.
 
-Treat an authorized goal as one run across all requested workflows. Prioritize
-the largest material opportunity in active code, even when easier wins are
-available. Reassess the gap after each verified checkpoint. If improvements
-in place fall short, [test a different design](references/implementation.md#test-a-different-design).
-Complexity calls for stronger proof. An unmeasured benefit can justify an
-experiment. Require evidence before adopting the change.
+After each checkpoint update the [scorecard](references/record.md#scorecard)
+against the original goals. Follow the largest remaining material gap across
+the requested workflows. If the current design falls short, [test a different
+design](references/implementation.md#test-a-different-design) before moving
+on. [Check noisy results and slowdowns](references/measurement.md#compare-performance)
+before crediting a gain or accepting the affected changes.
 
 Take the next safe, authorized step that could materially advance the goal
 in this run, including obtaining missing evidence. Do not defer that work
@@ -90,7 +100,8 @@ to a suggested follow-up or ask for another invocation.
 Use the [retry and rollback rules](references/implementation.md#when-proof-stalls)
 when proof stalls. Continue independent work even if one path is blocked.
 
-Apply the [stopping check](references/implementation.md#decide-whether-to-stop)
-to every requested outcome. Require independent challenge of the stopping
-decision. Never weaken a guarantee to hit a number. Finish the
+[Compare with prior passes](references/benchmarks.md#learn-from-each-pass)
+and apply the [stopping check](references/implementation.md#decide-whether-to-stop)
+to every objective, including automatic goals. Require independent challenge
+of the decision to stop. Never weaken a guarantee to hit a number. Finish the
 [chat report](references/record.md#chat-report) and apply the selected delivery boundary.

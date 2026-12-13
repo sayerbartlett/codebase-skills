@@ -2,6 +2,10 @@
 
 ## Protect the original first
 
+Throughout implementation the comparison and rollback baseline is this
+run's entry state, including on resume. The permanent project baseline
+serves only to report historical progress.
+
 Build a behavior inventory from the actual app, tests, docs and callers.
 For each affected workflow name the inputs, preconditions, observable output,
 side effects, invariant, evidence and remaining uncertainty. Cover relevant
@@ -64,11 +68,11 @@ final wave review can cover the cumulative diff and challenge stopping in
 one pass. Retain required project gates. Reuse valid evidence for unchanged
 code and assumptions. Record each verified checkpoint and remeasure.
 
-Recalculate the remaining gap against the original goal. Update the
-[feasibility judgment](measurement.md#judge-feasibility) and roadmap.
-Follow the limiting step. Account for slower cases, added resource cost,
-work moved to the next operation and overlapping gains. If an idea fails,
-try an independent alternative or another workflow.
+Recalculate remaining gaps and [budgets](measurement.md#judge-feasibility)
+against the original goals. Check [performance](measurement.md#compare-performance),
+resource costs and work shifted to later operations. Update the roadmap.
+For the largest gap, name the next test and run it while it can still
+change the decision. A verified checkpoint closes only the work it proves.
 
 ## Test a different design
 
@@ -77,14 +81,23 @@ meet the goal, challenge the structure that creates the cost. Start with
 the guarantee callers need. Consider eliminating the work, changing its
 representation, or moving responsibility while keeping that guarantee.
 
-Choose the strongest plausible alternative. State which result would rule
-it out. If reasoning and existing evidence cannot settle it, run the smallest
-safe, reversible experiment now. For example, replay representative inputs
-through a disposable replacement reader and writer in isolated storage.
-Compare the original and candidate on matched workloads and measure the
-whole journey, including downstream costs. A local prototype can settle
-a design question even when deploying or migrating would need permission.
-Respect the current authority for each action.
+For each material bottleneck left by local improvements, test the strongest
+credible structural alternative in this run. Skip the experiment only if
+decisive evidence already settles it or a specific obstacle prevents even
+an isolated test. Record that evidence. A deployment restriction alone
+leaves local experiments open. A failed setup proves only a setup problem.
+
+1. State the cost the design would remove, its required budget and the
+   behavior most likely to break. Choose a result that would rule it out.
+2. Run the cheapest safe experiment that answers that question. For example,
+   replay representative inputs through a disposable alternative data layout
+   and check size, ordering and lookup cost without changing live storage.
+   If integration fails, isolate the algorithm or replay a recorded workload
+   before concluding the design is blocked.
+3. Compare against the baseline and account for new work elsewhere. If the
+   design survives, expand proof to the whole journey, compatibility, failure
+   and recovery. Record what the prototype established and what remains
+   uncertain. A prototype alone cannot establish release readiness.
 
 If the experiment holds up, carry it through implementation and the same
 behavior, compatibility and rollback checks as any other wave. Remove
@@ -120,9 +133,11 @@ that design.
 
 ## Decide whether to stop
 
-Check the original request against the latest measurements. Keep each
-workflow's outcome separate from the status of its ideas. In the run
-record give each material opportunity a disposition and decisive evidence.
+Use the [scorecard](record.md#scorecard) as a checklist. For each missed
+or uncertain objective identify the limiting constraint, the strongest
+remaining alternative and the evidence that closes it. If the alternative
+is testable and material, continue. Give each material opportunity its own
+disposition. Success on one workload cannot close another.
 
 | Disposition | What closes the opportunity |
 |---|---|
@@ -141,19 +156,27 @@ minor gains beyond the request. Drop superseded or immaterial ideas with
 a reason. For open-ended cleanup, explain why the remaining gains no
 longer justify their costs.
 
-Ask an independent reviewer to challenge the stopping decision using the
-original request, workflow gaps, dispositions and evidence. Combine this
-with the cumulative review. If there is no diff, use an independent plan
-challenge for the decision. Ask which bound is really a design choice,
-which workflow is missing and what safe experiment could still matter.
-Check credible objections and resume work when warranted. Reuse reviews
-of unchanged evidence. If independent review is unavailable, disclose it
-and follow the selected mode's blocker rules.
+Include an explicit argument for continuing in the independent cumulative
+review. Supply the request, goals, final measurements and dispositions.
+Ask the reviewer to name the strongest remaining safe experiment, challenge
+any supposed fixed limit or proposed automatic goal revision and flag missing
+workflows, noisy claims and unexplained regressions. Require a separate
+stopping verdict with evidence even if the code is approved. Record the
+objection and response. Run any material outstanding check or show the
+evidence that resolves it. Revisit
+changed conclusions. With no diff, use a focused plan challenge. Reuse a
+prior verdict only if it explicitly covers the same decision, scope, goals,
+evidence and unchanged system. If review is unavailable, follow the
+selected mode's blocker rules.
 
 Stop when the requested outcomes are verified or the dispositions explain
 why no material authorized work remains. Report every miss, including a
 target still undetermined after exhausting proof. Never infer impossibility
-from a retry limit. A justified stop can still leave the objective unmet.
+from a retry limit. A missed stretch goal remains a miss. After a justified
+stop, Full Send may ship the complete verified improvements if the requested
+scope is addressed, all binding conditions and delivery checks pass and no
+material risk remains unresolved. Hold release for missing required proof,
+unmet binding criteria or unfinished work. Never ship solely to show progress.
 
 ## Final comparison
 

@@ -1,7 +1,8 @@
 # Run record and reporting
 
-Follow [project memory](../../council/references/memory.md). Keep one
-persistent run directory. For a small scope combine sections in one report
+Follow [project memory](../../council/references/memory.md). Link the shared
+[project benchmarks](benchmarks.md) from the persistent run directory.
+For a small scope combine sections in one report
 with a short `state.md` entry point. For an application-wide effort use
 the following files as they become useful.
 
@@ -10,7 +11,7 @@ the following files as they become useful.
 | state.md | Goal, scope, baseline and checkpoint SHAs, active work, next action, links and blockers |
 | architecture.md | Workflows, ownership, integrations, clean-slate comparison |
 | behavior-inventory.md | Case, expected result and effects, protection, status, gaps |
-| baseline.md | Reproduction, environment, inputs, methods and prior failures |
+| baseline.md | This run's starting state, reproduction, environment, methods, failures and link to the permanent original |
 | findings.md | ID, file and line, observed cause, measurement, alternative, expected gain, uncertainty |
 | bugs.md | Confirmed pre-existing defects, suspected problems and what to check next |
 | roadmap.md | Ordered IDs, dependencies, risks, proof, rollback and stop criteria |
@@ -52,10 +53,14 @@ reasons. Zero baseline has no percentage change. Separate targets from results.
   and conventions consolidated. Include concrete before and after examples.
 - Automated tests, critical cases covered, visual and functional discrepancies,
   known pre-existing failures, regressions detected, resolved and outstanding.
-- For measurable goals record [feasibility](measurement.md#judge-feasibility)
-  per workflow, the remaining gap, evidence, confidence and best defensible
-  result. Link attempted designs and [dispositions](implementation.md#decide-whether-to-stop)
-  to that outcome. Include independent plans and their common brief.
+- For each priority track the goal, its source and whether it is binding.
+  Record baseline, target, final result, remaining gap, confidence and
+  [feasibility](measurement.md#judge-feasibility). Include the limiting
+  step's budget, matched sample counts and variation where applicable.
+  Link experiments, [dispositions](implementation.md#decide-whether-to-stop)
+  and, for implementation, the independent stopping verdict. Keep untested
+  alternatives visible.
+  Record independent plans and their common brief.
   For timing, label the start and end events, distinguish cumulative times
   from extra waits, and separate normal use from first use after startup.
   Report percentage reductions as less time spent. Halving elapsed time
@@ -76,15 +81,32 @@ scope and any requested format.
    locally and shipped work. Claim approval only when explicitly given.
 2. **Scorecard.** Pick roughly three to six decision-relevant rows. Use a
    short Markdown table with clear units and a plain-language takeaway.
-   For implementation use **Area | Before | After | Why it matters**.
-   Lead with the most meaningful gain. Show the size of the change in
+   For a first run use **Outcome | Original | Goal | Current | Verdict**.
+   On repeat runs use **Outcome | Original | Goal | Previous | Current | Total change**.
+   Show [cumulative progress](benchmarks.md#preserve-the-starting-point)
+   and say whether the gap is closing, widening, met or uncertain.
+   If the starting state changed between runs, add **Start** or state it
+   alongside the table and isolate this run's effect.
+   Mark incompatible or missing comparisons clearly.
+   Lead with the result that most affects the decision. Show the change in
    terms the user cares about, such as four fewer files per policy edit.
-   For an assessment use **Area | Current state | What I recommend**.
+   For assessment give recommendations alongside the applicable measures.
+   Link the original baseline and living benchmark record when available.
    Keep estimates separate from verified results. Include an important
-   unchanged result, tradeoff or gap when it affects confidence. For speed
-   goals, show the target beside observed results and flag missed or untested
-   workflows. Use everyday names for waits and explain what the clock includes.
-   Never invent a comparison.
+   unchanged result, tradeoff or gap when it affects confidence. Label
+   automatic goals and distinguish stretch goals from release requirements. Include
+   material slowdowns alongside gains. Label results met, missed, inconclusive
+   or unmeasured and say why. Group similar rows only if the verdict holds for
+   each. Summarize coverage, newly met or reopened goals and what stayed
+   closed. Include every new or revised automatic benchmark in chat,
+   grouping related items when needed. Explain the basis briefly. For a
+   [revision](benchmarks.md#learn-from-each-pass) show the original verdict,
+   new goal for future runs and why it changed. Distinguish best observed
+   from a proven limit. Use everyday names for waits and explain timing.
+   When automatic goals apply, add a short note such as “Simplify set these
+   goals from the evidence. You can ask to change or pin any of them.”
+   Treat a pinned goal as user-owned. Only explicit acceptance conditions
+   make it a release requirement. Never invent a comparison.
    When comparing investigators, give a short side-by-side in chat by task.
    Show what each uniquely added, where they agreed or disagreed, and what
    survived checking. Distinguish promising proposals from measured gains.
@@ -97,14 +119,14 @@ scope and any requested format.
 4. **Proof and limits.** Summarize what was compared, meaningful failures
    or review findings and their disposition, remaining risks, commits and
    delivery status. Include any user decision that affected the result.
-5. **Stopping point.** Explain what ended the run. For assessment, give the
-   first experiment and the ranked plan. After implementation, identify any
-   real constraint, failed approaches and what new evidence or authority
+5. **Stopping point.** Explain what ended the run. When work remains after
+   assessment, give the first experiment and ranked plan. After implementation,
+   identify real constraints, failed approaches and what evidence or authority
    could change the result. Offer a focused request only for a meaningful
    change of scope, evidence or authority. Name the saved run when useful.
    Skip routine handoffs. Finish feasible authorized work in this run.
 
-For a requested target, make four answers easy to find in that summary.
+For user and automatic goals, make four answers easy to find in that summary.
 
 - Did we meet it on each requested workflow?
 - What explains each shortfall? Separate fixed limits, design choices and unknowns.

@@ -32,6 +32,30 @@ verified repo tool or explicit inventory. Keep definitions stable, including
 renames. Do not compare different coverage as savings. File counts alone
 cannot establish dead code, duplication, readability or behavior.
 
+## Compare performance
+
+Before trials define the representative workload, endpoint, statistic,
+practically meaningful difference and comparison plan. Match inputs,
+environment, build mode, load and starting state. Alternate original and
+candidate where possible. Restore the same test conditions between trials,
+including each cold start. Keep warmups separate. Record paired results, count,
+typical value and spread. Preserve slow trials and explain exclusions.
+
+Use repeated matched trials for speed claims. A single comparison is an
+observation. If noise, ordering or drift could explain the result, isolate
+the cause or collect more pairs within the proof budget. Report inconclusive
+results honestly. Claim a target only when the evidence supports its
+threshold, including any required tail behavior. Recheck on the final
+revision or show why intervening edits cannot affect that measurement.
+Keep simulated, component and stress results separate from everyday
+end-to-end outcomes. Fewer operations alone prove only less work.
+
+Investigate slower cases with the same rigor as wins. Trace the difference,
+isolate the responsible change and repeat the comparison. Repair or undo
+introduced regressions. Hold affected work if material risk remains
+unresolved. Retain a change with inconclusive timing only for a separately
+verified benefit with adequate evidence of no material harm.
+
 ## Judge feasibility
 
 For each measurable goal, record the workload, start and finish, baseline,
@@ -46,6 +70,11 @@ Estimate the best possible effect of each idea on the whole outcome. For
 time, remove its cost on paper and recompute the longest dependency chain,
 including parallel branches. For other goals bound how much of the measured
 cost the change can affect. Test the assumptions behind any apparent floor.
+Work backward from the target to an explicit budget for the limiting steps.
+For example, if a 10 s operation must reach 6 s and 4 s of sequential work
+stays unchanged, the remaining 6 s must fit into 2 s. If another parallel
+path already takes 7 s, both paths need attention. Identify which assumptions
+can change. Recompute after each wave as the limiting path shifts.
 Classify each target early and revisit it when evidence changes.
 
 | Judgment | Evidence needed |
