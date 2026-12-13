@@ -70,75 +70,88 @@ reasons. Zero baseline has no percentage change. Separate targets from results.
 
 ## Chat report
 
-Give a self-contained answer the user can scan in about a minute. Put the
-verdict and a compact **scorecard in the reply**, even when a detailed file
-exists. Link the actual saved record last when available. Adapt to the
-scope and any requested format.
+Give a self-contained report in chat even when a detailed file exists.
+Lead with a short verdict, then use descriptive headings and tables so
+the reader can choose how deep to go. Let the findings determine length.
+Cover the following on broad runs. Combine related sections for narrow or
+no-change runs. Respect user format requests. Keep material gaps visible.
 
-1. **Bottom line.** Give your judgment of the system, the most important
-   reason and the practical outcome. Say what was authorized and what
-   actually happened. Separate proposed, attempted, rolled back, verified
-   locally and shipped work. Claim approval only when explicitly given.
-2. **Scorecard.** Pick roughly three to six decision-relevant rows. Use a
-   short Markdown table with clear units and a plain-language takeaway.
-   For a first run use **Outcome | Original | Goal | Current | Verdict**.
-   On repeat runs use **Outcome | Original | Goal | Previous | Current | Total change**.
-   Show [cumulative progress](benchmarks.md#preserve-the-starting-point)
-   and say whether the gap is closing, widening, met or uncertain.
-   If the starting state changed between runs, add **Start** or state it
-   alongside the table and isolate this run's effect.
-   Mark incompatible or missing comparisons clearly.
-   Lead with the result that most affects the decision. Show the change in
-   terms the user cares about, such as four fewer files per policy edit.
-   For assessment give recommendations alongside the applicable measures.
-   Link the original baseline and living benchmark record when available.
-   Keep estimates separate from verified results. Include an important
-   unchanged result, tradeoff or gap when it affects confidence. Label
-   automatic goals and distinguish stretch goals from release requirements. Include
-   material slowdowns alongside gains. Label results met, missed, inconclusive
-   or unmeasured and say why. Group similar rows only if the verdict holds for
-   each. Summarize coverage, newly met or reopened goals and what stayed
-   closed. Include every new or revised automatic benchmark in chat,
-   grouping related items when needed. Explain the basis briefly. For a
-   [revision](benchmarks.md#learn-from-each-pass) show the original verdict,
-   new goal for future runs and why it changed. Distinguish best observed
-   from a proven limit. Use everyday names for waits and explain timing.
-   When automatic goals apply, add a short note such as “Simplify set these
-   goals from the evidence. You can ask to change or pin any of them.”
-   Treat a pinned goal as user-owned. Only explicit acceptance conditions
-   make it a release requirement. Never invent a comparison.
-   When comparing investigators, give a short side-by-side in chat by task.
-   Show what each uniquely added, where they agreed or disagreed, and what
-   survived checking. Distinguish promising proposals from measured gains.
-3. **Codebase health.** For a broad run, cover duplication, ease of making
-   changes, development and operational effort, and accumulated technical
-   debt. Group related areas. Give a concrete reason for each judgment
-   and name the strengths worth protecting. Use short labels like **Strong**,
-   **Needs work** or **Unverified**. Combine this with the scorecard if clearer.
-   Avoid arbitrary grades and claims about areas you didn't examine.
-4. **Proof and limits.** Summarize what was compared, meaningful failures
-   or review findings and their disposition, remaining risks, commits and
-   delivery status. Include any user decision that affected the result.
-5. **Stopping point.** Explain what ended the run. When work remains after
-   assessment, give the first experiment and ranked plan. After implementation,
-   identify real constraints, failed approaches and what evidence or authority
-   could change the result. Offer a focused request only for a meaningful
-   change of scope, evidence or authority. Name the saved run when useful.
-   Skip routine handoffs. Finish feasible authorized work in this run.
+### Executive summary
 
-For user and automatic goals, make four answers easy to find in that summary.
+Say whether the requested outcomes were achieved, the most important
+reason and what the user will notice. Identify what was assessed, changed
+and delivered. Separate the simplification verdict from release status.
 
-- Did we meet it on each requested workflow?
-- What explains each shortfall? Separate fixed limits, design choices and unknowns.
-- What did we actually try, learn and roll back before stopping?
-- What result is realistically attainable, and how confident are we? Separate
-  the best verified result from estimates. If no range is defensible, say
-  what evidence is missing. In assessment mode distinguish proposals from trials.
+### This run's accomplishments
 
-Translate measurements into consequences. For example, “Changing a retry
-rule now takes one edit instead of three” explains a maintenance gain.
-A branch count estimates how many decisions someone must follow. If it
-matters, describe “functions with many decision points” and explain the
-risk in a real workflow. Keep the formula and cutoff in the record.
-Distinguish total code removed from duplicate code removed, tools from
-customer-facing code, and local measurements from user or billing savings.
+Compare this run's entry state with its final state. Describe each material
+change, the original problem, how the change works and the verified benefit.
+Quantify the biggest gain in absolute and relative terms when possible.
+Say which paths stayed untouched. If this was tooling work, explain the
+operator impact and whether application behavior or user waits changed.
+If no changes were justified, show what was checked. For assessment,
+describe discoveries and proposed changes without implying implementation.
+
+### Historical progress
+
+Show the [original baseline](benchmarks.md#preserve-the-starting-point)
+through today. For repeat runs use
+**Outcome | Original | Previous | Current | Total change**.
+Identify intervening changes and separate this run's effect.
+Mark missing or incompatible comparisons. Reused results give historical
+context only. If no fresh timing was taken, say so directly.
+
+### Application benchmark scorecard
+
+Show **Component or workflow | Goal | Current | Gap and verdict | Evidence**.
+Use everyday names, units and clear start and finish events. Show every
+major in-scope component and each outstanding benchmark. Group rows only
+when their meaning and verdict are preserved. Combine with the historical
+table if clear. Distinguish fresh measurements, inspection, reused results
+and unknowns. Show sample strength, material slowdowns and uncertainty.
+
+Label goals met, missed, inconclusive or unmeasured. Explain whether each
+gap is closing, widening or unclear. Separate binding criteria from stretch
+goals, even when the same metric has both. Identify new, revised, reopened
+and still satisfied goals. Give the basis for automatic goals. For a
+[revision](benchmarks.md#learn-from-each-pass) preserve the original verdict
+and explain the new value for future runs. When applicable add “Simplify
+set these goals from the evidence. You can ask to change or pin them.”
+
+### Codebase health
+
+Assess architecture, duplication, maintainability, development friction,
+operational complexity and technical debt. Give concrete evidence, practical
+consequences and strengths worth protecting. For example, explain how
+many places a maintainer must edit to change one rule. Keep technical
+counting formulas in the record. Mark unexamined areas unknown.
+
+### Experiments and discoveries
+
+Explain what was tried this time, what failed, what was reverted and what
+each result actually establishes. Distinguish prior experiments, estimates
+and proposals. Report [bug findings](#bug-findings) separately. When comparing
+investigators, show contributions, agreement, differences and what survived
+checking in a side-by-side table.
+
+### Remaining opportunities
+
+Rank by expected benefit, confidence, effort and risk. For each meaningful
+miss give its cause, best defensible outcome or missing evidence, and the
+strongest remaining alternative. Separate design choices from proven limits.
+For assessment give the first experiment and proof plan.
+
+### Why execution stopped
+
+Explain each open goal's decision, the independent judgment on assessment
+depth and the strongest argument for continuing. State what evidence
+settled it and what would reopen it. If an authorized material experiment
+remains, continue before handing off. Avoid routine follow-up prompts.
+
+### Verification and delivery
+
+Separate fresh checks from reused evidence. Report meaningful failures,
+review findings and resolutions, open risks, commits, the launching agent's
+release decision when applicable, actual delivery and post-release checks.
+Name any decision still required and why. Link the original baseline,
+living benchmarks and run record when available.

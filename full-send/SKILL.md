@@ -18,6 +18,10 @@ branch and run this repo's documented deployment steps for the requested
 change. Keep all other limits in the local workflow. Do not ship a partial
 run. Never force-push.
 
+The launching agent owns the final review and release decision. Keep
+required independent reviews. Advice and automated checks inform this
+decision. Never delegate approval or treat a reviewer verdict as clearance.
+
 1. Establish the intended upstream, production target and rollout order
    from project rules before pushing. Identify push-triggered deployment,
    required checks and extra commands. Check the actual deployment inputs.
@@ -27,11 +31,20 @@ run. Never force-push.
    Hold for unclear targets or unrelated commits. If upstream advanced,
    integrate per repo rules only when safe for owned commits and a clean
    checkout. Recheck the range, proof, affected reviews and recorded SHAs.
-3. Follow the documented rollout order. Complete any pre-push prerequisites,
-   then push once to the intended destination when ready. Avoid a
-   second deploy when the push triggers it. Before any command that uploads
-   local files verify the payload contains only the verified work, including
-   untracked or ignored inputs. Hold if unrelated changes could ship.
+3. Before pushing, personally inspect the complete outgoing diff, interactions
+   across commits, review findings and resolutions, required checks and
+   rollback plan. Confirm the exact revision, destination and release inputs.
+   Before any upload verify the payload contains only reviewed, authorized
+   work, including any untracked or ignored inputs.
+   Record a brief release or hold decision with the evidence and any risks.
+   Hold for missing required proof, unresolved material findings or scope
+   uncertainty. Follow the documented rollout order and complete all
+   pre-push prerequisites. Push once when ready.
+   If a separate deploy is required, confirm the reviewed revision and
+   payload still match immediately before deploying. Use an artifact ID
+   or digest where available. If either changes, hold delivery, repeat the
+   affected verification and reviews, and make a fresh decision. Avoid a
+   second deploy when the push triggers it.
 4. Wait for deployment completion. Verify status for the exact revision,
    then exercise the changed path read-only in production where possible.
    No production writes or jobs without separate authorization. If the repo
@@ -40,6 +53,7 @@ run. Never force-push.
    use the documented safe rollback for only this task when authorized and
    verify recovery. If unsafe, stop further rollout and promptly surface
    the problem. Never discard another person's work or rewrite history.
-6. Report commit hashes, destination, deployment and verification evidence,
-   decisions, reviewer outcomes, any rollback or incomplete step and risks.
+6. Report the launching agent's decision and reasoning, commit hashes,
+   destination, deployment and verification evidence, reviewer outcomes,
+   any rollback or incomplete step and risks.
    Never imply a successful push proves production is healthy.

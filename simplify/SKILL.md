@@ -12,7 +12,8 @@ Give a redesign the same consideration as a local improvement. Preserve
 behavior, appearance, data integrity, security, reliability and performance.
 Make the system easier to understand, change and operate. Treat line
 reduction as evidence, never a quota.
-Give the user a plain-language verdict and scorecard **in chat** every time.
+Give a [self-contained report](references/record.md#chat-report) in chat.
+Lead with what this run actually accomplished. Show historical gains separately.
 
 ## Choose scope and authority first
 
@@ -41,11 +42,11 @@ Give the user a plain-language verdict and scorecard **in chat** every time.
 2. Load [project benchmarks](references/benchmarks.md) even on a fresh run.
    Follow [measurement and investigation](references/measurement.md).
    [Preserve the original baseline](references/benchmarks.md#preserve-the-starting-point)
-   and measure this run's starting state **before** proposing fixes. Check existing goals
-   and derive evidence-based stretch goals for uncovered components.
-   Distinguish them from binding acceptance criteria. If the goals hold,
-   [verify the stopping point](references/benchmarks.md#recheck-and-finish)
-   before proposing more work.
+   and measure this run's starting state **before** proposing fixes.
+   [Check coverage](references/benchmarks.md#check-coverage) against the
+   current application. Set goals for uncovered areas and [reassess every
+   open goal](references/benchmarks.md#reassess-open-goals), including on
+   repeat runs. Distinguish stretch goals from binding acceptance criteria.
    [Judge feasibility](references/measurement.md#judge-feasibility) and
    budget the work needed for each outcome. Keep measures consistent.
    For a substantial speed investigation or explicit model comparison,
@@ -70,7 +71,8 @@ Give the user a plain-language verdict and scorecard **in chat** every time.
    protection strategy. Apply Council's reviewer selection for the actual
    driver. Discovery generates alternatives. It cannot satisfy required
    design or code reviews. For narrow tasks scale to risk. Decide yourself.
-   In assessment mode finish with the [chat report](references/record.md#chat-report).
+   In assessment mode include a [depth check](references/benchmarks.md#challenge-assessment-depth)
+   in the plan challenge and finish with the [chat report](references/record.md#chat-report).
    If no work is warranted, explain that finding instead of inventing a plan.
 
 Pre-existing bugs are follow-up work, even under Full Send. Fix them only
@@ -100,8 +102,18 @@ to a suggested follow-up or ask for another invocation.
 Use the [retry and rollback rules](references/implementation.md#when-proof-stalls)
 when proof stalls. Continue independent work even if one path is blocked.
 
-[Compare with prior passes](references/benchmarks.md#learn-from-each-pass)
-and apply the [stopping check](references/implementation.md#decide-whether-to-stop)
-to every objective, including automatic goals. Require independent challenge
-of the decision to stop. Never weaken a guarantee to hit a number. Finish the
-[chat report](references/record.md#chat-report) and apply the selected delivery boundary.
+## Finish Simplify before delivery
+
+Check release constraints and protect sensitive inputs early. Keep pending
+commits, packaging fixes and release checks separate from application
+coverage. With Full Send, apply the same depth of investigation as Full Stop.
+Continue independent work while any release question is pending.
+
+[Compare with prior passes](references/benchmarks.md#learn-from-each-pass).
+Require independent challenge of [assessment depth](references/benchmarks.md#challenge-assessment-depth)
+and the [stopping decision](references/implementation.md#decide-whether-to-stop).
+Never weaken a guarantee to hit a number. Record the simplification
+result before proceeding to release. Only then
+apply the selected delivery boundary. If release work changes the solution,
+reopen affected checks. Give the [chat report](references/record.md#chat-report)
+even when release is on hold.

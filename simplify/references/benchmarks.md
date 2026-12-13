@@ -16,12 +16,6 @@ payloads. Keep tracked records read-only unless edits are authorized.
 In read-only mode report proposed entries in chat. Explain that ignored
 records stay in this checkout and can be lost if it is cleaned or replaced.
 
-On broad runs map every major component to its representative workflows,
-including background and operational work. Share one end-to-end benchmark
-where several components contribute to the same wait. For a narrow request
-only update relevant entries. Leave other goals and concurrent edits intact.
-Record gaps explicitly so unmeasured work cannot disappear from coverage.
-
 Use a short table and link details to run records. Each entry should cover
 the following information.
 
@@ -69,6 +63,28 @@ for percentage reduction with a positive baseline. Never add successive
 percentages or attribute intervening work to Simplify. A first observation
 has no trend. Show incompatible series separately with no cross-series delta.
 
+## Check coverage
+
+On every broad run reconstruct the current inventory from entry points,
+callers, tests and project documentation. Reconcile it with saved goals.
+Look for omitted, new and retired workflows, including background work,
+failure recovery and operational tooling. On narrow runs do this only for
+the requested area and affected behavior. Preserve unrelated entries and
+concurrent work.
+
+Use the run scorecard as a working table. Cover every major component,
+including untouched ones. For each show the representative workflow,
+evidence inspected this run, goal and source, result, gap and next decision.
+Label evidence measured now, inspected now, reused or missing. For reused
+results check the relevant paths, workload and environment and cite the
+original measurement. Share one end-to-end measure across contributing
+components where appropriate. Keep deployment and user outcomes distinct.
+
+For each uncovered area [set an objective](#set-objectives). For a healthy
+area specify the outcome and check to preserve. If evidence is thin, keep the
+gap visible and obtain the smallest useful observation allowed by the mode.
+Explain any remaining blocker. A list of components alone is insufficient.
+
 ## Set objectives
 
 Preserve user targets and project requirements. A goal the user sets or
@@ -91,6 +107,39 @@ Rank work by impact, frequency, risk and effort. Focus experiments on
 material gaps. Where an area is already healthy, name the evidence to
 preserve and the check that would detect deterioration. Never invent a
 quota, require an edit or carry a one-off percentage into every later run.
+
+## Reassess open goals
+
+For **each** missed, inconclusive or unmeasured goal, including automatic
+goals, trace the current limiting step and quantify the remaining gap where
+possible. Check the scope of prior evidence. A failed approach eliminates
+only alternatives that depend on the same disproved assumption.
+
+Look for a materially different approach from the current path and its
+constraints. For example, if compact storage broke an older reader, ask
+whether producing fewer unchanged records could preserve that reader.
+Check independent stages too. A bound on a full job may say little about
+a common incremental job. Prioritize by likely absolute impact, frequency,
+attainability and risk. Revisit near misses where modest gains could matter.
+
+For each open goal record the remaining gap, what prior attempts actually
+ruled out, the strongest different approach, and the decision with evidence.
+Specify what would reopen a closed investigation. In assessment give the
+ranked proof plan.
+In execution run material safe checks now, including [isolated experiments](implementation.md#test-a-different-design).
+Reuse sound evidence and respect the [retry budget](implementation.md#when-proof-stalls).
+Never repeat failed work merely to fill a quota.
+
+## Challenge assessment depth
+
+Ask the independent reviewer to compare the actual application surface
+with the coverage table, prior exclusions, new investigations and remaining
+gaps. Require a distinct judgment on whether the investigation was deep
+enough. Ask which major component was overlooked, which previous conclusion
+was applied too broadly and which safe test would most change the decision.
+Use the existing plan challenge for assessment and cumulative review for
+execution. Record the answer separately from code approval and release
+readiness. Address credible omissions before closing the assessment.
 
 ## Learn from each pass
 

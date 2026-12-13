@@ -156,15 +156,15 @@ minor gains beyond the request. Drop superseded or immaterial ideas with
 a reason. For open-ended cleanup, explain why the remaining gains no
 longer justify their costs.
 
-Include an explicit argument for continuing in the independent cumulative
-review. Supply the request, goals, final measurements and dispositions.
-Ask the reviewer to name the strongest remaining safe experiment, challenge
-any supposed fixed limit or proposed automatic goal revision and flag missing
-workflows, noisy claims and unexplained regressions. Require a separate
-stopping verdict with evidence even if the code is approved. Record the
-objection and response. Run any material outstanding check or show the
-evidence that resolves it. Revisit
-changed conclusions. With no diff, use a focused plan challenge. Reuse a
+Include the [depth check](benchmarks.md#challenge-assessment-depth) in
+the independent cumulative review. Supply the original request, final
+measurements and per-goal decisions. Ask for the strongest argument to
+continue, including noisy claims, unexplained regressions, supposed fixed
+limits and proposed goal revisions. Require a separate stopping verdict
+with evidence even if the code is approved. Record objections and responses.
+Resolve material omissions and revisit changed conclusions. Time spent,
+test counts and release readiness cannot establish adequate coverage.
+With no diff, use a focused plan challenge. Reuse a
 prior verdict only if it explicitly covers the same decision, scope, goals,
 evidence and unchanged system. If review is unavailable, follow the
 selected mode's blocker rules.
