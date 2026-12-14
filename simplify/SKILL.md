@@ -122,6 +122,7 @@ Before deferring a design, [check the exact boundary](references/modernization.m
 Run safe, material, disposable experiments now. A later rollout needing
 approval does not restrict an otherwise authorized isolated test.
 Preserve the [retry and rollback rules](references/implementation.md#when-proof-stalls).
+A ticket never substitutes for a safe, actionable in-scope investigation.
 Continue independent work when one path is blocked.
 
 ## Finish Simplify before delivery
@@ -157,7 +158,9 @@ the chat summary, detailed report and any proposals with the bundled script.
 Return the **[chat summary](references/record.md#chat-report)** with working
 links to the full report and proposals, including after delivery. Unless
 the user requests a different format, reproduce the generated summary
-directly. Preserve its activity line and every **Why** cell. Adapt links
+directly. Lead with [this run’s actual contribution](references/reporting.md#attribute-progress).
+Preserve the activity line, round discoveries, before-and-after results
+and every **Why** cell. Adapt links
 for the host and keep all material warnings. [Check the actual
 reply](references/record.md#check-the-reply) against the completed checklist.
 Correct omissions in the input and regenerate.

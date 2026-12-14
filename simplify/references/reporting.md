@@ -52,6 +52,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
+  "version":2,
   "effort":"autonomous",
   "ceiling":"default",
   "activity":{
@@ -59,13 +60,13 @@ change. Use an empty `modernization` array when none qualifies.
     "experiments":["Mixed catalog formats — see replay in decisions.md"]
   },
   "rounds":[
-    {"focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
-    {"focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
+    {"takeaway":"Preview and export now share one layout rule. All 100 pages matched.","focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
+    {"takeaway":"Skipping updates broke two old links. Supporting both formats worked locally.","focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
   ],
   "summary": "Exporting 100 pages took 7 seconds instead of 8 in local tests. Live speed is unverified.",
   "brief": {
     "scope":"broad",
-    "progress":"Exports originally took 12 seconds. Rebuilding the catalog still accounts for most of the wait.",
+    "progress":"Originally 12 seconds. Rebuilding the catalog still takes most of the time.",
     "proof":"Local commit C passed 28 tests and independent review. Nothing shipped. Release needs a separate request."
   },
   "since": "Prior B was the clean entry revision. No intervening changes.",
@@ -74,23 +75,23 @@ change. Use an empty `modernization` array when none qualifies.
     {"measure":"Renderers","original":"3","prior":"2","entry":"2","final":"1","impact":"One place to fix layout errors"}
   ],
   "goals": [
-    {"kind":"required","name":"Export","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
-    {"kind":"stretch","name":"Export","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"}
+    {"kind":"required","name":"Export","before":"8 s","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
+    {"kind":"stretch","name":"Export","before":"8 s","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"}
   ],
   "conditions": "Local median, 10 matched exports of 100 pages, 6.9–7.1 s. No hosted timings.",
   "health": [
     {"area":"Architecture","rating":"watch","trend":"steady","finding":"Exports rebuild the catalog","consequence":"Large catalogs still take longer."},
-    {"area":"Maintainability","rating":"healthy","trend":"better","finding":"One place to fix layouts","consequence":"Preview and export share a renderer."},
-    {"area":"Duplication","rating":"healthy","trend":"better","finding":"Two layout rules became one","consequence":"One change updates both commands."},
+    {"area":"Maintainability","rating":"healthy","trend":"better","previous":"Two places to fix layouts","finding":"One place to fix layouts","consequence":"Fixes previously required two edits. Now one change covers both commands."},
+    {"area":"Duplication","rating":"healthy","trend":"better","previous":"Two layout rules","finding":"One shared layout rule","consequence":"Two layout rules became one shared definition."},
     {"area":"Development","rating":"healthy","trend":"steady","finding":"One command tests both","consequence":"Local checks cover both paths."},
     {"area":"Operations","rating":"unknown","trend":"unknown","finding":"Hosting costs unmeasured","consequence":"No billing claim."},
     {"area":"Technical debt","rating":"watch","trend":"steady","finding":"Two catalog versions supported","consequence":"Older clients still need the original index."},
-    {"area":"Performance","rating":"watch","trend":"better","finding":"Exports still take 7 seconds","consequence":"One second above the stretch goal."},
+    {"area":"Performance","rating":"watch","trend":"better","previous":"Exports took 8 seconds","finding":"Exports take 7 seconds","consequence":"Exports fell from 8 s to 7 s, still 1 s above the stretch goal."},
     {"area":"Reliability","rating":"healthy","trend":"steady","finding":"All 100 exports matched","consequence":"No layout differences on the test catalog."}
   ],
   "investigations": [
-    {"question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved"},
-    {"question":"Can we skip rewriting unchanged pages?","outcome":"approval needed","evidence":"A new replay lost two older links","decision":"Reverted. Keep current links until readers support both formats."}
+    {"question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved","next":"settled"},
+    {"question":"Can we skip rewriting unchanged pages?","outcome":"approval needed","next":"permission","evidence":"A new replay lost two older links","decision":"Reverted. Keep current links until readers support both formats."}
   ],
   "modernization": [
     {
@@ -111,7 +112,7 @@ change. Use an empty `modernization` array when none qualifies.
   "verdict":"stop",
   "coverage":"Independent review covered preview, export and recovery.",
   "challenge":"Direct reuse could avoid a rollout, but broke old links.",
-  "decision":"I stopped because skipping some updates broke two links in older apps.",
+  "decision":"Further testing requires an update to installed apps.",
   "reopen":"Reader rollout authorized or new compatible representation proven.",
   "verification":"All 100 page comparisons and 28 tests passed. Independent code review clear.",
   "delivery":"local",
@@ -136,7 +137,7 @@ in the full report.
   limitation. `brief.progress` gives original-to-current progress and
   direction since the last pass where comparable. Say what is unknown.
 - Mark the most useful 1–3 goals `display: chat`, others `detail`.
-  Keep one measurement per chat row. Favor the user's goal, the biggest
+  Include a real gain when available. Keep one measurement per chat row. Favor the user's goal, the biggest
   remaining gap and material uncertainty. Required misses and regressions
   appear automatically. Include comparison limits, reuse or sample size in
   the result when needed. Show a release threshold and its stretch target
@@ -146,8 +147,13 @@ in the full report.
   Rate each `healthy`, `watch`, `risk` or `unknown` from evidence.
   Compare health to the previous run using `better`, `steady`, `worse`,
   `new` (first look) or `unknown` (no fair comparison). Improvement can
-  coexist with risk. Keep `finding` to one short concrete reason. Give
-  the supporting evidence and implications in `consequence`.
+  coexist with risk. Keep `finding` to one short concrete reason. For
+  `better` or `worse` only, include `previous` with the comparable prior
+  evidence and explain the practical effect in `consequence`.
+  Passing the same checks again supports steady health. Only mark better
+  for a demonstrated change, such as fewer failure modes or newly proven
+  recovery. More tests, more reviewers and unchanged outputs alone do
+  not demonstrate improved reliability.
 - `decision` explains why work stopped or continues, including the key
   experiment or tradeoff. `brief.proof` summarizes verification, the independent
   verdict, delivery, revision, residual risks and unverified behavior. Name any
@@ -158,6 +164,29 @@ in the full report.
   Flag additional urgent decisions in the summary. The file covers every
   proposal. If already authorized, finish safe experiments now.
 
+## Attribute progress
+
+Use `version: 2`. For each goal, keep the current [threshold verdict](benchmarks.md#track-progress)
+in `status`. Add `before` (entry measurement or why unavailable), `entry`
+(`met`, `missed` or `unknown` against that same goal) and `change` since
+entry. Compare the same workload, clock, statistic, threshold and direction.
+Keep original-to-current progress and intervening work out of this verdict.
+
+| Evidence this run | Fields and chat treatment |
+|---|---|
+| Passed before and after | `met` → `achieved` gives Maintained. Report a separate improvement only with supporting evidence. |
+| Previously missed, now passes | `missed` → `achieved` with `improved` gives Newly achieved. Require attributable proof. |
+| First measurement, changed goal, incompatible or reused comparison | `unknown` entry and `unknown` change give no credit. Label reused results with their source. |
+| Measurable gain short of target | `improved` gives Improved and keeps the miss visible. |
+| No meaningful movement established on comparable evidence | `unchanged` gives Unchanged on misses. Use `unknown` when evidence is too thin to decide. |
+| No demonstrated gain and a verified miss | `open` with `unknown` change gives Below target. Preserve specific limits and constraints. |
+| Adverse signal or confirmed harm | `possible regression` or `regressed` stays visible even within a passing threshold. Confirmed harm blocks completion. |
+
+Keep an inconclusive adverse signal visible while investigating. Apply
+[the performance rules](measurement.md#compare-performance) before deciding
+whether the remaining uncertainty is material. The generator uses the
+entered evidence classifications. Verify them against the actual numbers.
+
 ## Rounds and opportunities
 
 Set `effort` to `standard`, `deep` or `autonomous`. Use `"default"` for
@@ -165,7 +194,10 @@ Set `effort` to `standard`, `deep` or `autonomous`. Use `"default"` for
 Record any tighter time, cost or tool limit and actual usage in the run
 record. For each [round](cycles.md) give its focus, decisive evidence,
 fresh search and disposition of leads (or reason for skipping), and next
-action. Include the initial assessment even if no edits follow. On resume
+action. Add one short plain-language `takeaway` per round for chat.
+Name the concrete change or discovery and why it mattered. Include the
+decisive result of each important experiment, including rejected designs.
+Distinguish prototypes from changes that shipped. Include the initial assessment even if no edits follow. On resume
 preserve the same list. For older records reconstruct only supported facts
 and label gaps. Leave archived reports untouched. `--check` can verify the
 previous round format in place. New previews and writes need activity data.
@@ -186,6 +218,14 @@ action needing authorization in `approval`. If it is still unclear, state
 that no decision is due. Never request permission for work already allowed.
 An open experiment keeps execution unfinished. Assessment can propose
 tests without running them.
+
+For each investigation record `next` as `available` for a material safe
+test, `limit` for a pause, `permission` for a concrete authority boundary,
+`blocked` for a missing dependency or `settled` when evidence justifies
+stopping. For `available` or `limit`, use `improving` and describe the
+test. The report shows this as “Test pending.” Otherwise explain the
+actual constraint, proof or exhausted attempts
+in `decision`. A ticket is only a reference.
 
 For each investigation use a current `outcome` from
 [the opportunity table](cycles.md#decide-what-remains) in lowercase.

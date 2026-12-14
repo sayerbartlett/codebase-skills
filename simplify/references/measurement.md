@@ -80,6 +80,12 @@ revision or show why intervening edits cannot affect that measurement.
 Keep simulated, component and stress results separate from everyday
 end-to-end outcomes. Fewer operations alone prove only less work.
 
+Keep the primary comparison visible when a secondary workload tells a
+different story. For example, an undo operation can reverse a slowdown
+in the original edit. Report both separately. A pooled median cannot
+erase the adverse observation. Separate time waiting from time executing
+with a controlled replay or existing timestamps when safe and useful.
+
 Investigate slower cases with the same rigor as wins. Trace the difference,
 isolate the responsible change and repeat the comparison. Repair or undo
 introduced regressions. Hold affected work if material risk remains

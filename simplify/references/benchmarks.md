@@ -268,7 +268,10 @@ requirement on the agent's authority.
 
 ## Track progress
 
-Assign one status per goal in the index and report. Review it at entry and
+Assign one current status per goal in the index and report. Independently
+[attribute this run’s contribution](reporting.md#attribute-progress) against
+the verified entry state. A current pass can be maintained, newly reached
+or have no comparable baseline. Review it at entry and
 handoff. Record changes and their evidence. Keep the binding pass, failure
 or missing proof visible regardless of progress.
 

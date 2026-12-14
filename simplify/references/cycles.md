@@ -48,6 +48,15 @@ time or cost. A ceiling never requires filling time or making edits.
    approval. Never restart the whole skill, reset the [retry budget](implementation.md#when-proof-stalls)
    or wait for another prompt between rounds.
 
+Before deferring a lead, identify the smallest test that could still
+change the decision. Filing or linking a ticket never closes an in-scope
+investigation. Run safe, material diagnostics now within the budget.
+For an unexplained delay, try a controlled replay separating waiting
+from execution. If blocked, record what was tried, the concrete constraint
+and what would reopen it. Keep unrelated bugs and any behavior-changing
+fixes outside scope unless separately authorized. Respect assessment,
+privacy, tracker permissions and retry limits.
+
 If a round yields no new decision-relevant evidence, do not repeat it.
 Try a distinct credible approach or a different workflow within budget.
 When no such path remains, challenge the stop. On resume carry forward

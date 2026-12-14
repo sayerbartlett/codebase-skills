@@ -62,15 +62,18 @@ def line(value, path):
     return " ".join(value.splitlines()).strip()
 
 
-def rows(data, key, names, optional=False):
+def rows(data, key, names, optional=False, *, compare_health=False):
     items = data[key]
     if not isinstance(items, list) or (not items and not optional):
         raise ValueError(f"{key} needs {'an array' if optional else 'at least one row'}")
     result = []
     for i, item in enumerate(items):
         path = f"{key}[{i}]"
-        fields(item, names, path)
-        result.append({name: line(item[name], f"{path}.{name}") for name in names})
+        keys = names
+        if compare_health and isinstance(item, dict) and item.get("trend") in ("better", "worse"):
+            keys = [*names, "previous"]
+        fields(item, keys, path)
+        result.append({name: line(item[name], f"{path}.{name}") for name in keys})
     return result
 
 
@@ -91,24 +94,78 @@ def health_table(health, detailed=False):
             raise ValueError(f"unknown health rating or trend for {item['area']}")
         if rating == "unknown" and trend not in ("new", "unknown"):
             raise ValueError("unknown health cannot establish a trend")
-        record = [item["area"], HEALTH[rating], TREND[trend], item["finding"]]
+        reason = item["finding"]
+        if "previous" in item:
+            if item["previous"] == reason:
+                raise ValueError("a change in health needs distinct previous and current evidence")
+            if detailed:
+                reason = f"{item['previous']} → {reason}"
+        record = [item["area"], HEALTH[rating], TREND[trend], reason]
         if detailed:
             record.append(item["consequence"])
         records.append(record)
     return table(headers, records)
 
 
-def chat_report(info, brief, health, highlights, headline, plans, with_links):
-    parts = [headline, info["summary"], brief["progress"],
-             table(["What we measured", "Result", "Goal", "Status"], highlights),
-             f"**Decision** — {info['decision']}"]
+def goal_label(goal):
+    """Keep compliance distinct from the change since entry."""
+    entry, change, status = goal["entry"], goal["change"], goal["status"]
+    if entry not in ("met", "missed", "unknown"):
+        raise ValueError("goal entry must be met, missed or unknown")
+    if change not in ("improved", "unchanged", "unknown", "possible regression", "regressed"):
+        raise ValueError("unknown goal change")
+    if entry == "unknown" and change != "unknown":
+        raise ValueError("a change needs comparable entry evidence")
+    if goal["before"] == goal["result"] and change in ("improved", "regressed"):
+        raise ValueError("show distinct measurements for a verified change")
+    if status == "improving" and change != "improved":
+        raise ValueError("improving needs a measured improvement")
+    if status == "regressed" and change != "regressed":
+        raise ValueError("regressed needs confirmed deterioration")
+    met = status == "achieved"
+    if entry == "missed" and met and change != "improved":
+        raise ValueError("a newly met goal needs a verified improvement")
+    if entry == "met" and not met and status != "unverified" and change not in (
+            "possible regression", "regressed"):
+        raise ValueError("investigate loss of a previously met goal")
+    if change in ("possible regression", "regressed"):
+        warning = "🔴 Regressed" if change == "regressed" else "🟠 Possible regression"
+        result = "met" if met else "unverified" if status == "unverified" else "below target"
+        return f"{warning} · {result}"
+    if met:
+        if entry == "missed":
+            return "🟢 Newly achieved"
+        if entry == "unknown":
+            return "🟢 Met · no comparison"
+        return "🟢 Maintained" + (" · improved" if change == "improved" else "")
+    if status == "unverified":
+        return STATUS[status]
+    verdict = {"open": "Below target", "improving": "Below target",
+               "constrained": "Constrained", "practical limit": "Practical limit"}[status]
+    if change == "improved":
+        return f"🔵 Improved · {verdict.lower()}"
+    if change == "unchanged":
+        return f"⚪ Unchanged · {verdict.lower()}"
+    return "🟡 Below target" if status == "open" else STATUS[status]
+
+
+def chat_report(info, brief, health, highlights, headline, plans, with_links, takeaways):
+    parts = [headline, info["summary"], brief["progress"]]
+    if takeaways:
+        parts.append("\n".join(f"- **Round {i}** — {note}" for i, note in enumerate(takeaways, 1)))
+    result = "Before → now" if takeaways else "Result"
+    parts.extend([table(["What we measured", result, "Goal", "Status"], highlights),
+                  f"**Decision** — {info['decision']}"])
     links = ["[Full report](final-report.md)"]
     if plans:
         top = plans[0]
         decision = "Local research remains open." if top.get("research") == "open" else top["approval"]
         parts.append(f"**Recommendation** — {top['recommendation']} {decision}")
         links.append("[Proposal details](modernization.md)")
-    parts.extend([brief["proof"], "### Codebase health", health_table(health)])
+    if takeaways:
+        parts.extend(["### Codebase health", health_table(health), brief["proof"]])
+    else:
+        parts.extend([brief["proof"], "### Codebase health", health_table(health)])
     if with_links:
         parts.append(" · ".join(links))
     return "\n\n".join(parts) + "\n"
@@ -131,7 +188,7 @@ def activity_summary(activity, delivery):
     return totals, evidence
 
 
-def round_history(data, delivery, legacy):
+def round_history(data, delivery, legacy, archived):
     effort = line(data["effort"], "effort")
     if effort not in CEILINGS:
         raise ValueError("unknown effort")
@@ -140,7 +197,9 @@ def round_history(data, delivery, legacy):
         limit = CEILINGS[effort]
     if type(limit) is not int or limit < 1:
         raise ValueError("ceiling must be default or a positive integer")
-    rounds = rows(data, "rounds", ("focus", "evidence", "search", "next"))
+    keys = ["focus", "evidence", "search", "next"]
+    rounds = rows(data, "rounds", keys if archived else [*keys, "takeaway"])
+    takeaways = [] if archived else [r.pop("takeaway") for r in rounds]
     if len(rounds) > limit:
         raise ValueError("rounds exceed the recorded ceiling")
     count = f"{len(rounds)} of {limit} rounds used"
@@ -148,23 +207,28 @@ def round_history(data, delivery, legacy):
               table(["Focus", "Evidence", "Fresh search", "Next decision"],
                     (r.values() for r in rounds))]
     if legacy:
-        return "", detail
+        return "", detail, takeaways
     totals, evidence = activity_summary(data["activity"], delivery)
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
     summary = " · ".join([f"**{effort.capitalize()} {mode}**", count, *totals])
-    return summary, detail
+    return summary, detail, takeaways
 
 
 def render(data, with_links=True, check_archive=False):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
     # Check the previous format in place without inventing historical counts.
-    legacy = check_archive and isinstance(data, dict) and "activity" not in data
+    archived = check_archive and isinstance(data, dict) and "version" not in data
+    legacy = archived and "activity" not in data
     keys = text + ["brief", "history", "goals", "health", "investigations",
                    "modernization", "effort", "ceiling", "rounds"]
+    if not archived:
+        keys.append("version")
     fields(data, keys if legacy else keys + ["activity"], "report")
+    if not archived and data["version"] != 2:
+        raise ValueError("unsupported report version")
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     fields(data["brief"], brief_keys, "brief")
@@ -172,24 +236,43 @@ def render(data, with_links=True, check_archive=False):
     if brief["scope"] not in ("broad", "focused"):
         raise ValueError("brief.scope must be broad or focused")
     history = rows(data, "history", "measure original prior entry final impact".split())
-    goals = rows(data, "goals", "kind name result target gap status display".split())
-    health = rows(data, "health", "area rating trend finding consequence".split())
+    goal_keys = "kind name result target gap status display".split()
+    if not archived:
+        goal_keys.extend(["before", "entry", "change"])
+    goals = rows(data, "goals", goal_keys)
+    health = rows(data, "health", "area rating trend finding consequence".split(),
+                  compare_health=not archived)
     areas = [item["area"] for item in health]
     if len(areas) != len(set(areas)):
         raise ValueError("duplicate health area")
     if brief["scope"] == "broad" and set(areas) != set(AREAS):
         raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
-    trials = rows(data, "investigations", "question evidence decision outcome".split())
+    trial_keys = "question evidence decision outcome".split()
+    trials = rows(data, "investigations", trial_keys if archived else [*trial_keys, "next"])
     outcomes = {t["outcome"] for t in trials}
     if outcomes - OUTCOMES:
         raise ValueError("unknown investigation outcome")
+    if not archived:
+        steps = {"available": "Run next test", "limit": "Limit reached", "settled": "No further test",
+                 "blocked": "Dependency missing", "permission": "Needs approval"}
+        for trial in trials:
+            step = trial["next"]
+            if step not in steps:
+                raise ValueError("unknown investigation next step")
+            if step in ("available", "limit") and trial["outcome"] != "improving":
+                raise ValueError("unfinished investigation: retain the actionable next step")
+            if trial["outcome"] == "improving":
+                if step == "settled":
+                    raise ValueError("unfinished investigation cannot be settled")
+                trial["outcome"] = "Test pending"
+            trial["next"] = steps[step]
     plan_fields = {k: v for k, v in PLAN.items() if not legacy or k not in ("research", "boundary")}
     plans = rows(data, "modernization", plan_fields, optional=True)
     delivery = info["delivery"]
     if delivery not in DELIVERY or info["verdict"] not in ("stop", "continue", "pending"):
         raise ValueError("unknown delivery or review verdict")
     complete = delivery in ("local", "no-change", "pushed", "deployed")
-    activity, rounds = round_history(data, delivery, legacy)
+    activity, rounds, takeaways = round_history(data, delivery, legacy, archived)
     research = {p["research"] for p in plans if not legacy}
     if research - {"open", "complete", "blocked"}:
         raise ValueError("unknown local research status")
@@ -210,15 +293,21 @@ def render(data, with_links=True, check_archive=False):
             raise ValueError(f"goals[{i}]: duplicate goal, distinguish workloads")
         seen.add(identity)
         required_miss = kind == "required" and status != "achieved"
-        blocker = required_miss or status == "regressed"
+        regression = status == "regressed" or goal.get("change") == "regressed"
+        blocker = required_miss or regression
         blocked = blocked or blocker
-        label = "🔴 " + status.capitalize() if blocker else STATUS[status]
+        label = STATUS[status] if archived else goal_label(goal)
+        if blocker and archived:
+            label = "🔴 " + status.capitalize()
+        elif required_miss and not label.startswith("🔴"):
+            label = "🔴 " + label.split(" ", 1)[1]
+        result = goal["result"] if archived else f"{goal['before']} → {goal['result']}"
         if goal["display"] not in ("chat", "detail"):
             raise ValueError(f"goals[{i}]: display must be chat or detail")
-        if goal["display"] == "chat" or blocker:
+        if goal["display"] == "chat" or blocker or goal.get("change") == "possible regression":
             target = f"{kind.capitalize()} {goal['target']}"
-            highlights.append([goal["name"], goal["result"], target, label])
-        groups[kind].append([goal["name"], goal["result"], goal["target"], goal["gap"], label])
+            highlights.append([goal["name"], result, target, label])
+        groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
 
     if complete and (blocked or info["verdict"] != "stop"):
         raise ValueError("completion conflicts with unresolved checks or depth review")
@@ -228,7 +317,13 @@ def render(data, with_links=True, check_archive=False):
     if blocked and delivery not in ("held", "rolled-back"):
         labels.append("🔴 Unresolved checks")
     if not blocked and groups["required"]:
-        labels.append("🟢 Required goals met")
+        if archived:
+            labels.append("🟢 Required goals met")
+        elif all(g["entry"] == "met" and g["change"] != "possible regression"
+                 for g in goals if g["kind"] == "required"):
+            labels.append("🟢 Requirements maintained")
+        else:
+            labels.append("🟢 Requirements pass")
     if not blocked and any(g["kind"] == "stretch" and g["status"] != "achieved" for g in goals):
         labels.append("🟡 Stretch goals open")
     headline = "**" + " · ".join(labels) + "**"
@@ -245,12 +340,13 @@ def render(data, with_links=True, check_archive=False):
     for kind, records in groups.items():
         if records:
             parts.extend([f"### {kind.capitalize()} goals",
-                          table(["Workflow", "Result", "Target", "Margin or gap", "Status"], records)])
+                          table(["Workflow", "Result" if archived else "Before → now", "Target", "Margin or gap", "Status"], records)])
     parts.extend([
         info["conditions"], "### Codebase health",
         health_table(health, detailed=True),
         *rounds, "### Experiments and discoveries",
-        table(["Investigation", "Evidence", "Decision", "Outcome"], (t.values() for t in trials)),
+        table([k.capitalize() if k != "question" else "Investigation" for k in trials[0]],
+              (t.values() for t in trials)),
     ])
     files = {}
     if plans:
@@ -277,7 +373,7 @@ def render(data, with_links=True, check_archive=False):
     ])
     files["final-report.md"] = "\n\n".join(parts) + "\n"
     chat_headline = f"{headline}\n\n{activity}" if activity else headline
-    files["chat.md"] = chat_report(info, brief, health, highlights, chat_headline, plans, with_links)
+    files["chat.md"] = chat_report(info, brief, health, highlights, chat_headline, plans, with_links, takeaways)
     return files
 
 

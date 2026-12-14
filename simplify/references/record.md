@@ -117,8 +117,8 @@ Return the generated `chat.md` by default. Aim for a 30-second scan,
 roughly 120–180 words including table cells, flexible for safety and the
 user's requested detail. Lead with the effect someone would notice, or
 say when only maintenance improved. Use a few meaningful comparisons,
-the health scorecard, the reason for stopping, verification and the most
-important decision. Keep technical evidence accessible in the linked
+one takeaway per round, the health scorecard, the reason for stopping,
+verification and the most important decision. Keep technical evidence accessible in the linked
 `final-report.md` and proposal. When paused, name the limit and next test.
 Keep blockers, regressions, serious risks,
 uncertainty affecting conclusions and required disclosures in chat even
@@ -226,7 +226,9 @@ what needs approval without knowing the implementation? Check that every
 claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
 Check the actual draft against `chat.md` after adapting links. Keep the
-activity line and the four health columns including each short **Why**.
+activity line, round takeaways, entry comparisons and the four health
+columns including each short **Why**. Verify that maintained requirements
+are not credited as gains and filed issues have an independent disposition.
 Shorten individual findings in the input when needed. A passing file
 check cannot detect omissions made while composing the chat reply.
 Check links, correct the input and regenerate before replying.

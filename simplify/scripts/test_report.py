@@ -47,7 +47,7 @@ class ReportTests(unittest.TestCase):
         for value in self.data["modernization"][0].values():
             self.assertIn(value, plan)
         self.assertIn(self.data["modernization"][0]["approval"], preview)
-        evidence = self.data["investigations"][0]["evidence"]
+        evidence = self.data["investigations"][1]["evidence"]
         self.assertIn(evidence, full)
         self.assertNotIn(evidence, preview)
         for goal in self.data["goals"]:
@@ -104,22 +104,86 @@ class ReportTests(unittest.TestCase):
         self.assertIn("broad health", self.cli(invalid=True))
         self.data["brief"]["scope"] = "focused"
         self.data["health"][0].update(rating="unknown", trend="better")
+        self.assertIn("previous", self.cli(invalid=True))
+        self.data["health"][0]["previous"] = "Separate exports"
         self.assertIn("trend", self.cli(invalid=True))
+        del self.data["health"][0]["previous"]
         self.data["health"][0]["trend"] = "unknown"
         self.assertIn("No comparison", self.cli())
         self.data["health"] *= 2
         self.assertIn("duplicate", self.cli(invalid=True))
+
+    def test_health_change_needs_a_comparison(self):
+        reliability = self.data["health"][-1]
+        self.assertIn("→ Steady | All 100 exports matched", self.cli())
+        reliability.update(trend="better", previous=reliability["finding"])
+        self.assertIn("distinct previous", self.cli(invalid=True))
+        reliability.update(previous="95 of 100 exports matched")
+        self.cli("--write")
+        self.assertIn("95 of 100 exports matched → All 100 exports matched", self.report.read_text())
+
+    def test_current_pass_credit_depends_on_entry(self):
+        goal = self.data["goals"][0]
+        goal.update(display="chat", change="unchanged", before="7 s")
+        preview = self.cli()
+        self.assertIn("7 s → 7 s", preview)
+        self.assertIn("Maintained", preview)
+        self.assertNotIn("Newly achieved", preview)
+        goal.update(change="improved")
+        self.assertIn("distinct measurements", self.cli(invalid=True))
+        goal.update(entry="missed", before="10 s", change="unchanged")
+        self.assertIn("verified improvement", self.cli(invalid=True))
+        goal.update(change="improved")
+        self.assertIn("Newly achieved", self.cli())
+        goal.update(entry="unknown", before="First observation", change="unknown")
+        self.assertIn("Met · no comparison", self.cli())
+        goal.update(change="improved")
+        self.assertIn("entry", self.cli(invalid=True))
+
+    def test_possible_regression_is_visible_even_when_passing(self):
+        goal = self.data["goals"][0]
+        goal.update(before="6 s", change="possible regression")
+        preview = self.cli()
+        self.assertIn("Possible regression · met", preview)
+        self.assertIn("6 s → 7 s", preview)
+        goal.update(change="regressed")
+        self.assertIn("unresolved", self.cli(invalid=True))
+
+    def test_stretch_progress_is_distinct_from_achieving_target(self):
+        goal = self.data["goals"][1]
+        goal.update(status="improving")
+        self.assertIn("Improved · below target", self.cli())
+        goal.update(status="open", change="unchanged", before="7 s")
+        self.assertIn("Unchanged · below target", self.cli())
+        goal.update(change="unknown")
+        self.assertIn("Below target", self.cli())
+        goal.update(entry="met", before="5 s")
+        self.assertIn("previously met", self.cli(invalid=True))
+
+    def test_ticket_does_not_settle_an_available_test(self):
+        trial = self.data["investigations"][0]
+        trial.update(decision="Filed a ticket for a local replay", next="available")
+        for outcome in ("achieved", "research exhausted", "blocked", "approval needed"):
+            trial.update(outcome=outcome)
+            self.assertIn("unfinished investigation", self.cli(invalid=True))
+        trial.update(outcome="improving", next="limit")
+        self.assertIn("unfinished investigation", self.cli(invalid=True))
+        self.data.update(delivery="paused")
+        self.cli("--write")
+        report = self.report.read_text(encoding="utf-8")
+        self.assertIn(trial["decision"], report)
+        self.assertIn("Test pending | Limit reached", report)
 
     def test_regressions_cannot_be_hidden(self):
         self.data["delivery"] = "held"
         goal = self.data["goals"][1]
         goal.update(display="detail")
         self.assertIn("at least one goal", self.cli(invalid=True))
-        goal.update(status="regressed", result="15 s")
+        goal.update(status="regressed", change="regressed", result="15 s")
         preview = self.cli()
         self.assertIn("15 s", preview)
         self.assertIn("🔴 Regressed", preview)
-        self.assertNotIn("Required goals met", preview)
+        self.assertNotIn("Requirements maintained", preview)
         self.data["delivery"] = "pushed"
         self.assertIn("unresolved", self.cli(invalid=True))
 
@@ -160,6 +224,7 @@ class ReportTests(unittest.TestCase):
         self.data.update(rounds=rounds, ceiling=2)
         preview = self.cli("--write")
         for entry in rounds:
+            self.assertIn(entry["takeaway"], preview)
             self.assertIn(entry["search"], self.report.read_text(encoding="utf-8"))
             self.assertNotIn(entry["search"], preview)
         for limit in (True, 0, 1, "unlimited"):
@@ -170,7 +235,7 @@ class ReportTests(unittest.TestCase):
 
     def test_active_investigation_prevents_completion_even_after_stop_vote(self):
         trial = self.data["investigations"][0]
-        trial["outcome"] = "improving"
+        trial.update(outcome="improving", next="available")
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data.update(delivery=delivery)
             self.assertIn("unfinished", self.cli(invalid=True))
@@ -203,7 +268,7 @@ class ReportTests(unittest.TestCase):
         self.data["verdict"] = "continue"
         self.assertIn("review", self.cli(invalid=True))
         self.data["verdict"] = "stop"
-        self.data["goals"][0].update(status="unverified", result="No sample", gap="Unknown")
+        self.data["goals"][0].update(status="unverified", result="No sample", gap="Unknown", change="unknown")
         self.assertIn("unresolved", self.cli(invalid=True))
         self.data.update(delivery="held", release="Missing required proof")
         self.assertIn("🔴 Unverified", self.cli())
