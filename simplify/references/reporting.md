@@ -52,16 +52,19 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":2,
+  "version":3,
   "effort":"autonomous",
   "ceiling":"default",
   "activity":{
     "checkpoints":["C — shared layout verified against 100 pages"],
-    "experiments":["Mixed catalog formats — see replay in decisions.md"]
+    "maintenance":["Tightened the duplicate layout check."],
+    "experiments":[
+      {"design":"Mixed catalog formats","result":"Two older links broke. A reader for both formats restored them in a local replay. Speed remains uncertain.","disposition":"prototype","evidence":"Mixed-version replay in decisions.md"}
+    ]
   },
   "rounds":[
     {"takeaway":"Preview and export now share one layout rule. All 100 pages matched.","focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
-    {"takeaway":"Skipping updates broke two old links. Supporting both formats worked locally.","focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
+    {"takeaway":"Tested whether older apps could keep their links during an upgrade.","focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
   ],
   "summary": "Exporting 100 pages took 7 seconds instead of 8 in local tests. Live speed is unverified.",
   "brief": {
@@ -99,12 +102,17 @@ change. Use an empty `modernization` array when none qualifies.
       "recommendation":"To shorten exports, I recommend a staged upgrade. It might save up to 2 seconds, but older apps could lose links.",
       "evidence":"Export 7 s vs 6 s goal. In decisions.md, older readers lost two links after in-place reuse.",
       "design":"Add a dual reader before changing writers. Keeping the current format preserves compatibility but rewrites unchanged pages.",
-      "benefit":"Up to 2 s per export from measured rewrite time. Low confidence until read overhead is measured.",
+      "benefit":"Up to 2 s per export from measured rewrite time. Local trials were too noisy to predict gains on installed clients.",
       "risk":"Two releases plus backfill. Old clients could lose links. Keep both indexes through rollback.",
       "phases":"Deploy dual reader first. Check adoption, then enable reversible writes and backfill in batches. Review retirement separately.",
       "proof":"Local mixed-version replay passed with both indexes. Require all links present, interrupted batches resumable and median ≤6 s before expanding.",
       "rollback":"On missing links stop backfill, switch to old writes, verify old index before reverting reader. Dropping it requires a recovery point.",
-      "research":"complete",
+      "checks":[
+        {"test":"Read both formats after interruption","state":"passed","evidence":"All 100 links recovered in local replay, decisions.md."},
+        {"test":"Revert immediately after replacing the index","state":"failed","evidence":"Two links lost. Retaining both indexes through rollback preserved all 100."},
+        {"test":"Confirm reader adoption","state":"restricted","evidence":"Requires changing installed clients outside this run."}
+      ],
+      "continuation":"First trial. Reopen when installed clients support both formats. See decisions.md.",
       "boundary":"The next step changes shared production readers. The local replay cannot confirm installed client adoption.",
       "approval":"Approve only the update that reads both formats. Keep existing data unchanged."
     }
@@ -166,7 +174,7 @@ in the full report.
 
 ## Attribute progress
 
-Use `version: 2`. For each goal, keep the current [threshold verdict](benchmarks.md#track-progress)
+Use `version: 3`. For each goal, keep the current [threshold verdict](benchmarks.md#track-progress)
 in `status`. Add `before` (entry measurement or why unavailable), `entry`
 (`met`, `missed` or `unknown` against that same goal) and `change` since
 entry. Compare the same workload, clock, statistic, threshold and direction.
@@ -202,22 +210,43 @@ preserve the same list. For older records reconstruct only supported facts
 and label gaps. Leave archived reports untouched. `--check` can verify the
 previous round format in place. New previews and writes need activity data.
 
-In `activity`, list unique evidence references for verified checkpoints
-and architectural experiments actually run in this invocation. Count each
-verified change set once, and each distinct design tested once even if
-rejected. Exclude plans, ordinary tests, repeated samples, reviews and
-historical evidence. Use empty arrays when none occurred. Keep the same
-record on resume. The generator counts these independently of rounds.
+Use three independent `activity` lists, empty when none apply. Preserve
+them on resume. Include only this run's work.
 
-For each proposal apply the [authority check](modernization.md#establish-the-boundary).
-Set `research` to `open` while a useful safe experiment remains, `complete`
-when proof or the documented stopping criteria settle the local work, or
-`blocked` for a concrete impediment even in isolation. Record the evidence
-in `proof` and the actual restriction in `boundary`. Describe the first
-action needing authorization in `approval`. If it is still unclear, state
-that no decision is due. Never request permission for work already allowed.
-An open experiment keeps execution unfinished. Assessment can propose
-tests without running them.
+- `checkpoints` lists one evidence reference per verified change set.
+- `maintenance` lists routine safeguards and upkeep in plain language.
+  Combine related updates into one short line for chat. Attach them to
+  existing work without consuming additional rounds.
+- `experiments` records each distinct architectural design actually tried,
+  excluding plans, reviews, repeat samples and historical results. Give
+  `design`, a concise measured `result` including uncertainty or the decisive
+  failure, `evidence` reference and `disposition`. Use `retained` for a verified
+  change kept in the candidate, `prototype` for an isolated design or
+  `discarded` for a rejected attempt. Rank by significance. Chat highlights
+  the leading unretained result separately. Keep unretained results out of
+  current benchmarks and avoid repeating the numbers in round takeaways.
+
+For each proposal [finish local research](modernization.md#finish-local-research).
+List the material `checks` with a concrete `test`, `state` and `evidence`.
+Include the result or reason, plus any decisive counterexample. The
+generator derives local research status from the entire list.
+
+| State | Meaning |
+|---|---|
+| `available` | Useful local test remains, including work interrupted by limits. Research stays open and execution cannot finish. |
+| `blocked` | A dependency prevents even an isolated test. Record attempts and what would unblock it. |
+| `restricted` | The test itself requires extra authority. Identify the operation in `boundary`. |
+| `passed`, `failed` | Tested or backed by current, applicable prior evidence. Include the result and its implications. |
+| `settled` | Further testing cannot change the decision within the constraints. Cite the bound, counterexample or exhausted attempts. |
+
+Listing only restricted checks leaves local feasibility unaccounted for. Include
+a local result, blocker, open test or evidence that no useful isolated
+test exists. Assessment may list planned tests without running them.
+In `continuation` refer to the prior evidence or first attempt and the next
+test or reopening trigger. Keep `proof` for overall acceptance criteria.
+Describe the first decision outside authority in `approval`. State when
+no decision is due. An unresolved blocker is separate from permission.
+Hold delivery whenever an unresolved check affects current acceptance.
 
 For each investigation record `next` as `available` for a material safe
 test, `limit` for a pause, `permission` for a concrete authority boundary,

@@ -103,11 +103,20 @@ leaves local experiments open. A failed setup proves only a setup problem.
    and recovery. Record what the prototype established and what remains
    uncertain. A prototype alone cannot establish release readiness.
 
+Judge a partial gain on its own merits. Compare repeatable end-to-end
+savings against noise, frequency of use, resource costs, risk and added
+maintenance. A reduction from 8 to 7 seconds can justify keeping a safe
+change with a 5-second stretch goal. Leave that goal open and measure the
+next bottleneck on the improved version. Do not add savings from overlapping
+experiments. A smaller intermediate result alone proves only that specific
+saving. Preserve every binding requirement and the original target.
+
 If the experiment holds up and the design is authorized, carry it through
 implementation and the same behavior, compatibility and rollback checks
 as any other wave. If the next stage exceeds authority, [prepare a
-modernization proposal](modernization.md) and keep it out of the release. Remove
-failed or inconclusive experiments safely. When evidence rules out one
+modernization proposal](modernization.md#finish-local-research) and keep
+the transition out of the release. Remove failed or inconclusive experiments
+safely. When evidence rules out one
 design, reassess the remaining options. Rejecting a design settles only
 that design.
 

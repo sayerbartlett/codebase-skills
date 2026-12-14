@@ -44,8 +44,13 @@ class ReportTests(unittest.TestCase):
         advice = self.data["modernization"][0]["recommendation"]
         self.assertLess(preview.index(advice), preview.index(self.data["health"][0]["finding"]))
         plan = self.proposal.read_text(encoding="utf-8")
-        for value in self.data["modernization"][0].values():
-            self.assertIn(value, plan)
+        for key, value in self.data["modernization"][0].items():
+            if key == "checks":
+                for check in value:
+                    self.assertIn(check["evidence"], plan)
+            else:
+                self.assertIn(value, plan)
+        self.assertIn("**Local research** — complete", plan)
         self.assertIn(self.data["modernization"][0]["approval"], preview)
         evidence = self.data["investigations"][1]["evidence"]
         self.assertIn(evidence, full)
@@ -197,21 +202,66 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Mixed catalog formats", self.report.read_text(encoding="utf-8"))
         self.data["activity"]["experiments"] *= 2
         self.assertIn("duplicate", self.cli(invalid=True))
-        self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": []})
+        self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": [], "maintenance": []})
         preview = self.cli()
         self.assertIn("Autonomous assessment", preview)
         self.assertIn("0 verified checkpoints · 0 architectural experiments", preview)
 
     def test_open_local_experiment_cannot_be_deferred_by_a_proposal(self):
         plan = self.data["modernization"][0]
-        plan["research"] = "open"
+        pending = {"test":"Retry interrupted writes", "state":"available", "evidence":"Replay exists"}
+        plan["checks"].append(pending)
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data["delivery"] = delivery
             self.assertIn("unfinished local", self.cli(invalid=True))
         self.data.update(delivery="paused")
         self.assertNotIn(plan["approval"], self.cli())
-        plan.update(research="blocked", boundary="")
+        pending.update(state="blocked", evidence="Missing client fixture")
+        preview = self.cli("--write")
+        self.assertIn("Local testing is blocked", preview)
+        self.assertNotIn(plan["approval"], preview)
+        self.assertIn("**Local research** — blocked", self.proposal.read_text())
+        plan.update(boundary="")
         self.assertIn("boundary", self.cli(invalid=True))
+
+    def test_proposal_must_address_local_checks_and_continuation(self):
+        plan = self.data["modernization"][0]
+        restricted = plan["checks"].pop()
+        checks = plan["checks"]
+        plan["checks"] = [restricted]
+        self.assertIn("local feasibility", self.cli(invalid=True))
+        plan["checks"] = []
+        self.assertIn("checks", self.cli(invalid=True))
+        plan["checks"] = checks + [checks[0]]
+        self.assertIn("duplicate research", self.cli(invalid=True))
+        plan["checks"] = checks
+        checks[0]["state"] = "later"
+        self.assertIn("check state", self.cli(invalid=True))
+        checks[0].update(state="settled", evidence="Prior replay still applies at B.")
+        plan["continuation"] = ""
+        self.assertIn("continuation", self.cli(invalid=True))
+        plan["continuation"] = "Resume after reader adoption, using the B replay."
+        self.cli("--write")
+        self.assertIn(plan["continuation"], self.proposal.read_text())
+
+    def test_upkeep_and_experiments_stay_separate_from_verified_progress(self):
+        activity = self.data["activity"]
+        activity["maintenance"].append("Pinned the test threshold.")
+        experiment = activity["experiments"][0]
+        experiment.update(result="Prototype saved 2 s but lost links.", disposition="discarded")
+        preview = self.cli("--write")
+        self.assertIn("2 of 6 rounds", preview)
+        self.assertIn("**Maintenance**", preview)
+        self.assertIn(activity["maintenance"][-1], preview)
+        self.assertIn("Discarded experiment", preview)
+        self.assertEqual(preview.count(experiment["result"]), 1)
+        self.assertIn("8 s → 7 s", preview)
+        self.assertIn("Improved · constrained", preview)
+        self.assertNotIn(experiment["result"], self.report.read_text().split("### Codebase health")[0])
+        experiment["disposition"] = "retained"
+        self.assertNotIn(experiment["result"], self.cli())
+        experiment["disposition"] = "planned"
+        self.assertIn("disposition", self.cli(invalid=True))
 
     def test_round_limits_and_fresh_search_evidence(self):
         rounds = self.data["rounds"]

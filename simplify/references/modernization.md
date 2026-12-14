@@ -31,13 +31,31 @@ synthetic replay or disposable alternative when the preferred test cannot
 run. Carry forward any uncertainty about real systems. A missing tool is
 a blocker. A spent budget is a pause. Neither automatically needs permission.
 
-For example, if batching passes simple reads but loses entries after deletion,
-test a different way to find affected records and resume a partially read
-list. Check older and newer readers, updates, ordering, retries and rollback.
-Include the added lookup and maintenance costs in the comparison. A smaller
-record count alone cannot establish faster operations. Stop under the
-[existing retry rules](implementation.md#when-proof-stalls) when evidence
-settles the question or no material test remains.
+## Finish local research
+
+In execution, extract the unresolved assumptions from the proposed design,
+acceptance tests and recovery plan. For each one that could change the
+recommendation, record a [check and its evidence](reporting.md#rounds-and-opportunities).
+Work through the cheapest decisive tests first. Where useful, measure
+end-to-end cost on matched workloads, including retries and adverse cases.
+A failed shortcut rules out that shortcut. Test a credible remedy while
+it could change the decision and the [retry budget](implementation.md#when-proof-stalls) permits.
+
+For example, if old readers reject smaller records, keep the old writer
+in place and prototype a reader for both formats in isolation. Replay
+old and new data, partial writes, resume, rollback and size boundaries.
+Measure read overhead and overall elapsed time. If a rollback strands new
+data, test a reversible fallback or show why none fits the constraints.
+A local replay can establish compatibility. Confirming adoption across
+installed clients can still require a separate rollout decision.
+
+Review every deferred test against the actual permission boundary.
+“Before rollout” gives a deadline, not a reason to postpone a local check.
+A decisive failure can make later checks irrelevant. Cite the evidence
+and explain why those checks cannot change the decision. Preserve blockers
+and failed attempts. Pause for a spent run budget with useful work left.
+Ask the depth reviewer to identify the strongest untried local test.
+[Carry the result forward](benchmarks.md#resume-a-design).
 
 ## Make the decision actionable
 
@@ -57,7 +75,8 @@ Use one clear field per item.
 | phases | Ordered stages, compatibility across mixed versions, prerequisites and hold points |
 | proof | Cheapest falsifying test, results or blocker, pass criteria and monitoring before advancing |
 | rollback | Failure triggers, how to revert each stage, recovery prerequisites and any irreversible point |
-| research | Status of safe local research under the current request, per [reporting](reporting.md#rounds-and-opportunities) |
+| checks | Material tests, dispositions and supporting evidence. These determine [research status](reporting.md#rounds-and-opportunities). |
+| continuation | Prior result reused or revised, next discriminating test or specific reopening condition and link to the record |
 | boundary | First restricted action, applicable constraint and reason further isolation cannot settle it |
 | approval | Specific next decision, scope, cost or access needed and what remains unauthorized |
 
@@ -69,10 +88,8 @@ identify the last compatible rollback target and how to restore it before
 any writer change. Adapt the stages to the project.
 
 Have the independent depth review challenge the estimate, alternative,
-compatibility and recovery plan. Ask which useful test still fits inside
-current permissions. Return credible leads to the current run. Link the proposal to the affected goals,
-run state and reopening condition. On later passes recheck the evidence
-and carry forward or revise existing proposals without duplicating them.
+compatibility and recovery plan. Return credible leads to the current run.
+Link the proposal to the affected goals and run state.
 
 ## Authority
 

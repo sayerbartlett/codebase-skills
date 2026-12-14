@@ -149,17 +149,18 @@ def goal_label(goal):
     return "🟡 Below target" if status == "open" else STATUS[status]
 
 
-def chat_report(info, brief, health, highlights, headline, plans, with_links, takeaways):
+def chat_report(info, brief, health, highlights, headline, plans, with_links, takeaways, notes):
     parts = [headline, info["summary"], brief["progress"]]
     if takeaways:
         parts.append("\n".join(f"- **Round {i}** — {note}" for i, note in enumerate(takeaways, 1)))
+    parts.extend(notes)
     result = "Before → now" if takeaways else "Result"
     parts.extend([table(["What we measured", result, "Goal", "Status"], highlights),
                   f"**Decision** — {info['decision']}"])
     links = ["[Full report](final-report.md)"]
     if plans:
         top = plans[0]
-        decision = "Local research remains open." if top.get("research") == "open" else top["approval"]
+        decision = proposal_decision(top)
         parts.append(f"**Recommendation** — {top['recommendation']} {decision}")
         links.append("[Proposal details](modernization.md)")
     if takeaways:
@@ -171,24 +172,53 @@ def chat_report(info, brief, health, highlights, headline, plans, with_links, ta
     return "\n\n".join(parts) + "\n"
 
 
-def activity_summary(activity, delivery):
-    fields(activity, ("checkpoints", "experiments"), "activity")
-    totals, evidence = [], []
-    for key, label in (("checkpoints", "verified checkpoint"),
-                       ("experiments", "architectural experiment")):
-        if not isinstance(activity[key], list):
-            raise ValueError(f"activity.{key} needs a list of evidence references")
-        refs = [line(value, f"activity.{key}") for value in activity[key]]
-        if len(set(refs)) != len(refs):
-            raise ValueError(f"duplicate activity.{key} evidence")
-        if refs and delivery == "assessment" and key == "checkpoints":
-            raise ValueError("assessment cannot claim implementation checkpoints")
-        totals.append(f"{len(refs)} {label}{'' if len(refs) == 1 else 's'}")
-        evidence.extend([label.capitalize(), ref] for ref in refs)
-    return totals, evidence
+def references(activity, key):
+    if not isinstance(activity[key], list):
+        raise ValueError(f"activity.{key} needs a list")
+    refs = [line(value, f"activity.{key}") for value in activity[key]]
+    if len(set(refs)) != len(refs):
+        raise ValueError(f"duplicate activity.{key} evidence")
+    return refs
 
 
-def round_history(data, delivery, legacy, archived):
+def activity_summary(activity, delivery, current):
+    names = ["checkpoints", "experiments"]
+    fields(activity, [*names, "maintenance"] if current else names, "activity")
+    checkpoints = references(activity, "checkpoints")
+    if checkpoints and delivery == "assessment":
+        raise ValueError("assessment cannot claim implementation checkpoints")
+    evidence = [["Verified checkpoint", ref] for ref in checkpoints]
+    notes = []
+    if current:
+        experiments = rows(activity, "experiments", ["design", "result", "disposition", "evidence"],
+                           optional=True)
+        if len({e["design"] for e in experiments}) != len(experiments):
+            raise ValueError("duplicate experiment design")
+        for e in experiments:
+            disposition = e["disposition"]
+            if disposition not in ("retained", "prototype", "discarded"):
+                raise ValueError("unknown experiment disposition")
+            if disposition == "retained" and delivery in ("assessment", "no-change"):
+                raise ValueError("no implementation can be retained in this mode")
+            if disposition != "retained" and not notes:
+                title = "Prototype only" if disposition == "prototype" else "Discarded experiment"
+                notes.append(f"**{title} · {e['design']}** — {e['result']}")
+            evidence.append([f"Experiment · {disposition}",
+                             f"{e['design']} — {e['result']} ({e['evidence']})"])
+        upkeep = references(activity, "maintenance")
+        if upkeep:
+            notes.append("**Maintenance** — " + " ".join(upkeep))
+            evidence.extend(["Maintenance", item] for item in upkeep)
+    else:
+        experiments = references(activity, "experiments")
+        evidence.extend(["Architectural experiment", ref] for ref in experiments)
+    totals = [f"{len(items)} {label}{'' if len(items) == 1 else 's'}"
+              for items, label in ((checkpoints, "verified checkpoint"),
+                                   (experiments, "architectural experiment"))]
+    return totals, evidence, notes
+
+
+def round_history(data, delivery):
     effort = line(data["effort"], "effort")
     if effort not in CEILINGS:
         raise ValueError("unknown effort")
@@ -198,6 +228,7 @@ def round_history(data, delivery, legacy, archived):
     if type(limit) is not int or limit < 1:
         raise ValueError("ceiling must be default or a positive integer")
     keys = ["focus", "evidence", "search", "next"]
+    archived = "version" not in data
     rounds = rows(data, "rounds", keys if archived else [*keys, "takeaway"])
     takeaways = [] if archived else [r.pop("takeaway") for r in rounds]
     if len(rounds) > limit:
@@ -206,20 +237,56 @@ def round_history(data, delivery, legacy, archived):
     detail = [f"### {effort.capitalize()} · {count}",
               table(["Focus", "Evidence", "Fresh search", "Next decision"],
                     (r.values() for r in rounds))]
-    if legacy:
-        return "", detail, takeaways
-    totals, evidence = activity_summary(data["activity"], delivery)
+    if "activity" not in data:
+        return "", detail, takeaways, []
+    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") == 3)
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
     summary = " · ".join([f"**{effort.capitalize()} {mode}**", count, *totals])
-    return summary, detail, takeaways
+    return summary, detail, takeaways, notes
+
+
+def proposal_decision(plan):
+    if plan.get("research") == "open":
+        return "Local research remains open."
+    if "checks" in plan and plan["research"] == "blocked":
+        return "Local testing is blocked."
+    return plan["approval"]
+
+
+def proposal_rows(data, plan_fields, current):
+    if not current:
+        return rows(data, "modernization", plan_fields, optional=True)
+    items = data["modernization"]
+    if not isinstance(items, list):
+        raise ValueError("modernization needs an array")
+    plans = []
+    for i, item in enumerate(items):
+        path = f"modernization[{i}]"
+        keys = [k for k in plan_fields if k != "research"]
+        fields(item, [*keys, "checks"], path)
+        plan = {k: line(item[k], f"{path}.{k}") for k in keys}
+        checks = rows(item, "checks", ["test", "state", "evidence"])
+        states = {check["state"] for check in checks}
+        if states - {"passed", "failed", "settled", "available", "blocked", "restricted"}:
+            raise ValueError(f"{path}: unknown research check state")
+        if states == {"restricted"}:
+            raise ValueError(f"{path}: account for local feasibility before deferring rollout")
+        if len({check["test"] for check in checks}) != len(checks):
+            raise ValueError(f"{path}: duplicate research test")
+        plan["research"] = "blocked" if "blocked" in states else "complete"
+        if "available" in states:
+            plan["research"] = "open"
+        plan["checks"] = table(["Test", "State", "Evidence"], (c.values() for c in checks))
+        plans.append(plan)
+    return plans
 
 
 def render(data, with_links=True, check_archive=False):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
-    # Check the previous format in place without inventing historical counts.
+    # Only --check can read older formats. Never invent evidence for past runs.
     archived = check_archive and isinstance(data, dict) and "version" not in data
     legacy = archived and "activity" not in data
     keys = text + ["brief", "history", "goals", "health", "investigations",
@@ -227,8 +294,9 @@ def render(data, with_links=True, check_archive=False):
     if not archived:
         keys.append("version")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if not archived and data["version"] != 2:
-        raise ValueError("unsupported report version")
+    current = data.get("version") == 3
+    if not current and not (archived or (check_archive and data["version"] == 2)):
+        raise ValueError("use report version 3 for new results")
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     fields(data["brief"], brief_keys, "brief")
@@ -267,12 +335,14 @@ def render(data, with_links=True, check_archive=False):
                 trial["outcome"] = "Test pending"
             trial["next"] = steps[step]
     plan_fields = {k: v for k, v in PLAN.items() if not legacy or k not in ("research", "boundary")}
-    plans = rows(data, "modernization", plan_fields, optional=True)
+    if current:
+        plan_fields["continuation"] = "Where to resume"
+    plans = proposal_rows(data, plan_fields, current)
     delivery = info["delivery"]
     if delivery not in DELIVERY or info["verdict"] not in ("stop", "continue", "pending"):
         raise ValueError("unknown delivery or review verdict")
     complete = delivery in ("local", "no-change", "pushed", "deployed")
-    activity, rounds, takeaways = round_history(data, delivery, legacy, archived)
+    activity, rounds, takeaways, notes = round_history(data, delivery)
     research = {p["research"] for p in plans if not legacy}
     if research - {"open", "complete", "blocked"}:
         raise ValueError("unknown local research status")
@@ -353,16 +423,20 @@ def render(data, with_links=True, check_archive=False):
         title = "### Modernization · separate approval needed" if legacy else "### Modernization proposals"
         parts.extend([title,
                       table(["Opportunity", "Projected impact", "Decision needed"],
-                            ([p["opportunity"], p["benefit"], p["approval"]] for p in plans))])
+                            ([p["opportunity"], p["benefit"], proposal_decision(p) if current else p["approval"]]
+                             for p in plans))])
         detail = ["# Modernization proposals", "Planning only. No rollout or migration is authorized."]
         for i, plan in enumerate(plans, 1):
             detail.append(f"## {i}. {plan['opportunity']}")
             for key, title in plan_fields.items():
                 if key == "opportunity":
                     continue
-                if key == "approval" and plan.get("research") == "open":
+                if key == "approval" and (plan.get("research") == "open" or
+                                          (current and plan["research"] == "blocked")):
                     title = "Possible later decision"
                 detail.append(f"**{title}** — {plan[key]}")
+                if key == "research" and current:
+                    detail.append(plan["checks"])
         files["modernization.md"] = "\n\n".join(detail) + "\n"
     parts.extend([
         "### Stopping decision",
@@ -373,7 +447,7 @@ def render(data, with_links=True, check_archive=False):
     ])
     files["final-report.md"] = "\n\n".join(parts) + "\n"
     chat_headline = f"{headline}\n\n{activity}" if activity else headline
-    files["chat.md"] = chat_report(info, brief, health, highlights, chat_headline, plans, with_links, takeaways)
+    files["chat.md"] = chat_report(info, brief, health, highlights, chat_headline, plans, with_links, takeaways, notes)
     return files
 
 

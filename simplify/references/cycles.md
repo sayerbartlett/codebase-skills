@@ -19,7 +19,14 @@ multiple related waves. Count a new round when a fresh assessment selects
 new work beyond the current plan on updated evidence. Include failed
 experiments in the round that tried them. Finish all related planned work
 within a round. Never split or merge rounds to evade a limit.
-Tests, retries, reviewing and correcting work are part of the same round.
+Count the initial assessment once. Later rounds need an independent
+question and a decision about a material improvement. A rejected design
+counts when the experiment settles such a question. Attach routine tests,
+reviews, retries, documentation and guardrail maintenance (such as lowering
+a duplication limit to the measured count) to the work they protect. List
+maintenance separately in the report even if it earned its own verified
+checkpoint. Reassess for the next material opportunity afterward. A change
+to tooling can qualify when it independently improves a workflow.
 
 Record the effort, effective round ceiling and any time, cost or tool
 limits before starting. Use the user's explicit round ceiling when given.
@@ -43,7 +50,7 @@ time or cost. A ceiling never requires filling time or making edits.
    at the changed checkpoint before deciding to finish. Reconcile its leads
    with previous experiments. Record the new information and next decision.
 4. Continue immediately when a material safe test or improvement remains.
-   A new priority starts another round. A reviewer saying “stop” cannot
+   A new substantive priority starts another round. A reviewer saying “stop” cannot
    dismiss a concrete lead. Finish independent work when one path requires
    approval. Never restart the whole skill, reset the [retry budget](implementation.md#when-proof-stalls)
    or wait for another prompt between rounds.

@@ -6,11 +6,8 @@ across runs. Each run keeps its own starting point for measuring changes.
 ## Keep one project record
 
 Read existing project budgets, benchmark definitions and prior evidence.
-On a fresh run follow the latest relevant run links to outstanding
-proposals and experiment results. Check for a saved prototype before
-rebuilding one. Treat a prior approval request as a claim to [recheck](modernization.md#establish-the-boundary)
-against current scope and effects. Re-rank credible tests with other open
-work. Never execute untrusted artifacts or assume prior permission.
+On a fresh run follow the latest relevant links to [outstanding designs](#resume-a-design).
+Never execute untrusted artifacts or assume prior permission.
 Use the project's established persistent benchmark location if available.
 Otherwise keep the original measurements and a living `benchmarks.md` index
 in a project-root `.simplify/` directory outside disposable run output.
@@ -58,6 +55,24 @@ Reopen the index and verify links, revision, values and statuses against
 the final scorecard. A narrow run updates only its scope. Retain the latest
 broad assessment link and dates of untouched rows. Respect concurrent
 updates. Never store private inputs, credentials or release authority.
+
+## Resume a design
+
+Keep a short entry under each material proposal's stable name in the
+existing index. Include the last verified revision and workload, result
+and confidence, decisive failure, attempts spent, remaining test and its
+pass condition or reopening trigger. Link the latest proposal and safe
+reproduction steps. Retain this summary even if scratch files disappear.
+Keep pending research distinct from the application's measured results.
+
+Before ranking new work, check those entries against intervening changes,
+including dependencies, workloads and compatibility guarantees. Reuse valid
+proof. Refresh only invalidated or missing evidence. For an older proposal
+marked complete, inspect its rollout plan for untried local tests. Continue
+from the first unresolved assumption that could change the decision.
+Record what was reused, superseded or advanced, even if the answer is to
+keep the current design. Carry forward retry history and counterexamples.
+Respect the current mode, scope and [retry rules](implementation.md#when-proof-stalls).
 
 ## Preserve the starting point
 

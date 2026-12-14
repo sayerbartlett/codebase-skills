@@ -101,7 +101,9 @@ Mark later steps pending until due. Recheck affected items after changes.
   launching agent's decision verified for the step. Record actual delivery
   and post-release evidence afterward.
 - [ ] Every material transition outside scope has a [proposal](modernization.md)
-  with evidence, impact, risks, rollback and approval boundaries.
+  with evidence, impact, risks, rollback and approval boundaries. Review
+  pending tests against the proposed rollout steps. Save the next test or
+  reopening trigger in the [project record](benchmarks.md#resume-a-design).
 - [ ] Index, latest verified link and scorecard agree at handoff.
   [Generate and validate](reporting.md#commands) the report and any proposals. The
   [actual chat reply](#check-the-reply) conveys the decisions and evidence.
@@ -117,7 +119,7 @@ Return the generated `chat.md` by default. Aim for a 30-second scan,
 roughly 120–180 words including table cells, flexible for safety and the
 user's requested detail. Lead with the effect someone would notice, or
 say when only maintenance improved. Use a few meaningful comparisons,
-one takeaway per round, the health scorecard, the reason for stopping,
+one takeaway per substantive round, the health scorecard, the reason for stopping,
 verification and the most important decision. Keep technical evidence accessible in the linked
 `final-report.md` and proposal. When paused, name the limit and next test.
 Keep blockers, regressions, serious risks,
@@ -226,7 +228,8 @@ what needs approval without knowing the implementation? Check that every
 claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
 Check the actual draft against `chat.md` after adapting links. Keep the
-activity line, round takeaways, entry comparisons and the four health
+activity line, round takeaways, separate prototype findings and upkeep,
+entry comparisons and the four health
 columns including each short **Why**. Verify that maintained requirements
 are not credited as gains and filed issues have an independent disposition.
 Shorten individual findings in the input when needed. A passing file
