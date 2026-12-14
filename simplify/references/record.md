@@ -8,13 +8,13 @@ the following files as they become useful.
 
 | File | Contents |
 |---|---|
-| state.md | Goal, scope, baseline and checkpoint SHAs, active work, next action, links and blockers |
+| state.md | Goal, scope, baseline and checkpoint SHAs, effort, limits, used rounds, next action, links and blockers |
 | architecture.md | Workflows, ownership, integrations, clean-slate comparison |
 | behavior-inventory.md | Case, expected result and effects, protection, status, gaps |
 | baseline.md | Changes since the last run, affected workflows, refreshed entry measurements, reproduction, environment, methods, failures and link to the permanent original |
 | findings.md | ID, file and line, observed cause, measurement, alternative, expected gain, uncertainty |
 | bugs.md | Confirmed pre-existing defects, suspected problems and what to check next |
-| roadmap.md | Ordered IDs, dependencies, risks, proof, rollback and stop criteria |
+| roadmap.md | Ranked opportunities, round results, risks, proof, rollback and stop criteria |
 | decisions.md | Chosen and rejected options, dissent, reviewer value and revisit conditions |
 | verification.md | Wave, task paths, commands, results, discrepancies, evidence links and commits |
 | scorecard.md | Baseline, current results and deltas using consistent definitions |
@@ -85,8 +85,11 @@ Mark later steps pending until due. Recheck affected items after changes.
 - [ ] Every goal has a source, comparable evidence or explicit unknown,
   [status](benchmarks.md#track-progress), gap and decision. Complexity has
   a concrete example and maintenance consequence.
-- [ ] Every material miss links to an [architectural decision](implementation.md#decide-whether-to-stop).
-  No material, safe, authorized test remains within budget. In assessment
+- [ ] [Rounds and opportunities](reporting.md#rounds-and-opportunities)
+  reflect the latest evidence, resource use, fresh searches or limitations,
+  disposition of new leads and any pause. Every material miss links
+  to an [architectural decision](implementation.md#decide-whether-to-stop).
+  Before completion no material, safe, authorized test remains. In assessment
   check the proof plan instead.
 - [ ] Independent [depth and stopping verdict](benchmarks.md#challenge-assessment-depth)
   covers the full request, including untouched areas, the case for
@@ -116,7 +119,8 @@ user's requested detail. Lead with the effect someone would notice, or
 say when only maintenance improved. Use a few meaningful comparisons,
 the health scorecard, the reason for stopping, verification and the most
 important decision. Keep technical evidence accessible in the linked
-`final-report.md` and proposal. Keep blockers, regressions, serious risks,
+`final-report.md` and proposal. When paused, name the limit and next test.
+Keep blockers, regressions, serious risks,
 uncertainty affecting conclusions and required disclosures in chat even
 when space is tight. Adapt relative links for the host.
 

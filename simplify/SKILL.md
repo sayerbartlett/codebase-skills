@@ -33,6 +33,13 @@ including after deployment. Keep the user's requested format if specified.
   [project memory](../council/references/memory.md) first. Resume under the
   current request's authority. A saved release mode cannot authorize delivery.
 
+## Choose effort separately from authority
+
+Use the [improvement cycle](references/cycles.md) for every run. Default to
+Autonomous with Full Stop or Full Send, Standard otherwise. Honor Standard,
+Deep or Autonomous requests and resource limits. Effort grants no additional
+access, edits or release permissions. Preserve earlier attempts on resume.
+
 ## Assess
 
 1. Read project rules and establish the [run record](references/record.md).
@@ -85,7 +92,8 @@ including after deployment. Keep the user's requested format if specified.
    design or code reviews. For narrow tasks scale to risk. Decide yourself.
    In assessment mode include a [depth check](references/benchmarks.md#challenge-assessment-depth)
    in the plan challenge, complete the applicable [checklist](references/record.md#completion-checklist)
-   and finish with the [chat report](references/record.md#chat-report).
+   and [reassess](references/cycles.md#repeat-within-the-request) within the
+   assessment budget before the [chat report](references/record.md#chat-report).
    If no work is warranted, explain that finding instead of inventing a plan.
 
 Pre-existing bugs are follow-up work, even under Full Send. Fix them only
@@ -105,18 +113,13 @@ structural alternative before more minor cleanup. Implement small reversible
 waves, verify and record each, then reassess the changed system. Reuse the
 same plan and reviews across execution skills. No separate preliminary rollout.
 
-After each checkpoint update the [scorecard](references/record.md#scorecard)
-against the original goals. Follow the largest remaining material gap across
-the requested workflows. If the current design falls short, [test a different
-design](references/implementation.md#test-a-different-design) before moving
-on. [Check noisy results and slowdowns](references/measurement.md#compare-performance)
-before crediting a gain or accepting the affected changes.
-
-Take the next safe, authorized step that could materially advance the goal
-in this run, including obtaining missing evidence. Do not defer that work
-to a suggested follow-up or ask for another invocation.
-Use the [retry and rollback rules](references/implementation.md#when-proof-stalls)
-when proof stalls. Continue independent work even if one path is blocked.
+Follow the [repeat loop](references/cycles.md#repeat-within-the-request).
+Each verified improvement triggers reassessment. Check [performance and
+noise](references/measurement.md#compare-performance), seek fresh independent
+leads, and [test different designs](references/implementation.md#test-a-different-design)
+on material gaps. Pursue the next safe authorized opportunity in this run.
+Preserve the [retry and rollback rules](references/implementation.md#when-proof-stalls).
+Continue independent work when one path is blocked.
 
 ## Finish Simplify before delivery
 
@@ -131,7 +134,9 @@ A failed experiment closes only the options its evidence rules out.
 Require a separate independent [depth verdict](references/benchmarks.md#challenge-assessment-depth)
 on the **whole requested scope**, including untouched areas, and the
 [stopping decision](references/implementation.md#decide-whether-to-stop).
-Code approval alone leaves this check open.
+Code approval alone leaves this check open. Return credible leads to the
+loop. Apply the [single delivery decision](references/cycles.md#one-delivery-decision)
+after reassessment. Hold unfinished work when a limit interrupts the run.
 Never weaken a guarantee to hit a number. [Validate and preview the report](references/reporting.md#commands)
 before release. Personally complete the [checklist](references/record.md#completion-checklist)
 and [reconcile failed checks](references/measurement.md#reconcile-failed-checks)

@@ -52,6 +52,12 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
+  "effort":"autonomous",
+  "ceiling":"default",
+  "rounds":[
+    {"focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
+    {"focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
+  ],
   "summary": "Exporting 100 pages took 7 seconds instead of 8 in local tests. Live speed is unverified.",
   "brief": {
     "scope":"broad",
@@ -79,7 +85,8 @@ change. Use an empty `modernization` array when none qualifies.
     {"area":"Reliability","rating":"healthy","trend":"steady","finding":"All 100 exports matched","consequence":"No layout differences on the test catalog."}
   ],
   "investigations": [
-    {"question":"Can we skip rewriting unchanged pages?","evidence":"A new replay lost two older links","decision":"Reverted. Keep current links until readers support both formats."}
+    {"question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved"},
+    {"question":"Can we skip rewriting unchanged pages?","outcome":"approval needed","evidence":"A new replay lost two older links","decision":"Reverted. Keep current links until readers support both formats."}
   ],
   "modernization": [
     {
@@ -145,6 +152,27 @@ in the full report.
   Flag additional urgent decisions in the summary. The file covers every
   proposal. If already authorized, finish safe experiments now.
 
+## Rounds and opportunities
+
+Set `effort` to `standard`, `deep` or `autonomous`. Use `"default"` for
+`ceiling` or the positive integer round limit specified for this run.
+Record any tighter time, cost or tool limit and actual usage in the run
+record. For each [round](cycles.md) give its focus, decisive evidence,
+fresh search and disposition of leads (or reason for skipping), and next
+action. Include the initial assessment even if no edits follow. On resume
+preserve the same list. For older records reconstruct only supported facts
+and label gaps. Leave archived reports untouched.
+
+For each investigation use a current `outcome` from
+[the opportunity table](cycles.md#decide-what-remains) in lowercase.
+Keep earlier failed hypotheses in the evidence. Use `improving` for work
+still worth doing, including in an assessment plan. A goal's historical
+trend may still be improving after its investigation closes. For execution
+continue actionable work now. If a ceiling interrupts it, set `delivery`
+to `paused`, preserve the actual depth verdict, and state the limit, last
+verified checkpoint, next test and remaining checks. A paused run is
+incomplete. Report distinct blockers with `held`. Neither can ship.
+
 ## Field rules
 
 - Include representative history, goals, health and investigations even
@@ -164,9 +192,11 @@ in the full report.
   for the host. Never expose private paths outside their authorized context.
 - `verdict` is the independent depth recommendation (`stop`, `continue` or
   `pending`). `decision` is the launching agent's rationale. `delivery` is
-  `assessment`, `pending`, `held`, `local`, `no-change`, `pushed`, `deployed`
-  or `rolled-back`. Use `pending` while an authorized release is still
-  underway and `local` when the requested work ends locally. For partial
+  `assessment`, `pending`, `held`, `local`, `no-change`, `pushed`, `deployed`,
+  `paused` or `rolled-back`. Use `pending` while an authorized release is still
+  underway and `local` when the requested work ends locally. A completed
+  local or no-change run also requires a stop verdict and all binding
+  checks applicable to that scope. For partial
   delivery or missing proof use `held` and report actions already taken
   in `release`.
 - The generator validates structure and selected contradictions. It cannot

@@ -76,8 +76,8 @@ change the decision. A verified checkpoint closes only the work it proves.
 
 ## Test a different design
 
-When local improvements fall short or their combined upper bound cannot
-meet the goal, challenge the structure that creates the cost. Start with
+When the structure dominates cost or local improvements fall short,
+challenge the structure that creates the cost. Start with
 the guarantee callers need. Consider eliminating the work, changing its
 representation, or moving responsibility while keeping that guarantee.
 
@@ -92,8 +92,12 @@ leaves local experiments open. A failed setup proves only a setup problem.
 2. Run the cheapest safe experiment that answers that question. For example,
    replay representative inputs through a disposable alternative data layout
    and check size, ordering and lookup cost without changing live storage.
-   If integration fails, isolate the algorithm or replay a recorded workload
-   before concluding the design is blocked.
+   Compare competing prototypes. With synthetic data in a disposable
+   environment, simulate migration, interruption, recovery and rollback
+   when relevant. Test whether a compatible alternative avoids the failure.
+   Measure the best achievable end-to-end result or bound the remaining
+   cost. If integration fails, isolate the algorithm or replay a sanitized
+   workload before concluding the design is blocked.
 3. Compare against the baseline and account for new work elsewhere. If the
    design survives, expand proof to the whole journey, compatibility, failure
    and recovery. Record what the prototype established and what remains
@@ -157,16 +161,10 @@ In assessment give the ranked proof plan. For a material opportunity
 requiring a separate transition, include the [proposal](modernization.md)
 in this decision and have the depth reviewer challenge its assumptions.
 
-Give each material opportunity its own disposition. Success on one workload
-cannot close another.
-
-| Disposition | What closes the opportunity |
-|---|---|
-| Achieved | Implemented and verified against its stated outcome. |
-| Disproved | A test, counterexample or upper bound rules out the expected gain or safety claim. |
-| Infeasible | A proven constraint prevents this approach under the required guarantees. |
-| Blocked | A specific resource, authority or decision is missing after safe alternatives were checked. |
-| Exhausted | Bounded, distinct attempts stopped producing evidence or ran out of retries. Record the attempts, rollback and remaining uncertainty. |
+Give each material opportunity its own [disposition](cycles.md#decide-what-remains).
+Record the test, counterexample or bound for each rejected design. Distinguish
+a disproved approach from an infeasible objective under the required guarantees.
+Success on one workload cannot close another.
 
 An untested lead remains open unless evidence already settles it. Continue
 if a safe, authorized measurement or experiment could materially change

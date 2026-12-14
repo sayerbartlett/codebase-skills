@@ -111,6 +111,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("duplicate", self.cli(invalid=True))
 
     def test_regressions_cannot_be_hidden(self):
+        self.data["delivery"] = "held"
         goal = self.data["goals"][1]
         goal.update(display="detail")
         self.assertIn("at least one goal", self.cli(invalid=True))
@@ -118,9 +119,56 @@ class ReportTests(unittest.TestCase):
         preview = self.cli()
         self.assertIn("15 s", preview)
         self.assertIn("🔴 Regressed", preview)
-        self.assertNotIn("Required checks passed", preview)
+        self.assertNotIn("Required goals met", preview)
         self.data["delivery"] = "pushed"
         self.assertIn("unresolved", self.cli(invalid=True))
+
+    def test_round_limits_and_fresh_search_evidence(self):
+        rounds = self.data["rounds"]
+        for effort, bound in (("standard", 1), ("deep", 3), ("autonomous", 6)):
+            with self.subTest(effort=effort):
+                self.data.update(effort=effort, rounds=rounds[:1] * bound)
+                self.cli()
+                self.data["rounds"].append(rounds[-1])
+                self.assertIn("exceed", self.cli(invalid=True))
+        self.data.update(rounds=rounds, ceiling=2)
+        preview = self.cli("--write")
+        for entry in rounds:
+            self.assertIn(entry["search"], self.report.read_text(encoding="utf-8"))
+            self.assertNotIn(entry["search"], preview)
+        for limit in (True, 0, 1, "unlimited"):
+            self.data["ceiling"] = limit
+            self.assertIn("ceiling", self.cli(invalid=True))
+        self.data.update(ceiling="default", rounds=[])
+        self.assertIn("rounds", self.cli(invalid=True))
+
+    def test_active_investigation_prevents_completion_even_after_stop_vote(self):
+        trial = self.data["investigations"][0]
+        trial["outcome"] = "improving"
+        for delivery in ("local", "no-change", "pushed", "deployed"):
+            self.data.update(delivery=delivery)
+            self.assertIn("unfinished", self.cli(invalid=True))
+        self.data.update(delivery="assessment")
+        self.cli()
+        self.data.update(delivery="paused", verdict="continue",
+                         decision="Time limit reached. Next test the offline replay.")
+        preview = self.cli("--write")
+        self.assertIn("Paused", preview)
+        self.assertIn(self.data["decision"], preview)
+        self.cli("--check")
+        trial["outcome"] = "finished somehow"
+        self.assertIn("outcome", self.cli(invalid=True))
+
+    def test_early_stop_needs_no_extra_rounds_or_release(self):
+        self.data.update(delivery="no-change", rounds=self.data["rounds"][:1],
+                         modernization=[], investigations=self.data["investigations"][:1])
+        self.data["investigations"][0]["outcome"] = "optimized"
+        self.cli("--write")
+        self.assertIn("1 of 6", self.report.read_text(encoding="utf-8"))
+        self.data["verdict"] = "continue"
+        self.assertIn("review", self.cli(invalid=True))
+        self.data.update(delivery="local", verdict="pending")
+        self.assertIn("review", self.cli(invalid=True))
 
     def test_stretch_miss_allows_delivery_but_required_failure_blocks_it(self):
         self.data.update(delivery="deployed", release="C deployed and verified")

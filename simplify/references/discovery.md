@@ -1,11 +1,11 @@
 # Independent discovery
 
-Use this for substantial performance goals, such as halving wait time
+Use the initial comparison below for substantial performance goals, such as halving wait time
 across workflows or redesigning a slow pipeline, and for requested plan
 comparisons. Scale to the question. A local cleanup, incidental timing
 check or routine resume needs no extra model. Reuse valid discovery on
 the same problem. For comparisons outside performance, substitute the
-requested measures of success.
+requested measures of success. See [fresh search](#fresh-search) for later rounds.
 
 ## Define success before proposing fixes
 
@@ -78,3 +78,30 @@ A bolder estimate earns no extra weight. If evidence is missing, rank the
 smallest discriminating measurement first. Return one roadmap to the
 driver's normal planning and review process. Only the driver implements
 under the original authorization.
+
+## Fresh search
+
+For [repeat rounds](cycles.md#repeat-within-the-request), use one fresh
+read-only investigator per materially changed assessment when delegation
+is permitted and available. Use the host and model rules above for
+substantial speed comparisons and the existing [reviewer guidance](../../council/references/reviewers.md)
+for other searches, with a research brief. No new model requirement.
+Respect resource limits. Skip redundant assignments for unchanged
+snapshots. If unavailable, disclose the gap, independently re-rank what
+you can and preserve all required review gates.
+
+Supply only the original goal, current snapshot, constraints, workflow
+inventory and sanitized measurements. Exclude earlier rankings, proposed
+fixes, verdicts and decision logs until the initial findings are recorded.
+Use fresh context where possible. Disclose inherited conclusions. Ask:
+
+> If you owned this application for another uninterrupted session, what
+> would you change next, including areas outside the latest patch? Which
+> work or component could disappear? Rank material gains, identify the
+> smallest decisive test and explain what prevents doing it now. Return
+> evidence or a reason no worthwhile lead remains. Read only.
+
+Check each lead against prior proof and the remaining budget. A failed
+design rules out alternatives only when the same failure applies. Record
+what changed in the ranking, including any rejected lead and why. This
+search cannot substitute for required planning, depth or correctness review.

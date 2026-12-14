@@ -12,7 +12,10 @@ STATUS = {
     "constrained": "🟠 Constrained", "practical limit": "🟣 Practical limit",
     "unverified": "⚪ Unverified", "regressed": "🔴 Regressed",
 }
+CEILINGS = {"standard": 1, "deep": 3, "autonomous": 6}
+OUTCOMES = {"achieved", "optimized", "improving", "approval needed", "research exhausted", "blocked"}
 DELIVERY = {
+    "paused": "🟠 Paused · work remains",
     "assessment": "Assessment only", "no-change": "No changes", "pending": "Pending",
     "held": "🔴 Held", "local": "Local only", "pushed": "Pushed",
     "deployed": "🟢 Deployed and verified", "rolled-back": "🔴 Rolled back",
@@ -109,10 +112,29 @@ def chat_report(info, brief, health, highlights, headline, plans, with_links):
     return "\n\n".join(parts) + "\n"
 
 
+def round_history(data):
+    effort = line(data["effort"], "effort")
+    if effort not in CEILINGS:
+        raise ValueError("unknown effort")
+    limit = data["ceiling"]
+    if limit == "default":
+        limit = CEILINGS[effort]
+    if type(limit) is not int or limit < 1:
+        raise ValueError("ceiling must be default or a positive integer")
+    rounds = rows(data, "rounds", ("focus", "evidence", "search", "next"))
+    if len(rounds) > limit:
+        raise ValueError("rounds exceed the recorded ceiling")
+    return [f"### {effort.capitalize()} · {len(rounds)} of {limit} rounds used",
+            table(["Focus", "Evidence", "Fresh search", "Next decision"],
+                  (r.values() for r in rounds))]
+
+
 def render(data, with_links=True):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
-    fields(data, text + ["brief", "history", "goals", "health", "investigations", "modernization"], "report")
+    fields(data, text + ["brief", "history", "goals", "health", "investigations",
+                         "modernization", "effort", "ceiling", "rounds"], "report")
+    rounds = round_history(data)
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     fields(data["brief"], brief_keys, "brief")
@@ -127,11 +149,17 @@ def render(data, with_links=True):
         raise ValueError("duplicate health area")
     if brief["scope"] == "broad" and set(areas) != set(AREAS):
         raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
-    trials = rows(data, "investigations", "question evidence decision".split())
+    trials = rows(data, "investigations", "question evidence decision outcome".split())
+    outcomes = {t["outcome"] for t in trials}
+    if outcomes - OUTCOMES:
+        raise ValueError("unknown investigation outcome")
     plans = rows(data, "modernization", PLAN, optional=True)
     delivery = info["delivery"]
     if delivery not in DELIVERY or info["verdict"] not in ("stop", "continue", "pending"):
         raise ValueError("unknown delivery or review verdict")
+    complete = delivery in ("local", "no-change", "pushed", "deployed")
+    if "improving" in outcomes and complete:
+        raise ValueError("unfinished investigation: continue work or report a pause or hold")
     groups = {"required": [], "stretch": []}
     highlights = []
     blocked = False
@@ -155,15 +183,15 @@ def render(data, with_links=True):
             highlights.append([goal["name"], goal["result"], target, label])
         groups[kind].append([goal["name"], goal["result"], goal["target"], goal["gap"], label])
 
-    if delivery in ("deployed", "pushed") and (blocked or info["verdict"] != "stop"):
-        raise ValueError("successful delivery conflicts with unresolved checks or depth review")
+    if complete and (blocked or info["verdict"] != "stop"):
+        raise ValueError("completion conflicts with unresolved checks or depth review")
     if not highlights:
         raise ValueError("choose at least one goal to display in chat")
     labels = [DELIVERY[delivery]]
     if blocked and delivery not in ("held", "rolled-back"):
         labels.append("🔴 Unresolved checks")
     if not blocked and groups["required"]:
-        labels.append("🟢 Required checks passed")
+        labels.append("🟢 Required goals met")
     if not blocked and any(g["kind"] == "stretch" and g["status"] != "achieved" for g in goals):
         labels.append("🟡 Stretch goals open")
     headline = "**" + " · ".join(labels) + "**"
@@ -184,8 +212,8 @@ def render(data, with_links=True):
     parts.extend([
         info["conditions"], "### Codebase health",
         health_table(health, detailed=True),
-        "### Experiments and discoveries",
-        table(["Investigation", "Evidence", "Decision"], (t.values() for t in trials)),
+        *rounds, "### Experiments and discoveries",
+        table(["Investigation", "Evidence", "Decision", "Outcome"], (t.values() for t in trials)),
     ])
     files = {}
     if plans:

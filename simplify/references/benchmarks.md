@@ -227,9 +227,11 @@ correctness and release advice. In assessment judge the proof plan.
 
 Ask the reviewer to check the whole requested scope against actual entry
 points, including untouched workflows, reused evidence and prior exclusions.
-Did the investigation follow the largest remaining opportunity? Which
-omission or alternative would most change the decision? What safe test
-remains, or what evidence settles it?
+Ask what they would pursue with another uninterrupted session and what
+specifically prevents that work now. Require the strongest overlooked
+alternative, expected impact and smallest decisive test, or evidence that
+no such alternative remains. Return credible authorized work to the
+[cycle](cycles.md#repeat-within-the-request) and recheck the verdict afterward.
 
 Record the reviewer's verdict, scope checked, strongest case for continuing,
 evidence and the launching agent's response. A verdict covering only the
