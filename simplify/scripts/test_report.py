@@ -45,7 +45,10 @@ class ReportTests(unittest.TestCase):
         self.assertLess(preview.index(advice), preview.index(self.data["health"][0]["finding"]))
         plan = self.proposal.read_text(encoding="utf-8")
         for key, value in self.data["modernization"][0].items():
-            if key == "checks":
+            if key == "criteria":
+                for criterion in value:
+                    self.assertIn(criterion["source"], plan)
+            elif key == "checks":
                 for check in value:
                     self.assertIn(check["evidence"], plan)
             else:
@@ -129,25 +132,25 @@ class ReportTests(unittest.TestCase):
 
     def test_current_pass_credit_depends_on_entry(self):
         goal = self.data["goals"][0]
-        goal.update(display="chat", change="unchanged", before="7 s")
+        goal.update(display="chat", change="unchanged", before="7 s", observed="same")
         preview = self.cli()
         self.assertIn("7 s → 7 s", preview)
         self.assertIn("Maintained", preview)
         self.assertNotIn("Newly achieved", preview)
         goal.update(change="improved")
         self.assertIn("distinct measurements", self.cli(invalid=True))
-        goal.update(entry="missed", before="10 s", change="unchanged")
+        goal.update(entry="missed", before="10 s", change="unchanged", observed="better")
         self.assertIn("verified improvement", self.cli(invalid=True))
         goal.update(change="improved")
         self.assertIn("Newly achieved", self.cli())
-        goal.update(entry="unknown", before="First observation", change="unknown")
+        goal.update(entry="unknown", before="First observation", change="unknown", observed="unclear")
         self.assertIn("Met · no comparison", self.cli())
         goal.update(change="improved")
         self.assertIn("entry", self.cli(invalid=True))
 
     def test_possible_regression_is_visible_even_when_passing(self):
         goal = self.data["goals"][0]
-        goal.update(before="6 s", change="possible regression")
+        goal.update(before="6 s", change="possible regression", observed="worse")
         preview = self.cli()
         self.assertIn("Possible regression · met", preview)
         self.assertIn("6 s → 7 s", preview)
@@ -158,7 +161,7 @@ class ReportTests(unittest.TestCase):
         goal = self.data["goals"][1]
         goal.update(status="improving")
         self.assertIn("Improved · below target", self.cli())
-        goal.update(status="open", change="unchanged", before="7 s")
+        goal.update(status="open", change="unchanged", before="7 s", observed="same")
         self.assertIn("Unchanged · below target", self.cli())
         goal.update(change="unknown")
         self.assertIn("Below target", self.cli())
@@ -168,7 +171,7 @@ class ReportTests(unittest.TestCase):
     def test_ticket_does_not_settle_an_available_test(self):
         trial = self.data["investigations"][0]
         trial.update(decision="Filed a ticket for a local replay", next="available")
-        for outcome in ("achieved", "research exhausted", "blocked", "approval needed"):
+        for outcome in ("achieved", "blocked", "approval needed"):
             trial.update(outcome=outcome)
             self.assertIn("unfinished investigation", self.cli(invalid=True))
         trial.update(outcome="improving", next="limit")
@@ -184,7 +187,7 @@ class ReportTests(unittest.TestCase):
         goal = self.data["goals"][1]
         goal.update(display="detail")
         self.assertIn("at least one goal", self.cli(invalid=True))
-        goal.update(status="regressed", change="regressed", result="15 s")
+        goal.update(status="regressed", change="regressed", result="15 s", observed="worse")
         preview = self.cli()
         self.assertIn("15 s", preview)
         self.assertIn("🔴 Regressed", preview)
@@ -210,6 +213,7 @@ class ReportTests(unittest.TestCase):
     def test_open_local_experiment_cannot_be_deferred_by_a_proposal(self):
         plan = self.data["modernization"][0]
         pending = {"test":"Retry interrupted writes", "state":"available", "evidence":"Replay exists"}
+        plan["criteria"].append({"test": pending["test"], "source": "Recovery review"})
         plan["checks"].append(pending)
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data["delivery"] = delivery
@@ -226,7 +230,7 @@ class ReportTests(unittest.TestCase):
 
     def test_proposal_must_address_local_checks_and_continuation(self):
         plan = self.data["modernization"][0]
-        restricted = plan["checks"].pop()
+        restricted = plan["checks"][-1]
         checks = plan["checks"]
         plan["checks"] = [restricted]
         self.assertIn("local feasibility", self.cli(invalid=True))
@@ -262,6 +266,63 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn(experiment["result"], self.cli())
         experiment["disposition"] = "planned"
         self.assertIn("disposition", self.cli(invalid=True))
+
+    def test_independent_inventory_detects_unreported_or_uncited_work(self):
+        plan = self.data["modernization"][0]
+        missing = plan["checks"].pop()
+        error = self.cli(invalid=True)
+        self.assertIn("missing checks", error)
+        self.assertIn(missing["test"], error)
+        plan["checks"].append(missing)
+        source = plan["criteria"].pop()
+        self.assertIn("unaudited tests", self.cli(invalid=True))
+        plan["criteria"].extend([source, source])
+        self.assertIn("duplicate audit criterion", self.cli(invalid=True))
+
+    def test_failed_compatibility_needs_a_distinct_local_response(self):
+        checks = self.data["modernization"][0]["checks"]
+        broken = checks[1]
+        remedy = broken.pop("alternative")
+        self.assertIn("alternative", self.cli(invalid=True))
+        restricted = next(c["test"] for c in checks if c["state"] == "restricted")
+        for reference in ("Unknown", broken["test"], restricted):
+            broken.update(alternative=reference)
+            self.assertIn("local alternative", self.cli(invalid=True))
+        broken.update(alternative=remedy)
+        checks[2].update(state="available")
+        self.assertIn("unfinished local", self.cli(invalid=True))
+        checks[2].update(state="failed", evidence="Rollback still lost two links.")
+        self.cli("--write")
+        self.assertIn(remedy, self.proposal.read_text())
+
+    def test_exhaustion_requires_a_specific_diagnostic_and_reason(self):
+        trial = self.data["investigations"][0]
+        trial.update(outcome="research exhausted", next="settled")
+        self.assertIn("diagnostic", self.cli(invalid=True))
+        trial.update(diagnostic="Repeat after a fresh start")
+        for step in ("available", "blocked", "limit", "permission", "settled"):
+            trial.update(next=step)
+            self.assertIn("exhausted diagnostic", self.cli(invalid=True))
+        trial.update(next="answered", evidence="Repeated fresh starts gave the same trace.",
+                     decision="The startup trace already covers the same revision and inputs.")
+        self.cli("--write")
+        self.assertIn(trial["diagnostic"], self.report.read_text())
+        self.assertIn("Already answered", self.report.read_text())
+
+    def test_inconclusive_slow_sample_is_visible_independent_of_target(self):
+        required, stretch = self.data["goals"]
+        for goal in (required, stretch):
+            goal.update(before="6.8 s", result="7 s (one pair)", observed="worse",
+                        change="unknown", display="detail")
+        stretch.update(status="open")
+        preview = self.cli()
+        self.assertIn("Met · worse sample, inconclusive", preview)
+        self.assertIn("Below target · worse sample, inconclusive", preview)
+        self.assertIn("7 s (one pair)", preview)
+        self.assertNotIn("Requirements maintained", preview)
+        self.assertNotIn("🔴 Regressed", preview)
+        stretch.update(change="improved")
+        self.assertIn("direction", self.cli(invalid=True))
 
     def test_round_limits_and_fresh_search_evidence(self):
         rounds = self.data["rounds"]

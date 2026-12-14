@@ -62,7 +62,7 @@ def line(value, path):
     return " ".join(value.splitlines()).strip()
 
 
-def rows(data, key, names, optional=False, *, compare_health=False):
+def rows(data, key, names, optional=False, *, extra_fields=None):
     items = data[key]
     if not isinstance(items, list) or (not items and not optional):
         raise ValueError(f"{key} needs {'an array' if optional else 'at least one row'}")
@@ -70,8 +70,10 @@ def rows(data, key, names, optional=False, *, compare_health=False):
     for i, item in enumerate(items):
         path = f"{key}[{i}]"
         keys = names
-        if compare_health and isinstance(item, dict) and item.get("trend") in ("better", "worse"):
-            keys = [*names, "previous"]
+        if extra_fields and isinstance(item, dict):
+            field, values, extra = extra_fields
+            if item.get(field) in values:
+                keys = [*names, extra]
         fields(item, keys, path)
         result.append({name: line(item[name], f"{path}.{name}") for name in keys})
     return result
@@ -107,6 +109,10 @@ def health_table(health, detailed=False):
     return table(headers, records)
 
 
+def adverse_signal(goal):
+    return goal.get("observed") == "worse" or goal.get("change") in ("possible regression", "regressed")
+
+
 def goal_label(goal):
     """Keep compliance distinct from the change since entry."""
     entry, change, status = goal["entry"], goal["change"], goal["status"]
@@ -125,12 +131,22 @@ def goal_label(goal):
     met = status == "achieved"
     if entry == "missed" and met and change != "improved":
         raise ValueError("a newly met goal needs a verified improvement")
-    if entry == "met" and not met and status != "unverified" and change not in (
-            "possible regression", "regressed"):
+    if entry == "met" and not met and status != "unverified" and not adverse_signal(goal):
         raise ValueError("investigate loss of a previously met goal")
-    if change in ("possible regression", "regressed"):
+    observed = goal.get("observed")
+    if observed is not None:
+        if observed not in ("better", "worse", "same", "unclear"):
+            raise ValueError("unknown observed direction")
+        if entry == "unknown" and observed != "unclear":
+            raise ValueError("observed direction needs comparable entry evidence")
+        expected = {"improved": "better", "regressed": "worse"}.get(change)
+        if expected and observed != expected:
+            raise ValueError("change conflicts with observed direction")
+    if adverse_signal(goal):
         warning = "🔴 Regressed" if change == "regressed" else "🟠 Possible regression"
         result = "met" if met else "unverified" if status == "unverified" else "below target"
+        if observed == "worse" and change in ("unknown", "unchanged"):
+            return f"🟠 {result.capitalize()} · worse sample, inconclusive"
         return f"{warning} · {result}"
     if met:
         if entry == "missed":
@@ -239,7 +255,7 @@ def round_history(data, delivery):
                     (r.values() for r in rounds))]
     if "activity" not in data:
         return "", detail, takeaways, []
-    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") == 3)
+    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") in (3, 4))
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
@@ -255,9 +271,31 @@ def proposal_decision(plan):
     return plan["approval"]
 
 
+def audited_checks(item, checks, path):
+    criteria = rows(item, "criteria", ["test", "source"])
+    sources = {c["test"]: c["source"] for c in criteria}
+    if len(sources) != len(criteria):
+        raise ValueError(f"{path}: duplicate audit criterion")
+    states = {c["test"]: c["state"] for c in checks}
+    missing, extra = sources.keys() - states.keys(), states.keys() - sources.keys()
+    if missing or extra:
+        raise ValueError(f"{path}: missing checks {sorted(missing)}, unaudited tests {sorted(extra)}")
+    records = []
+    for check in checks:
+        test, evidence = check["test"], check["evidence"]
+        if check["state"] == "incompatible":
+            remedy = check["alternative"]
+            if states.get(remedy) in (None, "incompatible", "restricted"):
+                raise ValueError(f"{path}: {test} needs a distinct local alternative check")
+            evidence += f" See alternative — {remedy}."
+        records.append([test, sources[test], check["state"], evidence])
+    return table(["Test", "Source", "State", "Evidence"], records)
+
+
 def proposal_rows(data, plan_fields, current):
     if not current:
         return rows(data, "modernization", plan_fields, optional=True)
+    audited = data["version"] == 4
     items = data["modernization"]
     if not isinstance(items, list):
         raise ValueError("modernization needs an array")
@@ -265,11 +303,15 @@ def proposal_rows(data, plan_fields, current):
     for i, item in enumerate(items):
         path = f"modernization[{i}]"
         keys = [k for k in plan_fields if k != "research"]
-        fields(item, [*keys, "checks"], path)
+        fields(item, [*keys, "checks", "criteria"] if audited else [*keys, "checks"], path)
         plan = {k: line(item[k], f"{path}.{k}") for k in keys}
-        checks = rows(item, "checks", ["test", "state", "evidence"])
+        checks = rows(item, "checks", ["test", "state", "evidence"],
+                      extra_fields=("state", ("incompatible",), "alternative") if audited else None)
         states = {check["state"] for check in checks}
-        if states - {"passed", "failed", "settled", "available", "blocked", "restricted"}:
+        allowed = {"passed", "failed", "settled", "available", "blocked", "restricted"}
+        if audited:
+            allowed.add("incompatible")
+        if states - allowed:
             raise ValueError(f"{path}: unknown research check state")
         if states == {"restricted"}:
             raise ValueError(f"{path}: account for local feasibility before deferring rollout")
@@ -278,9 +320,49 @@ def proposal_rows(data, plan_fields, current):
         plan["research"] = "blocked" if "blocked" in states else "complete"
         if "available" in states:
             plan["research"] = "open"
-        plan["checks"] = table(["Test", "State", "Evidence"], (c.values() for c in checks))
+        if audited:
+            plan["checks"] = audited_checks(item, checks, path)
+        else:
+            plan["checks"] = table(["Test", "State", "Evidence"], (c.values() for c in checks))
         plans.append(plan)
     return plans
+
+
+def investigation_rows(data, archived, audited):
+    trial_keys = "question evidence decision outcome".split()
+    trials = rows(data, "investigations", trial_keys if archived else [*trial_keys, "next"],
+                  extra_fields=("outcome", ("research exhausted",), "diagnostic") if audited else None)
+    outcomes = {t["outcome"] for t in trials}
+    if outcomes - OUTCOMES:
+        raise ValueError("unknown investigation outcome")
+    if not archived:
+        steps = {"available": "Run next test", "limit": "Limit reached", "settled": "No further test",
+                 "blocked": "Dependency missing", "permission": "Needs approval"}
+        for trial in trials:
+            step = trial["next"]
+            if audited:
+                outcome = trial["outcome"]
+                if outcome == "research exhausted":
+                    reasons = {"answered": "Already answered", "immaterial": "No material effect",
+                               "retries exhausted": "Retry budget spent"}
+                    if step not in reasons:
+                        raise ValueError("unfinished investigation: justify the exhausted diagnostic")
+                    trial["decision"] = f"{trial.pop('diagnostic')} — {trial['decision']}"
+                    trial["next"] = reasons[step]
+                    continue
+                required = {"permission": "approval needed", "blocked": "blocked"}
+                if (step in required or outcome in required.values()) and required.get(step) != outcome:
+                    raise ValueError("unfinished investigation: match the constraint to the outcome")
+            if step not in steps:
+                raise ValueError("unknown investigation next step")
+            if step in ("available", "limit") and trial["outcome"] != "improving":
+                raise ValueError("unfinished investigation: retain the actionable next step")
+            if trial["outcome"] == "improving":
+                if step == "settled":
+                    raise ValueError("unfinished investigation cannot be settled")
+                trial["outcome"] = "Test pending"
+            trial["next"] = steps[step]
+    return trials, outcomes
 
 
 def render(data, with_links=True, check_archive=False):
@@ -294,9 +376,10 @@ def render(data, with_links=True, check_archive=False):
     if not archived:
         keys.append("version")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    current = data.get("version") == 3
-    if not current and not (archived or (check_archive and data["version"] == 2)):
-        raise ValueError("use report version 3 for new results")
+    audited = data.get("version") == 4
+    current = audited or data.get("version") == 3
+    if not audited and not (archived or (check_archive and data["version"] in (2, 3))):
+        raise ValueError("use report version 4 for new results")
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     fields(data["brief"], brief_keys, "brief")
@@ -307,33 +390,17 @@ def render(data, with_links=True, check_archive=False):
     goal_keys = "kind name result target gap status display".split()
     if not archived:
         goal_keys.extend(["before", "entry", "change"])
+    if audited:
+        goal_keys.append("observed")
     goals = rows(data, "goals", goal_keys)
     health = rows(data, "health", "area rating trend finding consequence".split(),
-                  compare_health=not archived)
+                  extra_fields=None if archived else ("trend", ("better", "worse"), "previous"))
     areas = [item["area"] for item in health]
     if len(areas) != len(set(areas)):
         raise ValueError("duplicate health area")
     if brief["scope"] == "broad" and set(areas) != set(AREAS):
         raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
-    trial_keys = "question evidence decision outcome".split()
-    trials = rows(data, "investigations", trial_keys if archived else [*trial_keys, "next"])
-    outcomes = {t["outcome"] for t in trials}
-    if outcomes - OUTCOMES:
-        raise ValueError("unknown investigation outcome")
-    if not archived:
-        steps = {"available": "Run next test", "limit": "Limit reached", "settled": "No further test",
-                 "blocked": "Dependency missing", "permission": "Needs approval"}
-        for trial in trials:
-            step = trial["next"]
-            if step not in steps:
-                raise ValueError("unknown investigation next step")
-            if step in ("available", "limit") and trial["outcome"] != "improving":
-                raise ValueError("unfinished investigation: retain the actionable next step")
-            if trial["outcome"] == "improving":
-                if step == "settled":
-                    raise ValueError("unfinished investigation cannot be settled")
-                trial["outcome"] = "Test pending"
-            trial["next"] = steps[step]
+    trials, outcomes = investigation_rows(data, archived, audited)
     plan_fields = {k: v for k, v in PLAN.items() if not legacy or k not in ("research", "boundary")}
     if current:
         plan_fields["continuation"] = "Where to resume"
@@ -374,7 +441,7 @@ def render(data, with_links=True, check_archive=False):
         result = goal["result"] if archived else f"{goal['before']} → {goal['result']}"
         if goal["display"] not in ("chat", "detail"):
             raise ValueError(f"goals[{i}]: display must be chat or detail")
-        if goal["display"] == "chat" or blocker or goal.get("change") == "possible regression":
+        if goal["display"] == "chat" or blocker or adverse_signal(goal):
             target = f"{kind.capitalize()} {goal['target']}"
             highlights.append([goal["name"], result, target, label])
         groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
@@ -389,7 +456,7 @@ def render(data, with_links=True, check_archive=False):
     if not blocked and groups["required"]:
         if archived:
             labels.append("🟢 Required goals met")
-        elif all(g["entry"] == "met" and g["change"] != "possible regression"
+        elif all(g["entry"] == "met" and not adverse_signal(g)
                  for g in goals if g["kind"] == "required"):
             labels.append("🟢 Requirements maintained")
         else:

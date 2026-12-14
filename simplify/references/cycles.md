@@ -64,6 +64,17 @@ and what would reopen it. Keep unrelated bugs and any behavior-changing
 fixes outside scope unless separately authorized. Respect assessment,
 privacy, tracker permissions and retry limits.
 
+Before declaring research exhausted, name the strongest remaining
+diagnostic. Explain exactly why it cannot affect the decision, has already
+been answered, or has exhausted its targeted retries. A concrete permission
+or environment constraint is a separate disposition. For example, a warm
+control cannot settle a first-use delay. Try a controlled cold comparison
+with the same inputs and wait timings on a disposable system when safe.
+If restarting would disrupt shared work, check isolated alternatives or
+existing traces and record the specific limit. Being outside routine
+verification, having an issue number or lacking a known fix settles none
+of these questions. Preserve uncertainty and the condition for reopening.
+
 If a round yields no new decision-relevant evidence, do not repeat it.
 Try a distinct credible approach or a different workflow within budget.
 When no such path remains, challenge the stop. On resume carry forward

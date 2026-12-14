@@ -31,6 +31,31 @@ synthetic replay or disposable alternative when the preferred test cannot
 run. Carry forward any uncertainty about real systems. A missing tool is
 a blocker. A spent budget is a pause. Neither automatically needs permission.
 
+## Audit research coverage
+
+At planning, list the acceptance, performance, capacity and recovery
+criteria that could change the decision. Include unresolved promises in
+prior proposals. Keep stable test names and cite the originating section
+or review. Add criteria as new evidence emerges.
+
+Use the existing independent depth review. First give the reviewer the
+original request, constraints, prior evidence, design, risks, rollout and
+rollback plans, without the proposed dispositions. Ask them to derive
+their own list of failure cases and tests. Preserve this original list
+in the authorized review record before filling in results. At the final
+depth check compare that list directly with the generated proposal.
+Reconcile the union with the driver's list, including anything described as
+“before rollout” or deferred to an issue. Preserve the review reference
+and disagreements. Recheck material changes with the reviewer. Do not
+derive this inventory by copying the completed checks.
+
+Record the union in [criteria](reporting.md#rounds-and-opportunities).
+Each item needs its own result, blocker or evidence that further testing
+cannot change the decision. Retain superseded criteria with the reason.
+A broader end-to-end pass cannot silently replace a specific recovery
+or boundary test. If the required review is unavailable, follow the
+existing review rules and disclose the gap. Never claim independent proof.
+
 ## Finish local research
 
 In execution, extract the unresolved assumptions from the proposed design,
@@ -46,8 +71,17 @@ in place and prototype a reader for both formats in isolation. Replay
 old and new data, partial writes, resume, rollback and size boundaries.
 Measure read overhead and overall elapsed time. If a rollback strands new
 data, test a reversible fallback or show why none fits the constraints.
-A local replay can establish compatibility. Confirming adoption across
-installed clients can still require a separate rollout decision.
+When a promising design breaks compatibility, identify the exact failing
+operation and link it to a materially different alternative. For example,
+keep a reversible index until old readers retire, reconstruct the old view
+on demand, or reduce writes without changing the format. Choose the
+strongest credible option. Replay the original failure first, then measure
+the extra work and test relevant boundary sizes, interrupted retries and
+rollback. A reader that accepts both formats alone cannot prove an old
+version can resume new writes. If no safe remedy merits a trial, give
+the concrete bound, counterexample or exhausted attempts for that option.
+Respect the same retry budget. Confirming adoption across installed
+clients can still require a separate rollout decision.
 
 Review every deferred test against the actual permission boundary.
 “Before rollout” gives a deadline, not a reason to postpone a local check.
@@ -75,6 +109,7 @@ Use one clear field per item.
 | phases | Ordered stages, compatibility across mixed versions, prerequisites and hold points |
 | proof | Cheapest falsifying test, results or blocker, pass criteria and monitoring before advancing |
 | rollback | Failure triggers, how to revert each stage, recovery prerequisites and any irreversible point |
+| criteria | Independently reconciled test names and sources, including prior commitments |
 | checks | Material tests, dispositions and supporting evidence. These determine [research status](reporting.md#rounds-and-opportunities). |
 | continuation | Prior result reused or revised, next discriminating test or specific reopening condition and link to the record |
 | boundary | First restricted action, applicable constraint and reason further isolation cannot settle it |

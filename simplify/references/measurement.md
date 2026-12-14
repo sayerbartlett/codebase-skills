@@ -86,6 +86,14 @@ in the original edit. Report both separately. A pooled median cannot
 erase the adverse observation. Separate time waiting from time executing
 with a controlled replay or existing timestamps when safe and useful.
 
+Record the observed direction separately from the confidence in a change.
+A slower final sample with too few pairs to distinguish noise is an
+inconclusive adverse observation. Show it in the scorecard with the
+workload, before and after, sample count and threshold status. Do not
+bury it in narrative or infer a regression from that sample. If the
+primary statistic is stable but one material case worsens, give the case
+its own row. Keep unpaired startup conditions explicitly unverified.
+
 Investigate slower cases with the same rigor as wins. Trace the difference,
 isolate the responsible change and repeat the comparison. Repair or undo
 introduced regressions. Hold affected work if material risk remains

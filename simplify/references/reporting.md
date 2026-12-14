@@ -52,7 +52,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":3,
+  "version":4,
   "effort":"autonomous",
   "ceiling":"default",
   "activity":{
@@ -78,8 +78,8 @@ change. Use an empty `modernization` array when none qualifies.
     {"measure":"Renderers","original":"3","prior":"2","entry":"2","final":"1","impact":"One place to fix layout errors"}
   ],
   "goals": [
-    {"kind":"required","name":"Export","before":"8 s","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
-    {"kind":"stretch","name":"Export","before":"8 s","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"}
+    {"kind":"required","name":"Export","before":"8 s","observed":"better","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
+    {"kind":"stretch","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"}
   ],
   "conditions": "Local median, 10 matched exports of 100 pages, 6.9–7.1 s. No hosted timings.",
   "health": [
@@ -107,9 +107,18 @@ change. Use an empty `modernization` array when none qualifies.
       "phases":"Deploy dual reader first. Check adoption, then enable reversible writes and backfill in batches. Review retirement separately.",
       "proof":"Local mixed-version replay passed with both indexes. Require all links present, interrupted batches resumable and median ≤6 s before expanding.",
       "rollback":"On missing links stop backfill, switch to old writes, verify old index before reverting reader. Dropping it requires a recovery point.",
+      "criteria":[
+        {"test":"Read both formats after interruption","source":"Recovery plan and depth review in decisions.md"},
+        {"test":"Revert immediately after replacing the index","source":"Previous rollback requirement"},
+        {"test":"Retain both indexes through rollback","source":"Independent review of the missing links"},
+        {"test":"Confirm reader adoption","source":"Rollout plan"},
+        {"test":"Repeat exports at maximum size","source":"Performance acceptance criteria"}
+      ],
       "checks":[
         {"test":"Read both formats after interruption","state":"passed","evidence":"All 100 links recovered in local replay, decisions.md."},
-        {"test":"Revert immediately after replacing the index","state":"failed","evidence":"Two links lost. Retaining both indexes through rollback preserved all 100."},
+        {"test":"Revert immediately after replacing the index","state":"incompatible","evidence":"Two links lost.","alternative":"Retain both indexes through rollback"},
+        {"test":"Retain both indexes through rollback","state":"passed","evidence":"Old and new clients recovered all 100 links."},
+        {"test":"Repeat exports at maximum size","state":"passed","evidence":"Ten 100-page trials met the required limit but showed no reliable additional gain."},
         {"test":"Confirm reader adoption","state":"restricted","evidence":"Requires changing installed clients outside this run."}
       ],
       "continuation":"First trial. Reopen when installed clients support both formats. See decisions.md.",
@@ -174,7 +183,16 @@ in the full report.
 
 ## Attribute progress
 
-Use `version: 3`. For each goal, keep the current [threshold verdict](benchmarks.md#track-progress)
+Use `version: 4`. For each goal, record `observed` as `better`, `worse`,
+`same` or `unclear` from the comparable primary observations in the
+goal's preferred direction. This describes the raw comparison. Use
+`worse` even for one slower comparable sample. With `change: unknown`
+the generator flags it as inconclusive in chat, including for a passing
+threshold. Include the sample count and relevant uncertainty in `result`.
+Use `unclear` for incompatible or missing pairs. A verified improvement or
+regression requires observations in that direction.
+
+For each goal, keep the current [threshold verdict](benchmarks.md#track-progress)
 in `status`. Add `before` (entry measurement or why unavailable), `entry`
 (`met`, `missed` or `unknown` against that same goal) and `change` since
 entry. Compare the same workload, clock, statistic, threshold and direction.
@@ -226,17 +244,21 @@ them on resume. Include only this run's work.
   the leading unretained result separately. Keep unretained results out of
   current benchmarks and avoid repeating the numbers in round takeaways.
 
-For each proposal [finish local research](modernization.md#finish-local-research).
-List the material `checks` with a concrete `test`, `state` and `evidence`.
-Include the result or reason, plus any decisive counterexample. The
-generator derives local research status from the entire list.
+For each proposal [audit research coverage](modernization.md#audit-research-coverage)
+and [finish local research](modernization.md#finish-local-research).
+Record independently reconciled `criteria` with a unique `test` and its
+`source`. Match each name exactly once in `checks` with its `state` and
+`evidence`. Add newly discovered tests to both. The generator rejects
+omissions and derives research status from the whole list. Only the
+reviewer can catch criteria missing from both lists.
 
 | State | Meaning |
 |---|---|
 | `available` | Useful local test remains, including work interrupted by limits. Research stays open and execution cannot finish. |
 | `blocked` | A dependency prevents even an isolated test. Record attempts and what would unblock it. |
 | `restricted` | The test itself requires extra authority. Identify the operation in `boundary`. |
-| `passed`, `failed` | Tested or backed by current, applicable prior evidence. Include the result and its implications. |
+| `passed`, `failed` | Tested or backed by current, applicable evidence. Use `incompatible` for a design blocked by compatibility. |
+| `incompatible` | Name a separate check in `alternative` for the strongest different remedy. Record that trial's result or specific reason it cannot proceed. Use `failed` for a disproven remedy when no further credible option remains. |
 | `settled` | Further testing cannot change the decision within the constraints. Cite the bound, counterexample or exhausted attempts. |
 
 Listing only restricted checks leaves local feasibility unaccounted for. Include
@@ -248,13 +270,20 @@ Describe the first decision outside authority in `approval`. State when
 no decision is due. An unresolved blocker is separate from permission.
 Hold delivery whenever an unresolved check affects current acceptance.
 
-For each investigation record `next` as `available` for a material safe
+For `research exhausted` only, add `diagnostic` naming the strongest
+remaining probe. Set `next` to `answered`, `immaterial` or `retries exhausted`.
+Cite the controlling evidence or attempts and explain in `decision` why the
+probe cannot change the outcome. Include a reopening condition. A usable
+test, resource limit, permission or missing dependency cannot be marked
+exhausted. Keep independently testable causes in separate investigations.
+
+For other investigations record `next` as `available` for a material safe
 test, `limit` for a pause, `permission` for a concrete authority boundary,
 `blocked` for a missing dependency or `settled` when evidence justifies
 stopping. For `available` or `limit`, use `improving` and describe the
-test. The report shows this as “Test pending.” Otherwise explain the
-actual constraint, proof or exhausted attempts
-in `decision`. A ticket is only a reference.
+test. The report shows this as “Test pending.” Pair `blocked` with outcome
+`blocked` and `permission` with `approval needed`. Explain the actual
+constraint or proof in `decision`. A ticket is only a reference.
 
 For each investigation use a current `outcome` from
 [the opportunity table](cycles.md#decide-what-remains) in lowercase.

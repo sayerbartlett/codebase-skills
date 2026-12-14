@@ -136,6 +136,10 @@ Continue independent work while any release question is pending.
 
 [Compare with prior passes](references/benchmarks.md#learn-from-each-pass).
 For each material miss [challenge the strongest remaining design](references/implementation.md#decide-whether-to-stop).
+Have the independent depth reviewer [inventory the criteria](references/modernization.md#audit-research-coverage)
+from the source material before comparing them with the recorded checks.
+Resolve omitted tests, compatibility alternatives and unexplained diagnostic
+deferrals before accepting a stop.
 A failed experiment closes only the options its evidence rules out.
 Require a separate independent [depth verdict](references/benchmarks.md#challenge-assessment-depth)
 on the **whole requested scope**, including untouched areas, and the
@@ -164,6 +168,6 @@ directly. Lead with [this run’s actual contribution](references/reporting.md#a
 Separate prototype results from retained gains and routine maintenance
 from substantive rounds. Preserve the activity line, round discoveries,
 before-and-after results and every **Why** cell. Adapt links
-for the host and keep all material warnings. [Check the actual
+for the host and keep all material warnings, including inconclusive slowdowns. [Check the actual
 reply](references/record.md#check-the-reply) against the completed checklist.
 Correct omissions in the input and regenerate.

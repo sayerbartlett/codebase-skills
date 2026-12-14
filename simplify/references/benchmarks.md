@@ -245,7 +245,9 @@ Give an independent reviewer the original request, workflow inventory,
 recent outcomes, scorecard and decisions. Use the existing plan challenge
 in assessment or cumulative review in execution. Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
-correctness and release advice. In assessment judge the proof plan.
+correctness and release advice. For proposals, first [derive the criteria
+independently](modernization.md#audit-research-coverage), then share the
+recorded dispositions. In assessment judge the proof plan.
 
 Ask the reviewer to check the whole requested scope against actual entry
 points, including untouched workflows, reused evidence and prior exclusions.

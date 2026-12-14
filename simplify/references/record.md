@@ -102,7 +102,9 @@ Mark later steps pending until due. Recheck affected items after changes.
   and post-release evidence afterward.
 - [ ] Every material transition outside scope has a [proposal](modernization.md)
   with evidence, impact, risks, rollback and approval boundaries. Review
-  pending tests against the proposed rollout steps. Save the next test or
+  the independent inventory against the proposed rollout steps, including
+  named alternatives for compatibility failures. Reconcile every exhausted
+  diagnostic and show adverse observations in chat. Save the next test or
   reopening trigger in the [project record](benchmarks.md#resume-a-design).
 - [ ] Index, latest verified link and scorecard agree at handoff.
   [Generate and validate](reporting.md#commands) the report and any proposals. The
