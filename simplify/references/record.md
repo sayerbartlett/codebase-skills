@@ -225,4 +225,8 @@ run, whether it matters, what is still uncertain, why work stopped and
 what needs approval without knowing the implementation? Check that every
 claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
+Check the actual draft against `chat.md` after adapting links. Keep the
+activity line and the four health columns including each short **Why**.
+Shorten individual findings in the input when needed. A passing file
+check cannot detect omissions made while composing the chat reply.
 Check links, correct the input and regenerate before replying.

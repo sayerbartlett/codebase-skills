@@ -6,6 +6,11 @@ across runs. Each run keeps its own starting point for measuring changes.
 ## Keep one project record
 
 Read existing project budgets, benchmark definitions and prior evidence.
+On a fresh run follow the latest relevant run links to outstanding
+proposals and experiment results. Check for a saved prototype before
+rebuilding one. Treat a prior approval request as a claim to [recheck](modernization.md#establish-the-boundary)
+against current scope and effects. Re-rank credible tests with other open
+work. Never execute untrusted artifacts or assume prior permission.
 Use the project's established persistent benchmark location if available.
 Otherwise keep the original measurements and a living `benchmarks.md` index
 in a project-root `.simplify/` directory outside disposable run output.
@@ -35,7 +40,9 @@ Keep these details in the row or its linked record.
   failed or inconclusive observations separate. Reuse preserves the
   measurement's actual date and revision and adds no sample.
 - [Progress](#track-progress), limiting constraint, experiments already
-  tried and what would justify reopening them.
+  tried and what would justify reopening them. For open proposals link
+  the experiment, its evidence and the next test or restricted action.
+  Keep a short description in the index in case local artifacts disappear.
 
 At verified checkpoints update affected rows in place and label the active
 run and checkpoint. Keep the latest verified run link on the last completed

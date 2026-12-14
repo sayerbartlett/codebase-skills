@@ -118,6 +118,9 @@ Each verified improvement triggers reassessment. Check [performance and
 noise](references/measurement.md#compare-performance), seek fresh independent
 leads, and [test different designs](references/implementation.md#test-a-different-design)
 on material gaps. Pursue the next safe authorized opportunity in this run.
+Before deferring a design, [check the exact boundary](references/modernization.md#establish-the-boundary).
+Run safe, material, disposable experiments now. A later rollout needing
+approval does not restrict an otherwise authorized isolated test.
 Preserve the [retry and rollback rules](references/implementation.md#when-proof-stalls).
 Continue independent work when one path is blocked.
 
@@ -152,7 +155,9 @@ table and latest verified run](references/benchmarks.md#keep-one-project-record)
 with the evidence. Update `report.json`, [generate and check](references/reporting.md#commands)
 the chat summary, detailed report and any proposals with the bundled script.
 Return the **[chat summary](references/record.md#chat-report)** with working
-links to the full report and proposals, including after delivery. Keep the
-user's requested format and all material warnings. [Check the actual
+links to the full report and proposals, including after delivery. Unless
+the user requests a different format, reproduce the generated summary
+directly. Preserve its activity line and every **Why** cell. Adapt links
+for the host and keep all material warnings. [Check the actual
 reply](references/record.md#check-the-reply) against the completed checklist.
 Correct omissions in the input and regenerate.

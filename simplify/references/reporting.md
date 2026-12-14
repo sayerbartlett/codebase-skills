@@ -54,6 +54,10 @@ change. Use an empty `modernization` array when none qualifies.
 {
   "effort":"autonomous",
   "ceiling":"default",
+  "activity":{
+    "checkpoints":["C — shared layout verified against 100 pages"],
+    "experiments":["Mixed catalog formats — see replay in decisions.md"]
+  },
   "rounds":[
     {"focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
     {"focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
@@ -99,6 +103,8 @@ change. Use an empty `modernization` array when none qualifies.
       "phases":"Deploy dual reader first. Check adoption, then enable reversible writes and backfill in batches. Review retirement separately.",
       "proof":"Local mixed-version replay passed with both indexes. Require all links present, interrupted batches resumable and median ≤6 s before expanding.",
       "rollback":"On missing links stop backfill, switch to old writes, verify old index before reverting reader. Dropping it requires a recovery point.",
+      "research":"complete",
+      "boundary":"The next step changes shared production readers. The local replay cannot confirm installed client adoption.",
       "approval":"Approve only the update that reads both formats. Keep existing data unchanged."
     }
   ],
@@ -161,7 +167,25 @@ record. For each [round](cycles.md) give its focus, decisive evidence,
 fresh search and disposition of leads (or reason for skipping), and next
 action. Include the initial assessment even if no edits follow. On resume
 preserve the same list. For older records reconstruct only supported facts
-and label gaps. Leave archived reports untouched.
+and label gaps. Leave archived reports untouched. `--check` can verify the
+previous round format in place. New previews and writes need activity data.
+
+In `activity`, list unique evidence references for verified checkpoints
+and architectural experiments actually run in this invocation. Count each
+verified change set once, and each distinct design tested once even if
+rejected. Exclude plans, ordinary tests, repeated samples, reviews and
+historical evidence. Use empty arrays when none occurred. Keep the same
+record on resume. The generator counts these independently of rounds.
+
+For each proposal apply the [authority check](modernization.md#establish-the-boundary).
+Set `research` to `open` while a useful safe experiment remains, `complete`
+when proof or the documented stopping criteria settle the local work, or
+`blocked` for a concrete impediment even in isolation. Record the evidence
+in `proof` and the actual restriction in `boundary`. Describe the first
+action needing authorization in `approval`. If it is still unclear, state
+that no decision is due. Never request permission for work already allowed.
+An open experiment keeps execution unfinished. Assessment can propose
+tests without running them.
 
 For each investigation use a current `outcome` from
 [the opportunity table](cycles.md#decide-what-remains) in lowercase.

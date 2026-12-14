@@ -123,6 +123,32 @@ class ReportTests(unittest.TestCase):
         self.data["delivery"] = "pushed"
         self.assertIn("unresolved", self.cli(invalid=True))
 
+    def test_activity_counts_are_independent_of_rounds_and_health_keeps_why(self):
+        self.data["activity"]["checkpoints"] += ["D", "E"]
+        preview = self.cli("--write")
+        self.assertIn("2 of 6 rounds used · 3 verified checkpoints · 1 architectural experiment", preview)
+        self.assertIn("| Why |", preview)
+        for item in self.data["health"]:
+            self.assertIn(f"| {item['finding']} |", preview)
+        self.assertIn("Mixed catalog formats", self.report.read_text(encoding="utf-8"))
+        self.data["activity"]["experiments"] *= 2
+        self.assertIn("duplicate", self.cli(invalid=True))
+        self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": []})
+        preview = self.cli()
+        self.assertIn("Autonomous assessment", preview)
+        self.assertIn("0 verified checkpoints · 0 architectural experiments", preview)
+
+    def test_open_local_experiment_cannot_be_deferred_by_a_proposal(self):
+        plan = self.data["modernization"][0]
+        plan["research"] = "open"
+        for delivery in ("local", "no-change", "pushed", "deployed"):
+            self.data["delivery"] = delivery
+            self.assertIn("unfinished local", self.cli(invalid=True))
+        self.data.update(delivery="paused")
+        self.assertNotIn(plan["approval"], self.cli())
+        plan.update(research="blocked", boundary="")
+        self.assertIn("boundary", self.cli(invalid=True))
+
     def test_round_limits_and_fresh_search_evidence(self):
         rounds = self.data["rounds"]
         for effort, bound in (("standard", 1), ("deep", 3), ("autonomous", 6)):
@@ -149,6 +175,7 @@ class ReportTests(unittest.TestCase):
             self.data.update(delivery=delivery)
             self.assertIn("unfinished", self.cli(invalid=True))
         self.data.update(delivery="assessment")
+        self.data["activity"]["checkpoints"] = []
         self.cli()
         self.data.update(delivery="paused", verdict="continue",
                          decision="Time limit reached. Next test the offline replay.")
