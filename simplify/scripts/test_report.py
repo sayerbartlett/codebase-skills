@@ -182,12 +182,89 @@ class ReportTests(unittest.TestCase):
         self.assertIn(trial["decision"], report)
         self.assertIn("Test pending | Limit reached", report)
 
+    def recovery_example(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+        recovery = json.loads(guide.split("```json\n")[2].split("```")[0])
+        self.data["recovery"] = [recovery]
+        return recovery
+
+    def test_reply_preserves_labels_order_and_qualifiers(self):
+        self.data["goals"][0].update(display="chat")
+        self.data["goals"][1].update(change="unknown", observed="worse", result="9 s (one trial)")
+        preview = self.cli("--write")
+        draft = self.folder / "reply.md"
+        draft.write_text(preview.replace("(final-report.md)", "(/project/final-report.md)"))
+        self.assertEqual(self.cli("--check-reply", str(draft)), "")
+        for altered in (preview.replace("Maintained · improved", "Passed"),
+                        preview.replace(" · worse sample, inconclusive", ""),
+                        preview.replace("9 s (one trial)", "9 s"),
+                        preview.replace("| --- | --- | --- | --- |", "| --- | --- | --- | --- |\n", 1),
+                        preview.split("### Codebase health")[0]):
+            draft.write_text(altered)
+            self.assertIn("reply tables differ", self.cli("--check-reply", str(draft), invalid=True))
+        self.assertEqual(self.chat.read_text(), preview)
+
+    def test_diagnosis_is_distinct_from_qualification(self):
+        self.data.update(delivery="held")
+        self.data["goals"][0].update(status="open", change="unknown", observed="worse",
+                                      result="11 s after restart")
+        self.assertIn("recovery", self.cli(invalid=True))
+        case = self.recovery_example()
+        self.cli("--write")
+        report = self.report.read_text()
+        self.assertIn(case["failure"], report)
+        self.assertIn(case["probes"][1]["result"], report)
+        case.update(gate="Something else")
+        self.assertIn("missing unresolved", self.cli(invalid=True))
+        case.update(gate="Export", state="resolved", next="Warm check passed")
+        self.assertIn("unresolved", self.cli(invalid=True))
+        case.update(state="exhausted", probes=[])
+        self.assertIn("diagnostic evidence", self.cli(invalid=True))
+        case.update(state="permission", finding="Access to the queue trace needs an administrator.")
+        self.cli("--write")
+        self.cli("--check")
+
+    def test_failed_goals_need_unambiguous_recovery(self):
+        self.data.update(delivery="held")
+        for goal in self.data["goals"]:
+            goal.update(status="regressed", change="regressed", result="15 s", observed="worse")
+        self.recovery_example()
+        self.assertIn("distinguish failed goals", self.cli(invalid=True))
+        self.data["goals"][1].update(name="Second workload")
+        self.assertIn("Second workload", self.cli(invalid=True))
+
+    def test_recovery_budget_and_unfinished_work(self):
+        case = self.recovery_example()
+        self.assertIn("unresolved release blocker", self.cli(invalid=True))
+        self.data.update(delivery="held")
+        probes = case["probes"]
+        probes.append(dict(hypothesis="Cache", test="Inspect misses", result="No misses"))
+        self.assertIn("at most two", self.cli(invalid=True))
+        probes.pop()
+        duplicate = {key: value.upper() for key, value in probes[0].items()}
+        case.update(probes=[probes[0], duplicate])
+        self.assertIn("distinct", self.cli(invalid=True))
+        case.update(probes=probes[:1], state="available")
+        self.assertIn("continue available", self.cli(invalid=True))
+        self.data.update(delivery="pending")
+        self.cli()
+        case.update(state="limit")
+        self.assertIn("pause", self.cli(invalid=True))
+        self.data.update(delivery="paused")
+        self.cli()
+        case.update(state="resolved", finding="Restored prior test setup after finding a fixture error.",
+                    next="Original check on final revision passed at 7 s.")
+        self.data.update(delivery="local")
+        self.cli("--write")
+        self.assertIn(case["next"], self.report.read_text())
+
     def test_regressions_cannot_be_hidden(self):
         self.data["delivery"] = "held"
         goal = self.data["goals"][1]
         goal.update(display="detail")
         self.assertIn("at least one goal", self.cli(invalid=True))
         goal.update(status="regressed", change="regressed", result="15 s", observed="worse")
+        self.recovery_example()
         preview = self.cli()
         self.assertIn("15 s", preview)
         self.assertIn("🔴 Regressed", preview)
@@ -382,6 +459,7 @@ class ReportTests(unittest.TestCase):
         self.data["goals"][0].update(status="unverified", result="No sample", gap="Unknown", change="unknown")
         self.assertIn("unresolved", self.cli(invalid=True))
         self.data.update(delivery="held", release="Missing required proof")
+        self.recovery_example()
         self.assertIn("🔴 Unverified", self.cli())
 
 

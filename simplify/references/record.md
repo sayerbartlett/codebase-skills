@@ -97,6 +97,8 @@ Mark later steps pending until due. Recheck affected items after changes.
 - [ ] For execution, behavior, final comparison, regressions, review
   conditions and [failed checks](measurement.md#reconcile-failed-checks)
   reconciled with the governing requirements and exact candidate.
+  [Release recovery](implementation.md#recover-a-blocked-release) accounted
+  for separately from acceptance retries, including any unresolved cause.
 - [ ] Delivery authority, scope, prerequisites, payload, rollback and
   launching agent's decision verified for the step. Record actual delivery
   and post-release evidence afterward.
@@ -229,11 +231,14 @@ run, whether it matters, what is still uncertain, why work stopped and
 what needs approval without knowing the implementation? Check that every
 claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
-Check the actual draft against `chat.md` after adapting links. Keep the
-activity line, round takeaways, separate prototype findings and upkeep,
-entry comparisons and the four health
-columns including each short **Why**. Verify that maintained requirements
-are not credited as gains and filed issues have an independent disposition.
-Shorten individual findings in the input when needed. A passing file
-check cannot detect omissions made while composing the chat reply.
-Check links, correct the input and regenerate before replying.
+Use `chat.md` as the default reply. Preserve its tables verbatim, including
+headers, icons, status descriptions, sample counts, uncertainty and every
+**Why** cell. Keep the activity line, round takeaways, prototype findings,
+maintenance and decision. A maintained pass and a newly achieved goal
+must remain distinguishable. Adapt links outside tables as needed.
+
+[Check the draft](reporting.md#commands) if composing it separately.
+A passing file check cannot verify the message sent. Compare the actual
+reply one last time. Fix the source and regenerate if it needs shortening.
+Honor explicit user format requests while keeping material warnings and
+the meaning of each status intact.

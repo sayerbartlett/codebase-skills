@@ -146,6 +146,58 @@ that design.
   a real decision, missing authority or essential input. A focused follow-up
   should have a new approach or new evidence to pursue.
 
+## Recover a blocked release
+
+During execution, a failed or unproven binding check holds its delivery
+step immediately. Preserve the failing revision, workload, logs and exact
+rule. Protect verified work and follow the [restoration rules](#when-proof-stalls)
+for unverified edits. Where allowed, keep a sanitized patch and base
+revision in the ignored run record. Respect urgent rollback procedures
+first. A stretch miss alone does not trigger this phase.
+
+1. **Separate the two questions.** Record whether the gate passed and
+   separately what caused the failure. Review existing evidence first.
+   Keep the failed candidate, retained checkpoint and starting version
+   distinct. An earlier failure, exhausted retries or an existing ticket
+   can explain the hold but cannot establish cause.
+2. **Investigate automatically.** For an unresolved cause, spend up to
+   two distinct diagnostic probes per underlying blocker, within the
+   existing scope, time, cost and safety limits. Each probe tests a
+   different hypothesis with a predicted distinguishing signal. Start
+   with the cheapest decisive evidence. Stop when the cause is established,
+   no useful safe probe remains, evidence stops improving or a limit binds.
+   Count probes already run. Carry the budget through checkpoints, handoffs
+   and resumes. Do not split one cause into multiple symptoms for more tries.
+3. **Isolate the difference.** Match code versions, data volume, starting
+   state and competing work. For latency, compare elapsed and CPU time
+   across phases. Use traces to separate queueing, recovery, I/O and
+   execution. Where safe, change one factor in a disposable reproduction
+   and check a control. A different workload is diagnostic evidence only.
+   For an infrastructure lead use existing logs or isolated local tests.
+   Never disrupt a shared service, alter live data or bypass access controls.
+4. **Act on the cause.** Correct a demonstrated, authorized,
+   behavior-preserving issue and recheck affected behavior. This can
+   include a reproducible test setup fault. Preserve the original gate,
+   inputs, thresholds and valid misses. Leave unrelated defects, policy
+   changes and unauthorized infrastructure changes outside scope. Name
+   the precise decision, resource or access required and continue
+   independent work.
+5. **Requalify or hold.** A probe grants no extra acceptance retries.
+   Reopen proof only on material new evidence or a correction under the
+   [original acceptance rules](measurement.md#reconcile-failed-checks).
+   Validate any saved patch against the current base before restoring
+   authorized work. Recheck the full intended candidate and its cumulative
+   reviews, then make a new delivery decision. Never substitute a passing
+   earlier checkpoint for the complete requested change.
+
+[Record the recovery](reporting.md#release-recovery) separately from
+acceptance attempts. A known obstacle can require zero probes, for example
+a missing permission with no authorized alternative. When only identical
+reruns remain, stop. For unresolved holds give the cause or uncertainty,
+the evidence, the next materially different action and the proof needed
+to resume. Ask the existing depth reviewer whether a useful permitted
+probe remains. Preserve the hold during any pause.
+
 ## Decide whether to stop
 
 Use the [scorecard](record.md#scorecard) as a checklist. Before recommending

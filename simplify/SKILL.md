@@ -150,9 +150,12 @@ after reassessment. Hold unfinished work when a limit interrupts the run.
 Never weaken a guarantee to hit a number. [Validate and preview the report](references/reporting.md#commands)
 before release. Personally complete the [checklist](references/record.md#completion-checklist)
 and [reconcile failed checks](references/measurement.md#reconcile-failed-checks)
-before allowing any delivery step. Hold for any unmet or unproven
-prerequisite. Apply the selected delivery boundary and reopen affected
-checks if release work changes the solution.
+before allowing any delivery step. Hold the affected step immediately
+for any unmet or unproven prerequisite. In execution, [investigate the
+blocker](references/implementation.md#recover-a-blocked-release) before
+ending the run. Exhausted acceptance retries still allow bounded diagnosis.
+Apply the selected delivery boundary and reopen affected checks if release
+work changes the solution.
 
 ## Final reply
 
@@ -164,10 +167,11 @@ the chat summary, detailed report and any proposals with the bundled script.
 Return the **[chat summary](references/record.md#chat-report)** with working
 links to the full report and proposals, including after delivery. Unless
 the user requests a different format, reproduce the generated summary
-directly. Lead with [this run’s actual contribution](references/reporting.md#attribute-progress).
+directly. Copy the generated scorecard and health tables verbatim,
+including every status label, warning and qualifier. Adapt link destinations
+outside the tables for the host. Lead with [this run’s actual contribution](references/reporting.md#attribute-progress).
 Separate prototype results from retained gains and routine maintenance
 from substantive rounds. Preserve the activity line, round discoveries,
-before-and-after results and every **Why** cell. Adapt links
-for the host and keep all material warnings, including inconclusive slowdowns. [Check the actual
-reply](references/record.md#check-the-reply) against the completed checklist.
+before-and-after results and every **Why** cell. Keep all material
+warnings, including inconclusive slowdowns. [Check the actual reply](references/record.md#check-the-reply) against the completed checklist.
 Correct omissions in the input and regenerate.

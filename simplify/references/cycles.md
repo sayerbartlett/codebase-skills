@@ -64,6 +64,11 @@ and what would reopen it. Keep unrelated bugs and any behavior-changing
 fixes outside scope unless separately authorized. Respect assessment,
 privacy, tracker permissions and retry limits.
 
+For a binding failure prioritize [release recovery](implementation.md#recover-a-blocked-release)
+over optional cleanup. Diagnostics are part of the affected round. Count
+acceptance retries separately. Reaching the retry limit alone cannot
+justify declaring the underlying investigation exhausted.
+
 Before declaring research exhausted, name the strongest remaining
 diagnostic. Explain exactly why it cannot affect the decision, has already
 been answered, or has exhausted its targeted retries. A concrete permission

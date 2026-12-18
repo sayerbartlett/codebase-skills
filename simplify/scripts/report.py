@@ -255,7 +255,7 @@ def round_history(data, delivery):
                     (r.values() for r in rounds))]
     if "activity" not in data:
         return "", detail, takeaways, []
-    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") in (3, 4))
+    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") in (3, 4, 5))
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
@@ -295,7 +295,7 @@ def audited_checks(item, checks, path):
 def proposal_rows(data, plan_fields, current):
     if not current:
         return rows(data, "modernization", plan_fields, optional=True)
-    audited = data["version"] == 4
+    audited = data["version"] in (4, 5)
     items = data["modernization"]
     if not isinstance(items, list):
         raise ValueError("modernization needs an array")
@@ -365,21 +365,66 @@ def investigation_rows(data, archived, audited):
     return trials, outcomes
 
 
+def recovery_details(items, delivery, failed):
+    """Keep qualification evidence and causal investigation separate."""
+    if not isinstance(items, list):
+        raise ValueError("recovery needs an array")
+    if delivery == "assessment" and items:
+        raise ValueError("assessment cannot claim release recovery")
+    states = {}
+    details = []
+    for i, item in enumerate(items):
+        path = f"recovery[{i}]"
+        fields(item, ["gate", "failure", "probes", "finding", "state", "next"], path)
+        gate = line(item["gate"], f"{path}.gate")
+        state = line(item["state"], f"{path}.state")
+        if gate in states:
+            raise ValueError(f"duplicate recovery gate: {gate}")
+        states[gate] = state
+        probes = rows(item, "probes", ["hypothesis", "test", "result"], optional=True)
+        if len(probes) > 2 or any(len({" ".join(p[k].casefold().split()) for p in probes}) != len(probes)
+                                  for k in ("hypothesis", "test")):
+            raise ValueError(f"{path}: use at most two distinct diagnostic probes")
+        if state == "exhausted" and not probes:
+            raise ValueError("exhausted acceptance retries cannot replace diagnostic evidence")
+        if state == "available" and (delivery != "pending" or len(probes) == 2):
+            raise ValueError("continue available diagnosis within its budget or record the limit")
+        if state == "limit" and delivery not in ("paused", "rolled-back"):
+            raise ValueError("pause when a limit interrupts diagnosis")
+        if state not in ("available", "blocked", "permission", "limit", "exhausted", "resolved"):
+            raise ValueError(f"{path}: unknown recovery state")
+        if state != "resolved" and delivery not in ("pending", "held", "paused", "rolled-back"):
+            raise ValueError(f"unresolved release blocker: {gate}")
+        details.extend([f"#### {gate} · {state}", line(item["failure"], f"{path}.failure")])
+        if probes:
+            details.append(table(["Hypothesis", "Diagnostic", "Result"], (p.values() for p in probes)))
+        details.extend([line(item["finding"], f"{path}.finding"), line(item["next"], f"{path}.next")])
+    unresolved = {gate for gate, state in states.items() if state != "resolved"}
+    if delivery in ("held", "rolled-back") and not unresolved:
+        raise ValueError("a held or rolled-back release needs an unresolved recovery record")
+    if delivery != "assessment" and failed - unresolved:
+        raise ValueError(f"missing unresolved recovery for {sorted(failed - unresolved)}")
+    return ["### Release recovery", *details] if details else []
+
+
 def render(data, with_links=True, check_archive=False):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
-    # Only --check can read older formats. Never invent evidence for past runs.
+    # Only read-only checks accept older formats. Never invent evidence for past runs.
     archived = check_archive and isinstance(data, dict) and "version" not in data
     legacy = archived and "activity" not in data
     keys = text + ["brief", "history", "goals", "health", "investigations",
                    "modernization", "effort", "ceiling", "rounds"]
     if not archived:
         keys.append("version")
+    version = data.get("version") if isinstance(data, dict) else None
+    if version == 5:
+        keys.append("recovery")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    audited = data.get("version") == 4
-    current = audited or data.get("version") == 3
-    if not audited and not (archived or (check_archive and data["version"] in (2, 3))):
-        raise ValueError("use report version 4 for new results")
+    if version != 5 and not (check_archive and (archived or version in (2, 3, 4))):
+        raise ValueError("use report version 5 for new results")
+    audited = version in (4, 5)
+    current = audited or version == 3
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     fields(data["brief"], brief_keys, "brief")
@@ -419,7 +464,7 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError("unfinished investigation: continue work or report a pause or hold")
     groups = {"required": [], "stretch": []}
     highlights = []
-    blocked = False
+    failed = set()
     seen = set()
     for i, goal in enumerate(goals):
         kind, status = goal["kind"], goal["status"]
@@ -432,7 +477,10 @@ def render(data, with_links=True, check_archive=False):
         required_miss = kind == "required" and status != "achieved"
         regression = status == "regressed" or goal.get("change") == "regressed"
         blocker = required_miss or regression
-        blocked = blocked or blocker
+        if blocker:
+            if version == 5 and goal["name"] in failed:
+                raise ValueError("distinguish failed goals by name for separate recovery records")
+            failed.add(goal["name"])
         label = STATUS[status] if archived else goal_label(goal)
         if blocker and archived:
             label = "🔴 " + status.capitalize()
@@ -446,10 +494,12 @@ def render(data, with_links=True, check_archive=False):
             highlights.append([goal["name"], result, target, label])
         groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
 
+    blocked = bool(failed)
     if complete and (blocked or info["verdict"] != "stop"):
         raise ValueError("completion conflicts with unresolved checks or depth review")
     if not highlights:
         raise ValueError("choose at least one goal to display in chat")
+    recovery = recovery_details(data["recovery"], delivery, failed) if version == 5 else []
     labels = [DELIVERY[delivery]]
     if blocked and delivery not in ("held", "rolled-back"):
         labels.append("🔴 Unresolved checks")
@@ -506,7 +556,7 @@ def render(data, with_links=True, check_archive=False):
                     detail.append(plan["checks"])
         files["modernization.md"] = "\n\n".join(detail) + "\n"
     parts.extend([
-        "### Stopping decision",
+        *recovery, "### Stopping decision",
         f"**Independent review · {info['verdict']}** — {info['coverage']}",
         f"**Case for continuing** — {info['challenge']}",
         f"**Decision** — {info['decision']} **Revisit** — {info['reopen']}",
@@ -518,20 +568,45 @@ def render(data, with_links=True, check_archive=False):
     return files
 
 
+def check_reply(chat, draft):
+    """Compare complete generated tables without constraining host-specific links."""
+    def tables(text):
+        blocks = []
+        active = False
+        for row in text.splitlines():
+            if row.startswith("|"):
+                if not active:
+                    blocks.append([])
+                blocks[-1].append(row)
+                active = True
+            else:
+                active = False
+        return blocks
+
+    if tables(chat) != tables(draft):
+        raise ValueError("reply tables differ: copy all rows and status labels verbatim from chat.md")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="run's report.json or - for standard input")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="replace generated files beside report.json")
     mode.add_argument("--check", action="store_true", help="check saved files against report.json")
+    mode.add_argument("--check-reply", metavar="DRAFT", help="check reply tables in a draft path or -")
     args = parser.parse_args()
     path = Path(args.input)
-    if args.input == "-" and (args.write or args.check):
+    if args.input == "-" and (args.write or args.check or args.check_reply):
         parser.error("file operations require report.json")
     try:
         raw = sys.stdin.read() if args.input == "-" else path.read_text(encoding="utf-8")
         files = render(json.loads(raw, object_pairs_hook=unique_object),
-                       with_links=args.input != "-", check_archive=args.check)
+                       with_links=args.input != "-", check_archive=args.check or bool(args.check_reply))
+        if args.check_reply:
+            draft = (sys.stdin.read() if args.check_reply == "-"
+                     else Path(args.check_reply).read_text(encoding="utf-8"))
+            check_reply(files["chat.md"], draft)
+            return
         if args.write or args.check:
             if path.name != "report.json":
                 parser.error("file operations require report.json")

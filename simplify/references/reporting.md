@@ -36,6 +36,17 @@ before completion. Do not edit the output by hand. If a prior proposal is
 superseded, preserve that decision in history and move its old generated
 file out of the current outputs before checking.
 
+For the default reply copy the generated Markdown tables verbatim.
+Keep links outside the tables so adapting their destinations is safe.
+When preparing a separate draft, compare its complete tables in order
+with the generated ones before sending. Pass a draft path or `-` for
+standard input. This check also accepts earlier reports. It compares
+the supplied draft and cannot inspect a message after it is sent.
+
+```sh
+python3 "$skill/scripts/report.py" "$run/report.json" --check-reply "$run/draft.md"
+```
+
 For chat-only work pipe sanitized JSON to `python3 "$skill/scripts/report.py" -`
 without writing files. This prints the summary followed by the full record
 and proposals for inspection. Return the summary without file links. Include
@@ -52,7 +63,8 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":4,
+  "version":5,
+  "recovery":[],
   "effort":"autonomous",
   "ceiling":"default",
   "activity":{
@@ -183,7 +195,7 @@ in the full report.
 
 ## Attribute progress
 
-Use `version: 4`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 5`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -294,6 +306,49 @@ continue actionable work now. If a ceiling interrupts it, set `delivery`
 to `paused`, preserve the actual depth verdict, and state the limit, last
 verified checkpoint, next test and remaining checks. A paused run is
 incomplete. Report distinct blockers with `held`. Neither can ship.
+
+## Release recovery
+
+Use `recovery: []` for assessment and runs without a blocking incident.
+For each [release blocker](implementation.md#recover-a-blocked-release),
+including a resolved one, add a record like this. Use the exact affected
+goal name for `gate` or name the delivery prerequisite for a non-goal
+blocker. Give failed goals distinct names and keep one record per gate.
+Shared causes share a single probe
+budget. Cross-reference existing evidence instead of repeating probes.
+
+```json
+{
+  "gate":"Export",
+  "failure":"Candidate B took 11 s on first use against the required 9 s. Same result on the allowed retry.",
+  "probes":[
+    {"hypothesis":"Waiting for storage","test":"Compare wall and CPU traces before rendering","result":"7 s elapsed, 40 ms CPU. Cause still uncertain."},
+    {"hypothesis":"Competing cleanup","test":"Isolate cleanup on matched disposable copies","result":"Wait unchanged without cleanup."}
+  ],
+  "finding":"Cleanup ruled out. Storage wait remains unconfirmed and local probes are spent.",
+  "state":"exhausted",
+  "next":"Obtain a queue trace, then recheck the full candidate under the original rule."
+}
+```
+
+Keep gate attempts in `failure`. List up to two distinct diagnostic
+`probes` with evidence. Give the cause or uncertainty and reason for
+stopping in `finding`. When a known obstacle needs no probe, explain why
+no safe useful local test remains. Use `next` for the action or proof
+needed to resume, or the new qualifying evidence and delivery decision.
+Include the key finding and disposition in the chat `decision`.
+
+| State | When to use |
+|---|---|
+| `available` | Further diagnosis is possible. Keep working with delivery pending. |
+| `limit` | A run limit interrupted useful diagnosis. Pause with the step held. |
+| `blocked` or `permission` | Specific dependency or authority prevents further safe work. Hold. |
+| `exhausted` | Diagnostic evidence rules out further useful probes or both probes were spent. Hold, even if acceptance retries remain. |
+| `resolved` | Correction or decisive new evidence and required final proof accepted under the original rule. |
+
+An unresolved blocker prevents completion. For a failure after deployment,
+follow the authorized incident procedure first and preserve any actual
+rollback in the report. Earlier reports can still be checked in place.
 
 ## Field rules
 

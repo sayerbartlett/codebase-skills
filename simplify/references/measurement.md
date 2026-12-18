@@ -29,7 +29,10 @@ it under the required conditions. Never discard a valid miss by relabeling
 it, waiting longer, changing the workload or selecting the best trial.
 
 An unresolved required failure or missing proof blocks the step it governs,
-even if the baseline also failed or reviewers approved. For an optional
+even if the baseline also failed or reviewers approved. During execution
+[diagnose the blocker](implementation.md#recover-a-blocked-release)
+within its own bounded allowance. A successful probe cannot replace
+evidence under the original conditions. For an optional
 diagnostic, explain why it is outside the requirement and assess the risk
 independently. Investigate regressions and hold for unresolved material
 risk. Keep failures visible in the reply even when resolved.
