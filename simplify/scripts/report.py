@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -12,6 +13,15 @@ STATUS = {
     "constrained": "🟠 Constrained", "practical limit": "🟣 Practical limit",
     "unverified": "⚪ Unverified", "regressed": "🔴 Regressed",
 }
+NEXT_STEPS = {
+    "none": "🟢 No further action",
+    "rerun": "🔵 Run Simplify again",
+    "targeted": "🟣 Pursue targeted optimization",
+    "architecture": "🟡 Consider architectural modernization",
+    "blocker": "🔴 Resolve a blocker first",
+}
+NEXT_HEADING = "### What I’d do next"
+TIMING_WARNING = "🟠 **Timing uncertainty**"
 CEILINGS = {"standard": 1, "deep": 3, "autonomous": 6}
 OUTCOMES = {"achieved", "optimized", "improving", "approval needed", "research exhausted", "blocked"}
 DELIVERY = {
@@ -113,7 +123,7 @@ def adverse_signal(goal):
     return goal.get("observed") == "worse" or goal.get("change") in ("possible regression", "regressed")
 
 
-def goal_label(goal):
+def goal_label(goal, *, keep_constraints=False):
     """Keep compliance distinct from the change since entry."""
     entry, change, status = goal["entry"], goal["change"], goal["status"]
     if entry not in ("met", "missed", "unknown"):
@@ -145,6 +155,8 @@ def goal_label(goal):
     if adverse_signal(goal):
         warning = "🔴 Regressed" if change == "regressed" else "🟠 Possible regression"
         result = "met" if met else "unverified" if status == "unverified" else "below target"
+        if keep_constraints and status in ("constrained", "practical limit"):
+            result = status
         if observed == "worse" and change in ("unknown", "unchanged"):
             return f"🟠 {result.capitalize()} · worse sample, inconclusive"
         return f"{warning} · {result}"
@@ -165,24 +177,64 @@ def goal_label(goal):
     return "🟡 Below target" if status == "open" else STATUS[status]
 
 
-def chat_report(info, brief, health, highlights, headline, plans, with_links, takeaways, notes):
+def next_step(item, delivery, blocked, plans, unfinished):
+    """The overall recommendation is independent of proposal order."""
+    if not isinstance(item, dict):
+        raise ValueError("closing must be an object")
+    kind = line(item.get("kind"), "closing.kind")
+    if kind not in NEXT_STEPS:
+        raise ValueError("closing needs one known kind")
+    if blocked and kind != "blocker":
+        raise ValueError("closing must address the blocker first")
+    if kind == "none" and (unfinished or delivery in ("paused", "pending")):
+        raise ValueError("closing cannot dismiss unfinished work")
+    if kind == "architecture" and not plans:
+        raise ValueError("architectural advice needs a modernization proposal")
+    keys = ["kind", "reason"]
+    if kind != "none":
+        external = kind in ("architecture", "blocker") and "prerequisite" in item
+        keys.append("prerequisite" if external else "prompt")
+    fields(item, keys, "closing")
+    reason = line(item["reason"], "closing.reason")
+    parts = [NEXT_HEADING, f"**{NEXT_STEPS[kind]}** — {reason}"]
+    if "prompt" in item:
+        parts.append(f"> {line(item['prompt'], 'closing.prompt')}")
+    if "prerequisite" in item:
+        parts.append(f"**Needed first** — {line(item['prerequisite'], 'closing.prerequisite')}")
+    return "\n\n".join(parts)
+
+
+def decision_label(data, delivery):
+    if data.get("version") != 6 or delivery == "pending":
+        return "Decision"
+    count = len(data["rounds"])
+    verb = "paused" if delivery == "paused" else "stopped"
+    return f"Why I {verb} after {count} round{'' if count == 1 else 's'}"
+
+
+def chat_report(info, brief, health, highlights, headline, plans, with_links, takeaways, notes,
+                decision, closing):
     parts = [headline, info["summary"], brief["progress"]]
     if takeaways:
         parts.append("\n".join(f"- **Round {i}** — {note}" for i, note in enumerate(takeaways, 1)))
     parts.extend(notes)
     result = "Before → now" if takeaways else "Result"
-    parts.extend([table(["What we measured", result, "Goal", "Status"], highlights),
-                  f"**Decision** — {info['decision']}"])
+    parts.append(table(["What we measured", result, "Goal", "Status"], highlights))
+    if "timing" in brief:
+        parts.append(f"{TIMING_WARNING} — † Slower sample, inconclusive. {brief['timing']}")
+    parts.append(decision)
     links = ["[Full report](final-report.md)"]
     if plans:
-        top = plans[0]
-        decision = proposal_decision(top)
-        parts.append(f"**Recommendation** — {top['recommendation']} {decision}")
+        if not closing:  # Preserve archived reports.
+            top = plans[0]
+            parts.append(f"**Recommendation** — {top['recommendation']} {proposal_decision(top)}")
         links.append("[Proposal details](modernization.md)")
     if takeaways:
         parts.extend(["### Codebase health", health_table(health), brief["proof"]])
     else:
         parts.extend([brief["proof"], "### Codebase health", health_table(health)])
+    if closing:
+        parts.append(closing)
     if with_links:
         parts.append(" · ".join(links))
     return "\n\n".join(parts) + "\n"
@@ -255,7 +307,7 @@ def round_history(data, delivery):
                     (r.values() for r in rounds))]
     if "activity" not in data:
         return "", detail, takeaways, []
-    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") in (3, 4, 5))
+    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") in (3, 4, 5, 6))
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
@@ -295,7 +347,7 @@ def audited_checks(item, checks, path):
 def proposal_rows(data, plan_fields, current):
     if not current:
         return rows(data, "modernization", plan_fields, optional=True)
-    audited = data["version"] in (4, 5)
+    audited = data["version"] in (4, 5, 6)
     items = data["modernization"]
     if not isinstance(items, list):
         raise ValueError("modernization needs an array")
@@ -418,19 +470,17 @@ def render(data, with_links=True, check_archive=False):
     if not archived:
         keys.append("version")
     version = data.get("version") if isinstance(data, dict) else None
-    if version == 5:
+    if version in (5, 6):
         keys.append("recovery")
+    if version == 6:
+        keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 5 and not (check_archive and (archived or version in (2, 3, 4))):
-        raise ValueError("use report version 5 for new results")
-    audited = version in (4, 5)
+    if version != 6 and not (check_archive and (archived or version in (2, 3, 4, 5))):
+        raise ValueError("use report version 6 for new results")
+    audited = version in (4, 5, 6)
     current = audited or version == 3
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
-    fields(data["brief"], brief_keys, "brief")
-    brief = {k: line(data["brief"][k], f"brief.{k}") for k in brief_keys}
-    if brief["scope"] not in ("broad", "focused"):
-        raise ValueError("brief.scope must be broad or focused")
     history = rows(data, "history", "measure original prior entry final impact".split())
     goal_keys = "kind name result target gap status display".split()
     if not archived:
@@ -438,6 +488,15 @@ def render(data, with_links=True, check_archive=False):
     if audited:
         goal_keys.append("observed")
     goals = rows(data, "goals", goal_keys)
+    grouped = [g for g in goals if g["display"] == "timing"]
+    if version == 6 and grouped:
+        if len(grouped) < 2:
+            raise ValueError("share a timing note only across multiple comparable samples")
+        brief_keys += ("timing",)
+    fields(data["brief"], brief_keys, "brief")
+    brief = {k: line(data["brief"][k], f"brief.{k}") for k in brief_keys}
+    if brief["scope"] not in ("broad", "focused"):
+        raise ValueError("brief.scope must be broad or focused")
     health = rows(data, "health", "area rating trend finding consequence".split(),
                   extra_fields=None if archived else ("trend", ("better", "worse"), "previous"))
     areas = [item["area"] for item in health]
@@ -447,6 +506,8 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
     trials, outcomes = investigation_rows(data, archived, audited)
     plan_fields = {k: v for k, v in PLAN.items() if not legacy or k not in ("research", "boundary")}
+    if version == 6:
+        plan_fields["approval"] = "Rollout decision"
     if current:
         plan_fields["continuation"] = "Where to resume"
     plans = proposal_rows(data, plan_fields, current)
@@ -478,28 +539,41 @@ def render(data, with_links=True, check_archive=False):
         regression = status == "regressed" or goal.get("change") == "regressed"
         blocker = required_miss or regression
         if blocker:
-            if version == 5 and goal["name"] in failed:
+            if version in (5, 6) and goal["name"] in failed:
                 raise ValueError("distinguish failed goals by name for separate recovery records")
             failed.add(goal["name"])
-        label = STATUS[status] if archived else goal_label(goal)
+        label = STATUS[status] if archived else goal_label(goal, keep_constraints=version == 6)
         if blocker and archived:
             label = "🔴 " + status.capitalize()
         elif required_miss and not label.startswith("🔴"):
             label = "🔴 " + label.split(" ", 1)[1]
         result = goal["result"] if archived else f"{goal['before']} → {goal['result']}"
-        if goal["display"] not in ("chat", "detail"):
-            raise ValueError(f"goals[{i}]: display must be chat or detail")
+        groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
+        if version == 6 and goal["display"] == "timing":
+            if (blocker or goal["observed"] != "worse" or goal["change"] not in ("unknown", "unchanged")
+                    or status not in ("achieved", "open", "constrained", "practical limit")
+                    or (status != "achieved" and goal["entry"] == "met")):
+                raise ValueError(f"goals[{i}]: only group inconclusive timings without a new miss")
+            label = "🟢 Met †" if status == "achieved" else f"{STATUS[status]} †"
+        elif goal["display"] not in ("chat", "detail"):
+            raise ValueError(f"goals[{i}]: invalid display")
         if goal["display"] == "chat" or blocker or adverse_signal(goal):
             target = f"{kind.capitalize()} {goal['target']}"
             highlights.append([goal["name"], result, target, label])
-        groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
 
     blocked = bool(failed)
     if complete and (blocked or info["verdict"] != "stop"):
         raise ValueError("completion conflicts with unresolved checks or depth review")
     if not highlights:
         raise ValueError("choose at least one goal to display in chat")
-    recovery = recovery_details(data["recovery"], delivery, failed) if version == 5 else []
+    recovery = recovery_details(data["recovery"], delivery, failed) if version in (5, 6) else []
+    closing = ""
+    if version == 6:
+        held = blocked or delivery in ("held", "rolled-back") or any(
+            r["state"] != "resolved" for r in data["recovery"])
+        unfinished = "open" in research or "improving" in outcomes or info["verdict"] != "stop"
+        closing = next_step(data["closing"], delivery, held, plans, unfinished)
+    decision = f"**{decision_label(data, delivery)}** — {info['decision']}"
     labels = [DELIVERY[delivery]]
     if blocked and delivery not in ("held", "rolled-back"):
         labels.append("🔴 Unresolved checks")
@@ -528,6 +602,8 @@ def render(data, with_links=True, check_archive=False):
         if records:
             parts.extend([f"### {kind.capitalize()} goals",
                           table(["Workflow", "Result" if archived else "Before → now", "Target", "Margin or gap", "Status"], records)])
+    if "timing" in brief:
+        parts.append(f"{TIMING_WARNING} — {brief['timing']}")
     parts.extend([
         info["conditions"], "### Codebase health",
         health_table(health, detailed=True),
@@ -559,17 +635,21 @@ def render(data, with_links=True, check_archive=False):
         *recovery, "### Stopping decision",
         f"**Independent review · {info['verdict']}** — {info['coverage']}",
         f"**Case for continuing** — {info['challenge']}",
-        f"**Decision** — {info['decision']} **Revisit** — {info['reopen']}",
-        "### Verification and delivery", info["verification"], info["release"], info["links"],
+        f"{decision} **Revisit** — {info['reopen']}",
+        "### Verification and delivery", info["verification"], info["release"],
     ])
+    if closing:
+        parts.append(closing)
+    parts.append(info["links"])
     files["final-report.md"] = "\n\n".join(parts) + "\n"
     chat_headline = f"{headline}\n\n{activity}" if activity else headline
-    files["chat.md"] = chat_report(info, brief, health, highlights, chat_headline, plans, with_links, takeaways, notes)
+    files["chat.md"] = chat_report(info, brief, health, highlights, chat_headline, plans, with_links,
+                                   takeaways, notes, decision, closing)
     return files
 
 
 def check_reply(chat, draft):
-    """Compare complete generated tables without constraining host-specific links."""
+    """Preserve tables and decision context while allowing host-specific footer links."""
     def tables(text):
         blocks = []
         active = False
@@ -585,6 +665,20 @@ def check_reply(chat, draft):
 
     if tables(chat) != tables(draft):
         raise ValueError("reply tables differ: copy all rows and status labels verbatim from chat.md")
+    if NEXT_HEADING in chat.splitlines():
+        def conclusion(text):
+            lines = text.strip().splitlines()
+            if lines.count(NEXT_HEADING) != 1:
+                raise ValueError("expected one closing recommendation")
+            # Only footer link destinations may change in the conclusion.
+            lines[-1] = re.sub(r"\]\([^)]+\)", "]()", lines[-1])
+            return lines[lines.index(NEXT_HEADING):]
+
+        for row in chat.splitlines():
+            if row.startswith((TIMING_WARNING, "**Why I ", "**Decision**")) and row not in draft.splitlines():
+                raise ValueError("reply omits or changes the timing note or stopping reason")
+        if conclusion(chat) != conclusion(draft):
+            raise ValueError("reply must end with the generated next step before links")
 
 
 def main():
@@ -593,7 +687,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="replace generated files beside report.json")
     mode.add_argument("--check", action="store_true", help="check saved files against report.json")
-    mode.add_argument("--check-reply", metavar="DRAFT", help="check reply tables in a draft path or -")
+    mode.add_argument("--check-reply", metavar="DRAFT", help="check reply tables and advice in a draft path or -")
     args = parser.parse_args()
     path = Path(args.input)
     if args.input == "-" and (args.write or args.check or args.check_reply):

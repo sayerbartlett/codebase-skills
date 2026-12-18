@@ -124,7 +124,7 @@ roughly 120–180 words including table cells, flexible for safety and the
 user's requested detail. Lead with the effect someone would notice, or
 say when only maintenance improved. Use a few meaningful comparisons,
 one takeaway per substantive round, the health scorecard, the reason for stopping,
-verification and the most important decision. Keep technical evidence accessible in the linked
+verification and [what to do next](reporting.md#what-id-do-next). Keep technical evidence accessible in the linked
 `final-report.md` and proposal. When paused, name the limit and next test.
 Keep blockers, regressions, serious risks,
 uncertainty affecting conclusions and required disclosures in chat even
@@ -220,8 +220,9 @@ assessment explain the priority and first test.
 Group passing checks in one line where possible. Preserve failed trials
 and their resolution, material review findings, exact revision, delivery
 state, rollback and remaining risks. Distinguish local proof from live
-verification. Include mode-specific disclosures. End with links to the
-original, current benchmarks and detailed run evidence where available.
+verification. Include mode-specific disclosures. Close with the same
+recommendation as chat, then link to the original, current benchmarks
+and detailed run evidence where available.
 
 ## Check the reply
 
@@ -234,7 +235,9 @@ disposition in the full report, and no summary omits an important risk.
 Use `chat.md` as the default reply. Preserve its tables verbatim, including
 headers, icons, status descriptions, sample counts, uncertainty and every
 **Why** cell. Keep the activity line, round takeaways, prototype findings,
-maintenance and decision. A maintained pass and a newly achieved goal
+maintenance, shared timing warning, stopping reason and final recommendation.
+Confirm the proposed next step fits the evidence and current authority.
+A maintained pass and a newly achieved goal
 must remain distinguishable. Adapt links outside tables as needed.
 
 [Check the draft](reporting.md#commands) if composing it separately.

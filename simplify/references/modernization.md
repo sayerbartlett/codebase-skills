@@ -94,8 +94,9 @@ Ask the depth reviewer to identify the strongest untried local test.
 ## Make the decision actionable
 
 Add a ranked entry to `modernization` in the [report record](reporting.md).
-The generator highlights the top recommendation in chat and preserves
-every decision in the detailed report and linked proposals.
+The detailed report and linked proposals preserve every decision.
+Choose [the closing recommendation](reporting.md#what-id-do-next)
+for the whole run. A proposal can remain optional even when ranked first.
 Use one clear field per item.
 
 | Field | Include |

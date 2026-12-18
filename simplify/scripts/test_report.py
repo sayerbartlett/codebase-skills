@@ -42,7 +42,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn(f"]({path.name})", preview)
         self.assertLess(len(preview), len(full))
         advice = self.data["modernization"][0]["recommendation"]
-        self.assertLess(preview.index(advice), preview.index(self.data["health"][0]["finding"]))
+        self.assertNotIn(advice, preview)
+        self.assertIn(self.data["closing"]["reason"], preview)
         plan = self.proposal.read_text(encoding="utf-8")
         for key, value in self.data["modernization"][0].items():
             if key == "criteria":
@@ -54,7 +55,9 @@ class ReportTests(unittest.TestCase):
             else:
                 self.assertIn(value, plan)
         self.assertIn("**Local research** — complete", plan)
-        self.assertIn(self.data["modernization"][0]["approval"], preview)
+        self.assertIn("**Rollout decision**", plan)
+        self.assertNotIn(self.data["modernization"][0]["approval"], preview)
+        self.assertIn(self.data["modernization"][0]["approval"], full)
         evidence = self.data["investigations"][1]["evidence"]
         self.assertIn(evidence, full)
         self.assertNotIn(evidence, preview)
@@ -176,7 +179,9 @@ class ReportTests(unittest.TestCase):
             self.assertIn("unfinished investigation", self.cli(invalid=True))
         trial.update(outcome="improving", next="limit")
         self.assertIn("unfinished investigation", self.cli(invalid=True))
-        self.data.update(delivery="paused")
+        self.data.update(delivery="paused", closing={
+            "kind": "rerun", "reason": "The limit interrupted the replay.",
+            "prompt": "Resume the assessment at the offline replay with a renewed budget."})
         self.cli("--write")
         report = self.report.read_text(encoding="utf-8")
         self.assertIn(trial["decision"], report)
@@ -186,6 +191,8 @@ class ReportTests(unittest.TestCase):
         guide = GUIDE.read_text(encoding="utf-8")
         recovery = json.loads(guide.split("```json\n")[2].split("```")[0])
         self.data["recovery"] = [recovery]
+        self.data["closing"] = {"kind": "blocker", "reason": "The release check failed.",
+                                "prerequisite": recovery["next"]}
         return recovery
 
     def test_reply_preserves_labels_order_and_qualifiers(self):
@@ -295,11 +302,13 @@ class ReportTests(unittest.TestCase):
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data["delivery"] = delivery
             self.assertIn("unfinished local", self.cli(invalid=True))
-        self.data.update(delivery="paused")
+        self.data.update(delivery="paused", closing={
+            "kind": "targeted", "reason": "The interrupted write test remains.",
+            "prompt": "Investigate interrupted writes in the replay without changing data."})
         self.assertNotIn(plan["approval"], self.cli())
         pending.update(state="blocked", evidence="Missing client fixture")
         preview = self.cli("--write")
-        self.assertIn("Local testing is blocked", preview)
+        self.assertIn("Local testing is blocked", self.report.read_text())
         self.assertNotIn(plan["approval"], preview)
         self.assertIn("**Local research** — blocked", self.proposal.read_text())
         plan.update(boundary="")
@@ -401,6 +410,90 @@ class ReportTests(unittest.TestCase):
         stretch.update(change="improved")
         self.assertIn("direction", self.cli(invalid=True))
 
+    def test_shared_timing_message_preserves_all_values_and_distinct_risks(self):
+        required, stretch = self.data["goals"]
+        for goal in (required, stretch):
+            goal.update(before="6 s", change="unknown", observed="worse", display="timing")
+        stretch.update(status="open")
+        self.assertIn("timing", self.cli(invalid=True))
+        note = "One pair per workflow. A second export reversed the result."
+        self.data["brief"]["timing"] = note
+        self.data["goals"].append(dict(required, name="Preview", display="detail",
+                                        change="possible regression", result="8 s"))
+        preview = self.cli("--write")
+        self.assertEqual(preview.count(note), 1)
+        self.assertEqual(preview.count("6 s → 7 s"), 2)
+        self.assertIn("Met †", preview)
+        self.assertIn("Open †", preview)
+        self.assertIn("Possible regression · met", preview)
+        self.assertIn("6 s → 8 s", preview)
+        self.assertEqual(self.report.read_text().count("worse sample, inconclusive"), 2)
+        self.assertIn(note, self.report.read_text())
+        self.data["goals"][1] = dict(stretch, status="constrained")
+        preview = self.cli("--write")
+        self.assertIn("Constrained †", preview)
+        self.assertIn("Constrained · worse sample, inconclusive", self.report.read_text())
+        draft = self.folder / "reply.md"
+        draft.write_text(preview.replace(note, ""))
+        self.assertIn("timing note", self.cli("--check-reply", str(draft), invalid=True))
+        for values in (dict(change="possible regression"), dict(change="regressed"),
+                       dict(entry="met"), dict(status="unverified"), dict(kind="required", name="Other")):
+            with self.subTest(values=values):
+                self.data["goals"][1] = dict(stretch, **values)
+                self.assertIn("only group", self.cli(invalid=True))
+        self.data["goals"][1] = dict(stretch, display="chat")
+        self.assertIn("multiple", self.cli(invalid=True))
+
+    def test_advice_is_independent_of_proposals_and_survives_link_changes(self):
+        self.data.update(rounds=self.data["rounds"][:1])
+        preview = self.cli()
+        self.assertIn("Why I stopped after 1 round", preview)
+        self.assertIn("No further action", preview)
+        self.assertNotIn("\n> ", preview)
+        self.data["closing"]["prompt"] = "Try an upgrade."
+        self.assertIn("unexpected", self.cli(invalid=True))
+        self.data["closing"] = {"kind": "architecture", "reason": "The rollout risks broken links."}
+        self.assertIn("prompt", self.cli(invalid=True))
+        self.data["closing"]["prompt"] = "Compare upgrade options without changing any clients."
+        preview = self.cli("--write")
+        closing = preview.split("### What I’d do next")[1].split("[Full report]")[0]
+        self.assertIn(closing, self.report.read_text())
+        self.assertIn(self.data["closing"]["prompt"], closing)
+        self.assertGreater(preview.index(closing), preview.index(self.data["brief"]["proof"]))
+        draft = self.folder / "draft.md"
+        draft.write_text(preview.replace("(modernization.md)", "(/workspace/modernization.md)"))
+        self.cli("--check-reply", str(draft))
+        for altered in (preview.replace(closing, ""), preview.replace(self.data["decision"], ""),
+                        preview.replace("without changing", "and update"),
+                        preview.replace("clients.\n\n[Full", "clients. Deploy now.\n\n[Full"),
+                        preview.replace("[Full report]", "Deploy anyway.\n\n[Full report]"),
+                        preview.split("[Full report]")[0]):
+            draft.write_text(altered)
+            self.cli("--check-reply", str(draft), invalid=True)
+        self.data.update(modernization=[])
+        self.assertIn("proposal", self.cli(invalid=True))
+
+    def test_blocker_precedes_optional_advice(self):
+        self.data.update(delivery="held")
+        case = self.recovery_example()
+        for kind in ("none", "rerun", "targeted", "architecture"):
+            self.data["closing"]["kind"] = kind
+            self.assertIn("blocker first", self.cli(invalid=True))
+        self.data["closing"]["kind"] = "blocker"
+        preview = self.cli()
+        self.assertIn(case["next"], preview)
+        self.assertNotIn(self.data["modernization"][0]["recommendation"], preview)
+        self.data["closing"]["prompt"] = "Proceed anyway."
+        self.assertIn("unexpected", self.cli(invalid=True))
+
+    def test_open_work_cannot_end_with_no_action(self):
+        self.data.update(delivery="paused", verdict="continue")
+        self.assertIn("unfinished work", self.cli(invalid=True))
+        self.data.update(closing={"kind": "rerun", "reason": "The review was interrupted."})
+        self.assertIn("prompt", self.cli(invalid=True))
+        self.data["closing"]["prompt"] = "Resume the review after renewing the time budget."
+        self.assertIn("Why I paused after 2 rounds", self.cli())
+
     def test_round_limits_and_fresh_search_evidence(self):
         rounds = self.data["rounds"]
         for effort, bound in (("standard", 1), ("deep", 3), ("autonomous", 6)):
@@ -427,7 +520,9 @@ class ReportTests(unittest.TestCase):
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data.update(delivery=delivery)
             self.assertIn("unfinished", self.cli(invalid=True))
-        self.data.update(delivery="assessment")
+        self.data.update(delivery="assessment", closing={
+            "kind": "targeted", "reason": "Only the export replay remains.",
+            "prompt": "Assess the offline export replay for bottlenecks without edits."})
         self.data["activity"]["checkpoints"] = []
         self.cli()
         self.data.update(delivery="paused", verdict="continue",

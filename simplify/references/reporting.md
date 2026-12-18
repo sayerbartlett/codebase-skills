@@ -36,10 +36,11 @@ before completion. Do not edit the output by hand. If a prior proposal is
 superseded, preserve that decision in history and move its old generated
 file out of the current outputs before checking.
 
-For the default reply copy the generated Markdown tables verbatim.
+For the default reply copy the generated Markdown tables, shared timing
+note, stopping reason and closing recommendation verbatim.
 Keep links outside the tables so adapting their destinations is safe.
-When preparing a separate draft, compare its complete tables in order
-with the generated ones before sending. Pass a draft path or `-` for
+When preparing a separate draft, check those elements against the
+generated summary before sending. Pass a draft path or `-` for
 standard input. This check also accepts earlier reports. It compares
 the supplied draft and cannot inspect a message after it is sent.
 
@@ -63,7 +64,11 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":5,
+  "version":6,
+  "closing":{
+    "kind":"none",
+    "reason":"Exports meet the release requirement. Revisit the remaining second when older apps can read both catalog formats."
+  },
   "recovery":[],
   "effort":"autonomous",
   "ceiling":"default",
@@ -141,7 +146,7 @@ change. Use an empty `modernization` array when none qualifies.
   "verdict":"stop",
   "coverage":"Independent review covered preview, export and recovery.",
   "challenge":"Direct reuse could avoid a rollout, but broke old links.",
-  "decision":"Further testing requires an update to installed apps.",
+  "decision":"Skipping the catalog rewrite broke two older links. The next test requires updating installed apps.",
   "reopen":"Reader rollout authorized or new compatible representation proven.",
   "verification":"All 100 page comparisons and 28 tests passed. Independent code review clear.",
   "delivery":"local",
@@ -167,7 +172,8 @@ in the full report.
   direction since the last pass where comparable. Say what is unknown.
 - Mark the most useful 1–3 goals `display: chat`, others `detail`.
   Include a real gain when available. Keep one measurement per chat row. Favor the user's goal, the biggest
-  remaining gap and material uncertainty. Required misses and regressions
+  remaining gap and material uncertainty. Use [a shared timing note](#attribute-progress)
+  for comparable inconclusive slowdowns. Required misses and regressions
   appear automatically. Include comparison limits, reuse or sample size in
   the result when needed. Show a release threshold and its stretch target
   separately. Never count a group of workflows as one missed goal.
@@ -187,15 +193,51 @@ in the full report.
   experiment or tradeoff. `brief.proof` summarizes verification, the independent
   verdict, delivery, revision, residual risks and unverified behavior. Name any
   blocker or rollback. Retain required disclosures from the delivery mode.
-- Lead with the most important proposal. Its `recommendation` explains
+- Rank proposals in the detailed record. Each `recommendation` explains
   the problem, likely benefit, main risk and whether it is worthwhile.
   Its `approval` states the exact decision and limit in plain language.
   Flag additional urgent decisions in the summary. The file covers every
   proposal. If already authorized, finish safe experiments now.
 
+## What I’d do next
+
+End both reports with one recommendation for the whole request, just before
+the evidence links. Reconsider it after delivery. Choose from the evidence
+independently of proposal order, open stretch goals and unused rounds.
+Give the reader the smallest worthwhile decision, including doing nothing.
+Never defer available, authorized work to create a follow-up.
+
+Use `closing.kind` and a short `reason` naming the practical benefit, risk
+or uncertainty that tips the decision. Explain when to revisit a stop.
+Rank competing options in the detailed record. Avoid a second backlog in chat.
+
+| Kind | Use when |
+|---|---|
+| `blocker` | Resolve a blocker first. Takes priority for a held or rolled-back release, an unresolved requirement or confirmed regression. Identify the missing evidence or prerequisite and what would clear it. |
+| `none` | No further action. The requested work is complete and another pass has little demonstrated value. A stretch gap or an optional proposal can remain. Omit any prompt. |
+| `rerun` | Run Simplify again. A broad, actionable opportunity remains after a real limit or scope boundary. Identify the new input or budget needed. Resume a paused record with its existing evidence and limits. |
+| `targeted` | Pursue targeted optimization. Name a measured bottleneck, the decisive next test and what would justify further work beyond this run. |
+| `architecture` | Consider architectural modernization. Cite a material tradeoff in a documented proposal. Explain why a smaller change falls short and what decision is due. |
+
+For a worthwhile follow-up include `closing.prompt`, one ready-to-copy
+sentence. Limit it to the next justified step with an observable stopping
+condition. Default to read-only investigation. For example, “Compare a staged
+reader upgrade with keeping the current catalog, estimate the savings
+and report rollback risks without changing anything.” For `blocker` or
+`architecture` when an external dependency or owner decision must come
+first, give `closing.prerequisite` instead. Use exactly one of these
+fields for every action. Neither field authorizes
+edits, extra retries, a migration, deployment or another run. Never put
+credentials, private data or a release command in a prompt.
+
+Use `decision` to explain why work stopped at this point. When rounds
+remain, name what the strongest competing approach showed, which limit
+intervened or which safeguard would be compromised. Count experiments
+separately. Reviewer agreement or a round count alone cannot justify a stop.
+
 ## Attribute progress
 
-Use `version: 5`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 6`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -224,6 +266,19 @@ Keep an inconclusive adverse signal visible while investigating. Apply
 [the performance rules](measurement.md#compare-performance) before deciding
 whether the remaining uncertainty is material. The generator uses the
 entered evidence classifications. Verify them against the actual numbers.
+
+For two or more slower timing samples with the same comparison limits,
+use `display: timing` on those goals and add `brief.timing` with the shared
+evidence, such as “One pair per workflow. The repeat reversed the result
+for completion.” The generator marks each row † and explains uncertainty
+once under the table. It keeps all before/after values, separate thresholds
+and full warnings in the detailed record. Keep unrelated or single
+uncertainties separate. Only group `observed: worse` with `change: unknown`
+or `unchanged` on met goals or previously missed stretch goals that remain
+open, constrained or at a practical limit. Never group
+failed requirements, newly missed goals, unverified results or suspected
+or confirmed regressions. Preserve any materially different repeat in
+`conditions` alongside the full sampling context.
 
 ## Rounds and opportunities
 

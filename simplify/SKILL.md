@@ -173,5 +173,9 @@ outside the tables for the host. Lead with [this run’s actual contribution](re
 Separate prototype results from retained gains and routine maintenance
 from substantive rounds. Preserve the activity line, round discoveries,
 before-and-after results and every **Why** cell. Keep all material
-warnings, including inconclusive slowdowns. [Check the actual reply](references/record.md#check-the-reply) against the completed checklist.
+warnings, including [shared timing notes](references/reporting.md#attribute-progress).
+Explain why work stopped even when rounds remain. Close with one
+[evidence-based recommendation](references/reporting.md#what-id-do-next)
+before the links. No further action is a valid outcome.
+[Check the actual reply](references/record.md#check-the-reply) against the completed checklist.
 Correct omissions in the input and regenerate.
