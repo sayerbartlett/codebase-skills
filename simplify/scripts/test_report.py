@@ -293,6 +293,32 @@ class ReportTests(unittest.TestCase):
         self.cli("--write")
         self.cli("--check")
 
+    def test_capture_repair_after_two_probes_does_not_qualify_release(self):
+        case = self.recovery_example()
+        repair = case.pop("repair")
+        self.data.update(delivery="held")
+        self.cli("--write")  # Earlier records without a repair still work.
+        case.update(state="repairable")
+        self.assertIn("pending", self.cli(invalid=True))
+        self.data.update(delivery="pending")
+        self.cli()
+        case.update(repair=repair)
+        self.assertIn("already", self.cli(invalid=True))
+        case.update(state="exhausted")
+        self.data["recovery"].append(dict(
+            gate="Publish", failure="Export timed out", probes=[], state="blocked",
+            finding="See Export for the shared delay.", next="Recheck after Export qualifies."))
+        self.data.update(delivery="held")
+        self.cli("--write")
+        report = self.report.read_text()
+        self.assertEqual(report.count(repair), 1)
+        self.assertIn(case["failure"], report)
+        self.data.update(delivery="local")
+        self.assertIn("unresolved release blocker", self.cli(invalid=True))
+        self.data.update(delivery="held")
+        case.update(repair=[repair, repair])
+        self.assertIn("repair", self.cli(invalid=True))
+
     def test_failed_goals_need_unambiguous_recovery(self):
         self.data.update(delivery="held")
         for goal in self.data["goals"]:

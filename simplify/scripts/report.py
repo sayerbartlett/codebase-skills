@@ -428,7 +428,12 @@ def recovery_details(items, delivery, failed):
     details = []
     for i, item in enumerate(items):
         path = f"recovery[{i}]"
-        fields(item, ["gate", "failure", "probes", "finding", "state", "next"], path)
+        keys = ["gate", "failure", "probes", "finding", "state", "next"]
+        repair = None
+        if isinstance(item, dict) and "repair" in item:
+            keys.append("repair")
+            repair = line(item["repair"], f"{path}.repair")
+        fields(item, keys, path)
         gate = line(item["gate"], f"{path}.gate")
         state = line(item["state"], f"{path}.state")
         if gate in states:
@@ -440,17 +445,24 @@ def recovery_details(items, delivery, failed):
             raise ValueError(f"{path}: use at most two distinct diagnostic probes")
         if state == "exhausted" and not probes:
             raise ValueError("exhausted acceptance retries cannot replace diagnostic evidence")
+        if state == "repairable":
+            if repair:
+                raise ValueError("capture repair already attempted")
+            if delivery != "pending":
+                raise ValueError("keep delivery pending while a capture repair is available")
         if state == "available" and (delivery != "pending" or len(probes) == 2):
             raise ValueError("continue available diagnosis within its budget or record the limit")
         if state == "limit" and delivery not in ("paused", "rolled-back"):
             raise ValueError("pause when a limit interrupts diagnosis")
-        if state not in ("available", "blocked", "permission", "limit", "exhausted", "resolved"):
+        if state not in ("available", "repairable", "blocked", "permission", "limit", "exhausted", "resolved"):
             raise ValueError(f"{path}: unknown recovery state")
         if state != "resolved" and delivery not in ("pending", "held", "paused", "rolled-back"):
             raise ValueError(f"unresolved release blocker: {gate}")
         details.extend([f"#### {gate} · {state}", line(item["failure"], f"{path}.failure")])
         if probes:
             details.append(table(["Hypothesis", "Diagnostic", "Result"], (p.values() for p in probes)))
+        if repair:
+            details.append(f"**Diagnostic repair** — {repair}")
         details.extend([line(item["finding"], f"{path}.finding"), line(item["next"], f"{path}.next")])
     unresolved = {gate for gate, state in states.items() if state != "resolved"}
     if delivery in ("held", "rolled-back") and not unresolved:

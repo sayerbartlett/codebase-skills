@@ -98,7 +98,8 @@ Mark later steps pending until due. Recheck affected items after changes.
   conditions and [failed checks](measurement.md#reconcile-failed-checks)
   reconciled with the governing requirements and exact candidate.
   [Release recovery](implementation.md#recover-a-blocked-release) accounted
-  for separately from acceptance retries, including any unresolved cause.
+  for separately from acceptance retries. Record any missing signal,
+  repair and replay or the reason capture cannot help, and unresolved causes.
 - [ ] Delivery authority, scope, prerequisites, payload, rollback and
   launching agent's decision verified for the step. Record actual delivery
   and post-release evidence afterward.

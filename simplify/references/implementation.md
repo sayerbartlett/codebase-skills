@@ -118,7 +118,9 @@ first. A stretch miss alone does not trigger this phase.
    two distinct diagnostic probes per underlying blocker, within the
    existing scope, time, cost and safety limits. Each probe tests a
    different hypothesis with a predicted distinguishing signal. Start
-   with the cheapest decisive evidence. Stop when the cause is established,
+   with the cheapest decisive evidence. If the check loses the signal you
+   need on failure, [repair capture](#repair-missing-evidence) before
+   spending another probe. Stop probing when the cause is established,
    no useful safe probe remains, evidence stops improving or a limit binds.
    Count probes already run. Carry the budget through checkpoints, handoffs
    and resumes. Do not split one cause into multiple symptoms for more tries.
@@ -145,12 +147,36 @@ first. A stretch miss alone does not trigger this phase.
    earlier checkpoint for the complete requested change.
 
 [Record the recovery](reporting.md#release-recovery) separately from
-acceptance attempts. A known obstacle can require zero probes, for example
-a missing permission with no authorized alternative. When only identical
-reruns remain, stop. For unresolved holds give the cause or uncertainty,
-the evidence, the next materially different action and the proof needed
-to resume. Ask the existing depth reviewer whether a useful permitted
-probe remains. Preserve the hold during any pause.
+acceptance attempts. Ask the existing depth reviewer whether a useful
+permitted probe or repair remains. A known permission barrier can require
+neither. Stop when only identical reruns remain. Preserve the hold during
+any pause.
+
+### Repair missing evidence
+
+During authorized execution, identify the missing observation and which
+decision it could change. Check existing evidence first. If a local check
+discards or obscures that observation, fix the smallest relevant part now,
+even after both probes. Skip this when evidence is sufficient, capture
+would be unsafe or the missing event cannot be observed locally.
+
+- Allow **one repair per underlying blocker**, shared across checks,
+  checkpoints and resumes. Keep it within scope and remaining run limits.
+  Prefer a disposable harness or an existing diagnostic switch. Review and
+  test retained tooling changes like any other edit. No live experiments,
+  sensitive payloads or changes to shared settings.
+- Preserve the workload, clock, thresholds, error, exit status and cleanup.
+  For example, retain sanitized phase durations on failure before teardown.
+  Check success and a controlled failure locally. Verify capture survives
+  the failure, cannot mask it and does not distort the measurement.
+- Use a remaining probe for the improved capture. If both probes were
+  spent without access to that signal, allow at most one isolated replay
+  solely to collect it under matched conditions. Never loop until an
+  intermittent event recurs. Record overhead and any gaps in comparability.
+- Neither repair nor replay resets a budget or qualifies the candidate.
+  Act on decisive evidence under the original rules. If the cause remains
+  uncertain, save the diagnostic changes with the held work, restore
+  unverified edits and state exactly what evidence would reopen it.
 
 ## Final comparison
 

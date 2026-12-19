@@ -384,8 +384,10 @@ For each [release blocker](implementation.md#recover-a-blocked-release),
 including a resolved one, add a record like this. Use the exact affected
 goal name for `gate` or name the delivery prerequisite for a non-goal
 blocker. Give failed goals distinct names and keep one record per gate.
-Shared causes share a single probe
-budget. Cross-reference existing evidence instead of repeating probes.
+Shared causes share one diagnostic budget, including any
+[capture repair](implementation.md#repair-missing-evidence). Record the
+work once. Use `blocked` for dependent gates with no probes of their own,
+name the unresolved gate in `finding` and cross-reference its evidence.
 
 ```json
 {
@@ -395,14 +397,18 @@ budget. Cross-reference existing evidence instead of repeating probes.
     {"hypothesis":"Waiting for storage","test":"Compare wall and CPU traces before rendering","result":"7 s elapsed, 40 ms CPU. Cause still uncertain."},
     {"hypothesis":"Competing cleanup","test":"Isolate cleanup on matched disposable copies","result":"Wait unchanged without cleanup."}
   ],
-  "finding":"Cleanup ruled out. Storage wait remains unconfirmed and local probes are spent.",
+  "repair":"The timeout discarded queue timings. Preserved them on exit. A forced timeout kept the original failure and cleanup. The isolated replay completed normally with negligible overhead.",
+  "finding":"Cleanup ruled out. No queue timing for the original delay. Both probes and the capture repair are spent.",
   "state":"exhausted",
-  "next":"Obtain a queue trace, then recheck the full candidate under the original rule."
+  "next":"Check the next recorded timeout for a queue delay before requalifying the full candidate."
 }
 ```
 
 Keep gate attempts in `failure`. List up to two distinct diagnostic
-`probes` with evidence. Give the cause or uncertainty and reason for
+`probes` with evidence. When a repair was attempted, include one
+`repair` summary with the gap, change, validation and replay outcome
+or why replay was skipped. Otherwise omit it. If evidence is missing,
+explain any barrier to repair. Give the cause or uncertainty and reason for
 stopping in `finding`. When a known obstacle needs no probe, explain why
 no safe useful local test remains. Use `next` for the action or proof
 needed to resume, or the new qualifying evidence and delivery decision.
@@ -411,9 +417,10 @@ Include the key finding and disposition in the chat `decision`.
 | State | When to use |
 |---|---|
 | `available` | Further diagnosis is possible. Keep working with delivery pending. |
+| `repairable` | A useful authorized capture repair remains, even after both probes. Keep working with delivery pending. |
 | `limit` | A run limit interrupted useful diagnosis. Pause with the step held. |
 | `blocked` or `permission` | Specific dependency or authority prevents further safe work. Hold. |
-| `exhausted` | Diagnostic evidence rules out further useful probes or both probes were spent. Hold, even if acceptance retries remain. |
+| `exhausted` | After probing, no useful permitted probe or repair remains within budget. Hold, even if acceptance retries remain. |
 | `resolved` | Correction or decisive new evidence and required final proof accepted under the original rule. |
 
 An unresolved blocker prevents completion. For a failure after deployment,

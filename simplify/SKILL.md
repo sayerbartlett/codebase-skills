@@ -114,7 +114,9 @@ Personally complete the [checklist](references/record.md#completion-checklist),
 and [validate and preview](references/reporting.md#commands) before release.
 Hold affected steps immediately for missing proof or unmet prerequisites.
 In execution [investigate blocked releases](references/implementation.md#recover-a-blocked-release)
-even after acceptance retries run out. Continue independent work. Apply
+even after acceptance retries run out. Before deferring for missing evidence,
+[repair local diagnostics](references/implementation.md#repair-missing-evidence)
+when safe and authorized. Continue independent work. Apply
 the selected boundary and reopen affected checks after changes.
 
 ## Final reply
