@@ -37,10 +37,8 @@ time or cost. A ceiling never requires filling time or making edits.
 
 ## Repeat within the request
 
-1. Assess the whole requested scope. Rank user impact, maintenance burden,
-   risk and operating cost. Keep unresolved opportunities visible even
-   outside the most recently edited area. Choose the highest-value safe
-   investigation and state what would disprove its benefit.
+1. [Rank the whole scope](benchmarks.md#choose-where-to-focus), including
+   untouched areas. State what would disprove the leading benefit.
 2. In execution, test, implement and verify in [reversible waves](implementation.md#work-in-reversible-waves).
    In assessment, improve the evidence and proof plan without making changes.
    Update the scorecard against both the prior checkpoint and the original.
@@ -49,20 +47,18 @@ time or cost. A ceiling never requires filling time or making edits.
    For Deep and Autonomous, seek a [fresh independent search](discovery.md#fresh-search)
    at the changed checkpoint before deciding to finish. Reconcile its leads
    with previous experiments. Record the new information and next decision.
-4. Continue immediately when a material safe test or improvement remains.
-   A new substantive priority starts another round. A reviewer saying “stop” cannot
-   dismiss a concrete lead. Finish independent work when one path requires
-   approval. Never restart the whole skill, reset the [retry budget](implementation.md#when-proof-stalls)
-   or wait for another prompt between rounds.
+4. Before accepting **stop**, ask what the next session would test.
+   Challenge even a unanimous verdict. Run the smallest safe, material,
+   authorized check now within budget, even if the suggestion came as a
+   follow-up, ticket or referral to another skill. Revisit the verdict
+   after material evidence changes. A new substantive priority starts another round.
+   Continue independent work around blockers. Never restart the skill or
+   reset [retry limits](implementation.md#when-proof-stalls). Respect
+   assessment, privacy and tracker permissions. Keep unrelated bugs and
+   behavior changes outside scope unless separately authorized.
 
-Before deferring a lead, identify the smallest test that could still
-change the decision. Filing or linking a ticket never closes an in-scope
-investigation. Run safe, material diagnostics now within the budget.
-For an unexplained delay, try a controlled replay separating waiting
-from execution. If blocked, record what was tried, the concrete constraint
-and what would reopen it. Keep unrelated bugs and any behavior-changing
-fixes outside scope unless separately authorized. Respect assessment,
-privacy, tracker permissions and retry limits.
+If blocked, record attempts, the specific constraint and what would reopen
+the question. For unexplained delays separate waiting from execution.
 
 For a binding failure prioritize [release recovery](implementation.md#recover-a-blocked-release)
 over optional cleanup. Diagnostics are part of the affected round. Count
@@ -107,6 +103,19 @@ of ideas, repeated flat timings, approval limits or exhausted attempts
 with a proven performance ceiling. Claim convergence only with complete
 scope coverage and no remaining material opportunities or unknowns.
 
+Use the [scorecard](record.md#scorecard). Link each missed or uncertain
+goal, including carried ones, to its [decision and strongest alternative](benchmarks.md#reassess-open-goals).
+Group only goals settled by the same evidence. Success on one workload
+cannot close another. Record the test, bound or tradeoff that rules out
+each material option. A missing benchmark, passing suite or difficult
+migration alone settles none. Drop superseded or minor
+leads with a reason. Keep every miss and unknown visible.
+
+Require the [independent depth verdict](benchmarks.md#challenge-assessment-depth).
+Stop only when outcomes are verified or the evidence explains why no
+material authorized work remains. Explain what makes another pass
+unprofitable or what actual boundary prevents it. No need to fill rounds.
+
 ## One delivery decision
 
 Use focused proof at intermediate checkpoints, including every required
@@ -115,6 +124,9 @@ project check and review at its prescribed point. Reserve the full
 preparation for the end. Reuse exact valid evidence. If the final review
 uncovers worthwhile work, return to the loop, recheck affected evidence
 and obtain the final verdict on the updated scope. Never ship per round.
+After a justified stop Full Send may ship complete verified improvements
+despite a stretch miss only when scope is addressed, all binding conditions
+and delivery checks pass and no material risk remains unresolved.
 
 If a limit interrupts material in-scope work, mark the run **paused**.
 Keep verified checkpoints, safely undo unproven edits and record the exact

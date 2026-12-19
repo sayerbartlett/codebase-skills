@@ -37,6 +37,29 @@ the original comparison point. Never reset, replay or ship work blindly.
 Resolve scope or run ambiguity before mutating. Prior records convey no
 new permissions. Follow the current request.
 
+## Reuse a finding
+
+Trace only what the decision needs. Start with native docs and existing
+ownership records. Follow the rule through inputs, decision, other writers,
+consumers, exceptions and observable effects. Separate intended behavior,
+observations and assumptions. Mark gaps or conflicts. Static registration
+alone cannot establish live behavior.
+
+For a material finding worth reusing, link the source or check in the same
+record with its scope, revision and actual inputs, what it proves, remaining
+uncertainty and when to reopen it. No separate catalog. Keep native records
+authoritative for intent. Never infer authority from evidence.
+
+On fresh runs too, verify dependencies before relying on a claim. Check
+dirty and untracked inputs, configuration, schema, registration, jobs and
+caller changes as relevant. A rule can change meaning at the same path and
+symbol. Re-search the current scope for competing writers, indirect effects,
+absent dependencies or exclusive ownership every time they matter. Bound
+negative results by the search performed. Treat missing or stale evidence
+as history, recheck affected claims and preserve dated valid observations.
+Revisit rejected ideas with new evidence or a design addressing the prior
+failure. Reuse never waives required verification.
+
 ## Reviewer value
 
 For each assignment keep a short dated row in the decision record. Capture

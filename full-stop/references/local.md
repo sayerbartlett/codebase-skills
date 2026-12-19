@@ -20,7 +20,11 @@ and verified local commits. Follow repo rules on how to run them. Use local
 or isolated test data. Check side effects of scripts and hooks. Neither mode
 by itself grants changes to environment settings, DNS, security settings,
 production data, outside repos, external messages or unrelated actions.
-Only Full Send adds its explicit shipping authority.
+Only Full Send adds its explicit shipping authority. Require specific
+permission for destructive actions on real data or shared state, actual
+migrations, security exceptions, expanded rollout or changes to behavior
+or guarantees beyond the request. A plan or prototype grants none.
+Reversible code removal and isolated rehearsals can stay in scope.
 
 ## Plan and prove
 
@@ -42,13 +46,30 @@ Only Full Send adds its explicit shipping authority.
    change. Routine isolated changes with direct proof can skip outside review.
    Record why. Reuse review covering the exact final scope and behavior.
    Re-prove fixes and resolve material issues before proceeding.
-5. Inspect status and the complete task diff again. Include only owned
-   paths. Use `git add -- <paths>` and `git commit -m "..." -- <paths>`.
-   Check the resulting commit and remaining status. Never stash, reset,
-   discard or sweep in unrelated changes. If paths mix other work and yours,
-   isolate safely or ask first. For Simplify checkpoint each proven wave
-   locally and perform cumulative review before the final checkpoint.
-   Never create an empty commit or ship an intermediate wave.
+5. Never make an empty commit or ship an intermediate wave. For Simplify,
+   checkpoint each proven wave locally, with cumulative review before the
+   final checkpoint.
+
+## Match the checkpoint
+
+Inspect status and the complete owned diff. Isolate mixed edits safely
+or ask first. Never stash, reset, discard or sweep in unrelated work.
+
+- Match each wave to its [reviewed snapshot](../../review/SKILL.md#establish-exactly-what-changed)
+  and documented proof delta. For low-risk work allowed to skip or batch
+  review use the driver's verified snapshot until the required review.
+- Stage only the wave's explicit files with `git --literal-pathspecs add -- <paths>`.
+  Verify the expected parent, paths, modes, deletions and staged blobs
+  (`git --literal-pathspecs ls-files --stage -- <paths>`). Check for unstaged
+  differences on those paths. A path commit reads the working files.
+- Use `git --literal-pathspecs commit -m "..." -- <paths>` with the same paths.
+  After hooks verify the actual parent, complete commit diff and remaining
+  status. For cumulative review also match the combined scoped result
+  from the original base through the final staged and committed trees,
+  including earlier checkpoints.
+
+On drift stop before the next action. Reconcile and repeat affected proof
+and review. Never claim different bytes were reviewed.
 
 ## Blockers and handoff
 

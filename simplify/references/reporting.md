@@ -25,8 +25,19 @@ verification evidence. Generate and compare the exact Markdown.
 
 ```sh
 python3 "$skill/scripts/report.py" "$run/report.json" --write
-python3 "$skill/scripts/report.py" "$run/report.json" --check
+python3 "$skill/scripts/report.py" "$run/report.json" --check --links "$index"
 ```
+
+For current handoffs verify the working directory is the project root.
+Set `index` to the actual benchmark index. Check inline relative links in
+its current section (before `## History`), `state.md` and all generated
+outputs. Encode spaces and parentheses in destinations. Keep files
+inside the project without symlinks. Use code spans for literal examples.
+Verify anchors, reference-style links and the meaning of each link yourself.
+No remote requests. Adapt absolute paths and editor links only in chat.
+Use plain `--check` for archives. If permissions, record layout or Markdown
+syntax preclude the scan, pair that check with manual verification of
+permitted links. Disclose gaps. Repair broken current links before handoff.
 
 `--write` replaces only generated `chat.md`, `final-report.md` and, for proposals,
 `modernization.md` beside the input. Preserve existing hand-written records.
@@ -205,7 +216,11 @@ End both reports with one recommendation for the whole request, just before
 the evidence links. Reconsider it after delivery. Choose from the evidence
 independently of proposal order, open stretch goals and unused rounds.
 Give the reader the smallest worthwhile decision, including doing nothing.
-Never defer available, authorized work to create a follow-up.
+Reject a handoff if the suggested check could still change the decision
+and fits the current scope, authority and remaining budget. Return to the
+[cycle](cycles.md#repeat-within-the-request) and do it now. Otherwise name
+the actual constraint or new input. Distinguish a pause, a held checkpoint,
+verified local work, a push and verified deployment.
 
 Use `closing.kind` and a short `reason` naming the practical benefit, risk
 or uncertainty that tips the decision. Explain when to revisit a stop.

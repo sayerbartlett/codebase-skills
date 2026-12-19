@@ -34,12 +34,19 @@ decision. Never delegate approval or treat a reviewer verdict as clearance.
 3. Before pushing, personally inspect the complete outgoing diff, interactions
    across commits, review findings and resolutions, required checks and
    rollback plan. Confirm the exact revision, destination and release inputs.
-   Before any upload verify the payload contains only reviewed, authorized
-   work, including any untracked or ignored inputs.
-   Record a brief release or hold decision with the evidence and any risks.
+   Match the full range to the verified checkpoints and review, including
+   disclosed proof deltas. Before any upload verify the entire payload,
+   including untracked and ignored inputs. Hold if any part is unrelated,
+   unauthorized, unverified or lacks its required review. Never move,
+   delete or rewrite others' work.
+   Require matching pre-release proof for changed effects that read-only
+   live checks cannot exercise. Record detection and recovery options
+   and residual risk. Hold if a binding check needs an unauthorized write.
+   Record a brief release or hold decision with the evidence and risks.
    Hold for missing required proof, unresolved material findings or scope
    uncertainty. Follow the documented rollout order and complete all
-   pre-push prerequisites. Push once when ready.
+   pre-push prerequisites. Push only the verified revision once. Confirm
+   the destination ref matches. Drift requires a new decision.
    If a separate deploy is required, confirm the reviewed revision and
    payload still match immediately before deploying. Use an artifact ID
    or digest where available. If either changes, hold delivery, repeat the
@@ -56,4 +63,5 @@ decision. Never delegate approval or treat a reviewer verdict as clearance.
 6. Report the launching agent's decision and reasoning, commit hashes,
    destination, deployment and verification evidence, reviewer outcomes,
    any rollback or incomplete step and risks.
-   Never imply a successful push proves production is healthy.
+   State what the checks could not observe. A successful push alone
+   cannot establish production health.

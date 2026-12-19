@@ -33,149 +33,97 @@ including after deployment. Keep the user's requested format if specified.
   [project memory](../council/references/memory.md) first. Resume under the
   current request's authority. A saved release mode cannot authorize delivery.
 
-## Choose effort separately from authority
+## Run one improvement cycle
 
-Use the [improvement cycle](references/cycles.md) for every run. Default to
-Autonomous with Full Stop or Full Send, Standard otherwise. Honor Standard,
-Deep or Autonomous requests and resource limits. Effort grants no additional
-access, edits or release permissions. Preserve earlier attempts on resume.
+Use [cycles](references/cycles.md) to set effort, limits and the stopping
+decision. Default to Autonomous with Full Stop or Full Send, Standard
+otherwise. Effort grants no authority. Preserve spent attempts on resume.
+Check release constraints and protect sensitive inputs early. Give Full
+Send the same investigative depth as Full Stop.
 
-## Assess
+### Assess
 
-1. Read project rules and establish the [run record](references/record.md).
-   Maintain [structured report data](references/reporting.md) as you work.
-   Map entry points, workflows, dependencies, sources of truth, external
-   contracts and fragile boundaries. Record the original revision and actual
-   working state, including existing failures. Before testing, [define
-   acceptance conditions](references/measurement.md#define-acceptance-conditions).
-   No live writes.
-2. Load [project benchmarks](references/benchmarks.md) even on a fresh run.
-   [Resume promising designs](references/benchmarks.md#resume-a-design) from
-   the last supported result, even in a new thread.
-   Start every broad assessment with **What changed since the last run?**
-   [Compare the current project with prior evidence](references/benchmarks.md#what-changed-since-the-last-run).
-   On narrow runs limit this to the requested area and its dependencies.
-   [Measure](references/measurement.md) the entry state and refresh affected
-   benchmarks before ranking fixes. Preserve the original baseline.
-   [Check coverage](references/benchmarks.md#check-coverage) against the
-   current application. Set goals for uncovered areas and [reassess every
-   open goal](references/benchmarks.md#reassess-open-goals), including on
-   repeat runs. Track [progress per goal](references/benchmarks.md#track-progress)
-   separately for binding requirements and stretch goals. Explain
-   [complexity](references/measurement.md#explain-complexity) through
-   real maintenance decisions. On broad runs [choose where to focus](references/benchmarks.md#choose-where-to-focus)
-   from current evidence and previous returns before selecting experiments.
-   [Judge feasibility](references/measurement.md#judge-feasibility) and
-   budget the work needed for each outcome. Keep measures consistent.
-   For a substantial speed investigation or explicit model comparison,
-   use [independent discovery](references/discovery.md)
-   **before sharing any proposed fixes**. For routine cleanup skip that step.
-3. Look for likely bugs as you trace each workflow. Compare what callers,
-   tests and documented rules expect with what actually happens. Check for
-   lost updates, wrong units or boundaries, ignored errors and contradictory
-   branches. Follow concrete leads within scope. Record [bug findings](references/record.md)
-   separately from simplifications. A surprising result alone is a lead.
-4. Rank your own options independently. Where discovery ran, check the
-   competing plans and combine the strongest supported ideas into one
-   roadmap. For each change give evidence, expected benefit, dependencies,
-   risks, proof, rollback and a reason to stop.
-   Rank structural gains in their own right. One owner for a rule, fewer
-   places to edit or fewer ways for a retry to go wrong can justify work
-   even with no speed, billing or line savings. Separate quick wins, deeper
-   work and complexity worth keeping. Label estimates and uncertainties.
-   Set a realistic reduction range only when evidence supports one.
-   For material improvements requiring a separate rollout, migration or
-   change in guarantees outside scope, prepare a [modernization proposal](references/modernization.md).
-   Proposals grant no authority to execute those steps, even with Full Send.
-5. Use [Council](../council/SKILL.md) for targeted challenges. For broad
-   work request architecture and correctness challenges, including the
-   protection strategy. Apply Council's reviewer selection for the actual
-   driver. Discovery generates alternatives. It cannot satisfy required
-   design or code reviews. For narrow tasks scale to risk. Decide yourself.
-   In assessment mode include a [depth check](references/benchmarks.md#challenge-assessment-depth)
-   in the plan challenge, complete the applicable [checklist](references/record.md#completion-checklist)
-   and [reassess](references/cycles.md#repeat-within-the-request) within the
-   assessment budget before the [chat report](references/record.md#chat-report).
-   If no work is warranted, explain that finding instead of inventing a plan.
+1. Read project rules. Start the [record](references/record.md) and
+   [report data](references/reporting.md#input-example) once. Load only
+   relevant sections. Reuse what is already in context. Capture the starting
+   revision, dirty inputs and existing failures. Trace workflows, contracts,
+   [rule owners](../council/references/memory.md#reuse-a-finding) and fragile
+   dependencies. Define [acceptance](references/measurement.md#define-acceptance-conditions)
+   before testing. No live writes.
+2. Even on a fresh run, ask [what changed](references/benchmarks.md#what-changed-since-the-last-run).
+   Follow the index and [prior designs](references/benchmarks.md#resume-a-design).
+   Preserve the immutable original baseline. [Measure](references/measurement.md)
+   entry and refresh affected results. [Check coverage](references/benchmarks.md#check-coverage),
+   set goals for gaps and reassess every open goal. Separate binding
+   requirements from stretch goals. [Budget feasible gains](references/measurement.md#judge-feasibility).
+   Explain complexity through a real maintenance decision. Narrow runs include
+   dependencies of the requested area.
+3. Check callers, tests and intent against actual behavior. Follow leads
+   such as lost updates, unit or boundary errors and conflicting rules.
+   Keep [bugs and suspicions](references/record.md#bug-findings) separate.
+   Fix pre-existing bugs only when separately requested, after comparison,
+   with distinct changes and regression tests, even under Full Send.
+   Repair or undo regressions introduced by this run.
+4. For substantial speed work or a requested comparison use [independent
+   discovery](references/discovery.md) **before sharing proposed fixes**.
+   Rank your own options first. Reconcile competing ideas into one roadmap.
+   [Choose the focus](references/benchmarks.md#choose-where-to-focus) now
+   and after material evidence. Give evidence, benefit, uncertainty,
+   dependencies, risk, proof, rollback and stop criteria for each priority.
+   Estimate a reduction range only when supported.
+5. Use [Council](../council/SKILL.md) for targeted challenges. Broad work
+   needs architecture and correctness perspectives including protection.
+   Scale narrow work to risk. Discovery cannot satisfy design or code review.
+   Decide yourself. In assessment, challenge depth with the plan, refine
+   the evidence within budget and finish without implementing.
 
-Pre-existing bugs are follow-up work, even under Full Send. Fix them only
-when separately requested, after the behavior-preserving comparison, with
-their own regression tests and distinct changes. Regressions introduced
-by this run must be resolved before completing the affected work.
+### Execute only with authority
 
-## Execute only with authority
+State priorities, stretch goals and binding requirements before edits.
+Proceed without waiting for routine confirmation.
+Follow [protection and implementation](references/implementation.md) in
+small reversible waves. Verify behavior, [performance and noise](references/measurement.md#compare-performance)
+and record each result. [Reassess](references/cycles.md#repeat-within-the-request)
+without waiting for another prompt. Continue meaningful partial gains
+even if a stretch goal remains distant. Reuse the plan and reviews across
+skills. Preserve [retry and rollback limits](references/implementation.md#when-proof-stalls).
 
-Follow [protection and implementation](references/implementation.md).
-State the priorities, stretch goals and binding requirements before edits.
-Proceed without waiting for routine confirmation. Protect existing behavior.
-Start with the largest material opportunity, including [architectural
-work](references/benchmarks.md#choose-where-to-focus) from the first run.
-When cleanup yields less and material gaps persist, test the leading
-structural alternative before more minor cleanup. Implement small reversible
-waves, verify and record each, then reassess the changed system. Reuse the
-same plan and reviews across execution skills. No separate preliminary rollout.
+### Load detailed methods only when triggered
 
-Follow the [repeat loop](references/cycles.md#repeat-within-the-request).
-Each verified improvement triggers reassessment. Check [performance and
-noise](references/measurement.md#compare-performance), seek fresh independent
-leads, and [test different designs](references/implementation.md#test-a-different-design)
-on material gaps. Pursue the next safe authorized opportunity in this run.
-Pursue meaningful partial gains even when a stretch goal remains distant.
-Before deferring a design, [resolve the remaining tests](references/modernization.md#finish-local-research).
-Approval for a later rollout is separate from authorized local research.
-Preserve the [retry and rollback rules](references/implementation.md#when-proof-stalls).
-A ticket never substitutes for a safe, actionable in-scope investigation.
-Continue independent work when one path is blocked.
+- Use the [structural comparison](references/architecture.md) only for a material,
+  unsettled design decision. Skip it for settled or trivial work.
+- For a material change needing a separate rollout, migration or different
+  guarantees, [prepare a proposal](references/modernization.md). Have the
+  depth reviewer independently derive criteria before seeing recorded
+  dispositions. Resolve omitted tests, compatibility alternatives and
+  unexplained deferrals. Finish feasible local research in execution.
+  No proposal grants rollout authority, even under Full Send.
+- Use discovery for the initial cases above and for the required fresh
+  searches at changed checkpoints in Deep or Autonomous runs.
 
 ## Finish Simplify before delivery
 
-Check release constraints and protect sensitive inputs early. Keep pending
-commits, packaging fixes and release checks separate from application
-coverage. With Full Send, apply the same depth of investigation as Full Stop.
-Continue independent work while any release question is pending.
+Keep release tasks separate from application coverage. [Compare passes](references/benchmarks.md#learn-from-each-pass).
+Require an independent [whole-scope depth verdict](references/benchmarks.md#challenge-assessment-depth)
+even with no diff. Code approval alone cannot close the run. Resolve
+credible leads in the loop before the [single delivery decision](references/cycles.md#one-delivery-decision).
+Never weaken a guarantee to hit a number.
 
-[Compare with prior passes](references/benchmarks.md#learn-from-each-pass).
-For each material miss [challenge the strongest remaining design](references/implementation.md#decide-whether-to-stop).
-Have the independent depth reviewer [inventory the criteria](references/modernization.md#audit-research-coverage)
-from the source material before comparing them with the recorded checks.
-Resolve omitted tests, compatibility alternatives and unexplained diagnostic
-deferrals before accepting a stop.
-A failed experiment closes only the options its evidence rules out.
-Require a separate independent [depth verdict](references/benchmarks.md#challenge-assessment-depth)
-on the **whole requested scope**, including untouched areas, and the
-[stopping decision](references/implementation.md#decide-whether-to-stop).
-Code approval alone leaves this check open. Return credible leads to the
-loop. Apply the [single delivery decision](references/cycles.md#one-delivery-decision)
-after reassessment. Hold unfinished work when a limit interrupts the run.
-Never weaken a guarantee to hit a number. [Validate and preview the report](references/reporting.md#commands)
-before release. Personally complete the [checklist](references/record.md#completion-checklist)
-and [reconcile failed checks](references/measurement.md#reconcile-failed-checks)
-before allowing any delivery step. Hold the affected step immediately
-for any unmet or unproven prerequisite. In execution, [investigate the
-blocker](references/implementation.md#recover-a-blocked-release) before
-ending the run. Exhausted acceptance retries still allow bounded diagnosis.
-Apply the selected delivery boundary and reopen affected checks if release
-work changes the solution.
+Personally complete the [checklist](references/record.md#completion-checklist),
+[reconcile failed checks](references/measurement.md#reconcile-failed-checks)
+and [validate and preview](references/reporting.md#commands) before release.
+Hold affected steps immediately for missing proof or unmet prerequisites.
+In execution [investigate blocked releases](references/implementation.md#recover-a-blocked-release)
+even after acceptance retries run out. Continue independent work. Apply
+the selected boundary and reopen affected checks after changes.
 
 ## Final reply
 
-After the last review, approval or deployment, reopen the run scorecard,
-benchmark index, findings and stopping decision. [Reconcile the current
-table and latest verified run](references/benchmarks.md#keep-one-project-record)
-with the evidence. Update `report.json`, [generate and check](references/reporting.md#commands)
-the chat summary, detailed report and any proposals with the bundled script.
-Return the **[chat summary](references/record.md#chat-report)** with working
-links to the full report and proposals, including after delivery. Unless
-the user requests a different format, reproduce the generated summary
-directly. Copy the generated scorecard and health tables verbatim,
-including every status label, warning and qualifier. Adapt link destinations
-outside the tables for the host. Lead with [this run’s actual contribution](references/reporting.md#attribute-progress).
-Separate prototype results from retained gains and routine maintenance
-from substantive rounds. Preserve the activity line, round discoveries,
-before-and-after results and every **Why** cell. Keep all material
-warnings, including [shared timing notes](references/reporting.md#attribute-progress).
-Explain why work stopped even when rounds remain. Close with one
-[evidence-based recommendation](references/reporting.md#what-id-do-next)
-before the links. No further action is a valid outcome.
-[Check the actual reply](references/record.md#check-the-reply) against the completed checklist.
-Correct omissions in the input and regenerate.
+After the last review, decision or deployment, reconcile the index,
+latest verified run, scorecard, findings and stopping decision. Update
+`report.json`, [generate and validate](references/reporting.md#commands)
+all outputs. Give the [visual chat summary](references/record.md#chat-report)
+with working links, including after deployment. [Check the actual reply](references/record.md#check-the-reply)
+against the completed checklist. Lead with [this run’s contribution](references/reporting.md#attribute-progress).
+Keep tables and warnings verbatim. Explain why work stopped even with
+rounds left. Recommend one next step or no action before the links.

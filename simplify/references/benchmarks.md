@@ -187,35 +187,32 @@ quota, require an edit or carry a one-off percentage into every later run.
 
 ## Choose where to focus
 
-At the start of a broad run, compare what successive passes saved in user
-wait, resources, maintenance effort or risk with today's largest gaps.
-Record which opportunity comes first and why. Revisit after each wave.
-On first use rely on the current inventory and evidence. Compare removing
-the source of the cost with polishing its implementation from the start.
-There is no cleanup prerequisite. When cleanup must come first, identify
-the specific uncertainty or test gap it resolves and return to the design
-question in the same run.
+At entry and after each wave or decisive finding, ask **what obligation
+remains if the costliest step disappears?** Trace it from caller to outcome,
+including indirect work. Which parts protect a guarantee and which exist
+only because of the current design? Consider removing a whole subsystem
+before polishing its parts.
 
-- **Simplify locally** when duplication or coordination still imposes a
-  meaningful maintenance cost. Estimate the edits, errors or effort saved.
-- **Prioritize architecture** when changing the design has the greatest
-  credible benefit or cleanup yields less while a significant cost persists.
-  Move the strongest unresolved structural opportunity ahead of minor
-  cleanup. Trace
-  the dominant work, ask what could disappear and [test a different
-  design](implementation.md#test-a-different-design) in execution. Record
-  the result or show why existing proof, a concrete blocker or the retry
-  budget settles that test. Continue to the next material opportunity.
-  A risky rollout can still allow an isolated experiment.
-- **Verify and stop** when the remaining benefit cannot justify the work
-  under current constraints. Check for regressions and apply the usual
-  [stopping decision](implementation.md#decide-whether-to-stop). Leave
-  misses visible. No-change runs are valid.
+Rank by impact, frequency, risk and effort, using current evidence and
+returns from prior passes. One owner, fewer coordinated edits or safer
+retries can win without speed or line savings. Name the priority and why.
 
-Do not infer convergence from shrinking diffs alone. A newly discovered
-high-impact cleanup can take priority with evidence. A successful cleanup
-cannot settle an unrelated performance goal. Respect scope and safeguards.
-In assessment mode rank the experiments without implementing them.
+- **Investigate structure now** when a material goal stays out of reach,
+  local gains shrink against a significant gap, repeated attempts hit the
+  same constraint, or redundant work, disproportionate coordination or an
+  untested assumption suggests a larger gain. Include costs spread across
+  stages. Use the [structural comparison](architecture.md) for the strongest
+  unsettled alternative before minor cleanup, even on the first pass.
+- **Work locally** when the best gain is local. No cleanup prerequisite.
+  If mapping, characterization or consolidation must come first, name the
+  uncertainty it resolves and return to the question in this run.
+- **Keep the design** when evidence bounds the benefit below the cost or
+  shows a guarantee would fail. State what would reopen it. Skip deeper
+  work on settled or immaterial choices. Check regressions and apply the
+  [stopping decision](cycles.md#decide-what-remains).
+
+A shrinking diff cannot establish convergence. Keep independent gaps in
+view. In assessment rank the experiments without implementing them.
 
 ## Reassess open goals
 
@@ -235,7 +232,7 @@ For each open goal record the remaining gap, what prior attempts actually
 ruled out, the strongest different approach, and the decision with evidence.
 Specify what would reopen a closed investigation. In assessment give the
 ranked proof plan.
-In execution run material safe checks now, including [isolated experiments](implementation.md#test-a-different-design).
+In execution run material safe checks now, including [isolated experiments](architecture.md).
 Reuse sound evidence and respect the [retry budget](implementation.md#when-proof-stalls).
 Never repeat failed work merely to fill a quota.
 
@@ -243,7 +240,11 @@ Never repeat failed work merely to fill a quota.
 
 Give an independent reviewer the original request, workflow inventory,
 recent outcomes, scorecard and decisions. Use the existing plan challenge
-in assessment or cumulative review in execution. Require an explicit
+in assessment or cumulative review in execution. With no diff use a
+focused plan challenge. Include per-goal decisions. Challenge unexplained
+failures, noisy estimates, claimed limits, revised goals and overgeneralized
+rejections. Time spent, test counts and release readiness cannot establish
+coverage. Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
 correctness and release advice. For proposals, first [derive the criteria
 independently](modernization.md#audit-research-coverage), then share the
@@ -261,7 +262,10 @@ Record the reviewer's verdict, scope checked, strongest case for continuing,
 evidence and the launching agent's response. A verdict covering only the
 patch or its immediate neighbors leaves the broad check open. Obtain the
 missing review, address credible gaps and verify conditions before closing.
-Revisit the verdict when material evidence or scope changes.
+Reuse a verdict only if it explicitly covers the same decision, goals,
+scope, evidence and unchanged system. Confirming an existing result
+alone does not invalidate it. For unavailable review follow the
+[reviewer rules](../../council/references/reviewers.md#selection).
 
 ## Learn from each pass
 
@@ -330,7 +334,7 @@ authorizes stopping or release.
   regression remains. Otherwise distinguish misses, unknowns and unmeasured
   work. A justified stop can leave stretch goals unmet.
 - If goals hold and no material requested work remains, finish after the
-  applicable [stopping check](implementation.md#decide-whether-to-stop).
+  applicable [stopping check](cycles.md#decide-what-remains).
   Report a successful no-change run. Skip speculative changes, empty commits
   and unnecessary releases. For assessment, use the usual planning challenge
   and report findings without implementation or release.

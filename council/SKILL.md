@@ -32,7 +32,7 @@ an OpenAI driver. Adapt them to the actual driver and explicit preferences.
   when anchoring could hide a better design. On narrow questions pick one.
   Skip routine internal consultation. Honor explicit requests for advice.
 - Use [reviewer selection and transport](references/reviewers.md). Supply the
-  repo path, user goal, scope, relevant rules, measurements and exact question.
+  goal, authorized context, scope, rules, measurements and exact question.
   Request file and line evidence, severity, and a way to test each claim.
   No votes, mandatory consensus, reviewer chains or repeated planning rounds.
 

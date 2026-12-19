@@ -60,7 +60,7 @@ reasons. Zero baseline has no percentage change. Separate targets from results.
   Record baseline, target, final result, remaining gap, confidence and
   [feasibility](measurement.md#judge-feasibility). Include the limiting
   step's budget, matched sample counts and variation where applicable.
-  Link experiments, [dispositions](implementation.md#decide-whether-to-stop)
+  Link experiments, [dispositions](cycles.md#decide-what-remains)
   and, for implementation, the independent stopping verdict. Keep untested
   alternatives visible.
   Record independent plans and their common brief.
@@ -88,7 +88,7 @@ Mark later steps pending until due. Recheck affected items after changes.
 - [ ] [Rounds and opportunities](reporting.md#rounds-and-opportunities)
   reflect the latest evidence, resource use, fresh searches or limitations,
   disposition of new leads and any pause. Every material miss links
-  to an [architectural decision](implementation.md#decide-whether-to-stop).
+  to an [architectural decision](cycles.md#decide-what-remains).
   Before completion no material, safe, authorized test remains. In assessment
   check the proof plan instead.
 - [ ] Independent [depth and stopping verdict](benchmarks.md#challenge-assessment-depth)

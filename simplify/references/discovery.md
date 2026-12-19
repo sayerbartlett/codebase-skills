@@ -35,10 +35,9 @@ partners when unavailable and disclose the gap. If a requested
 model is unavailable, report it and continue permitted work without
 substitution. Leave a required comparison open until completed or waived.
 
-Use the host's supported dispatch and privacy rules. In T3 reuse the
-[dispatch guidance](../../council/references/reviewers.md#dispatch) for
-transport only. Override its review role with `role: "research"` for this
-read-only assignment. Select and verify the live Antigravity Gemini Neon
+Apply [access limits](../../council/references/reviewers.md#limit-access-before-dispatch)
+on every host. In T3 follow the same dispatch rules with `role: "research"`
+for this read-only assignment. Select and verify the live Antigravity Gemini Neon
 model, excluding orchestrators. If the driver is Neon, use an independent
 non-Neon perspective when allowed. Never send private data, install a
 provider or grant an advisory model implementation authority.

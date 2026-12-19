@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+from urllib.parse import unquote
 
 
 STATUS = {
@@ -681,18 +682,69 @@ def check_reply(chat, draft):
             raise ValueError("reply must end with the generated next step before links")
 
 
+def project_path(base, name, *, record=False):
+    """Check each component before following it. Never open a link target."""
+    root = Path.cwd()
+    path = Path(name)
+    if root == root.parent:
+        raise ValueError("run --links from the project's own directory")
+    if path.anchor:
+        raise ValueError(f"expected a relative link: {name}")
+    for part in path.parts:
+        base = base / part if part != ".." else base.parent
+        if (base != root and root not in base.parents) or base.is_symlink():
+            raise ValueError(f"outside project or symlink: {name}")
+    if not base.is_file() and (record or not base.is_dir()):
+        raise ValueError(f"missing file: {name}")
+    return base
+
+
+def record_path(source):
+    root = Path.cwd()
+    return project_path(root, source.absolute().relative_to(root), record=True)
+
+
+def check_links(run, index, generated):
+    """Check inline file links in the current handoff, without crawling their targets."""
+    for source in [index, run / "state.md", *(run / name for name in generated)]:
+        path = record_path(source)
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[ \t]*$", "", text, flags=re.S | re.M)
+        text = re.sub(r"`[^`\n]*`", "", text)
+        if source == index:
+            text = re.split(r"(?im)^## +History *$", text, maxsplit=1)[0]
+        for dest in re.findall(r"\]\(([^)\n]*)\)", text):
+            dest = re.sub(r"""[ \t]+(?:"[^"]*"|'[^']*')$""", "", dest.strip())
+            if dest.startswith("<") and dest.endswith(">"):
+                dest = dest[1:-1]
+            elif re.search(r"\s", dest):
+                raise ValueError(f"{source}: encode spaces in link destinations or use angle brackets")
+            if not dest or dest.lower().startswith(("https://", "http://", "mailto:", "#")):
+                continue
+            try:
+                project_path(path.parent, unquote(dest.split("#")[0].split("?")[0]))
+            except ValueError as exc:
+                raise ValueError(f"{source}: {exc}") from exc
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="run's report.json or - for standard input")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="replace generated files beside report.json")
     mode.add_argument("--check", action="store_true", help="check saved files against report.json")
+    parser.add_argument("--links", type=Path, metavar="INDEX",
+                        help="with --check, check current local file links from the project root")
     mode.add_argument("--check-reply", metavar="DRAFT", help="check reply tables and advice in a draft path or -")
     args = parser.parse_args()
+    if args.links and not args.check:
+        parser.error("--links requires --check")
     path = Path(args.input)
     if args.input == "-" and (args.write or args.check or args.check_reply):
         parser.error("file operations require report.json")
     try:
+        if args.links:
+            path = record_path(path)
         raw = sys.stdin.read() if args.input == "-" else path.read_text(encoding="utf-8")
         files = render(json.loads(raw, object_pairs_hook=unique_object),
                        with_links=args.input != "-", check_archive=args.check or bool(args.check_reply))
@@ -706,6 +758,8 @@ def main():
                 parser.error("file operations require report.json")
             if "modernization.md" not in files and path.with_name("modernization.md").exists():
                 raise ValueError("stale modernization.md, reconcile or archive the prior proposal")
+            if args.links:
+                check_links(path.parent, args.links, files)
             for name, contents in files.items():
                 output = path.with_name(name)
                 if args.check:

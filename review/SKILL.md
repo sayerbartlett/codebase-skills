@@ -20,6 +20,10 @@ callers. If mixed ownership is unclear, do not edit or include others' work.
 Record scope, diff size, checks run and any existing failures. Check the diff
 yourself first. Reproduce concerns when safe. Never claim unrun checks.
 
+Freeze the base and owned change. Record exact paths, content identities,
+modes, additions, renames and deletions. Bind proof and verdicts to this
+snapshot. Distinguish each wave from the combined change since entry.
+
 ## Get independent criticism
 
 Use [reviewer selection and transport](../council/references/reviewers.md).
@@ -28,10 +32,11 @@ Honor requests like `$review with Fable`, `$review with Opus and Fable`,
 Add architecture review for materially changed boundaries or a broad final
 assessment. Batch related work. Use one brief per reviewer and snapshot.
 
-Give the reviewer the exact scope and diff command, new files, goal,
-exclusions, evidence and remaining uncertainty. Ask them to read surrounding
-code, find concrete counterexamples, broken callers, data loss, regressions
-and avoidable complexity. Ask for stable finding IDs, file and line, impact,
+Supply the exact authorized change, goal, surrounding code, callers,
+evidence and remaining uncertainty under the shared access limits. Ask
+reviewers to trace callers independently and look for counterexamples,
+broken callers, data loss, regressions and avoidable complexity.
+Ask for stable finding IDs, file and line, impact,
 reproduction or proof, smallest remedy and verdict. Skip cosmetic nits.
 For a Simplify run supply the behavior inventory and original comparison
 point. Check interactions across waves, including removed code and tests.
@@ -47,12 +52,24 @@ evidence. Record disagreement. Never waive a real regression for a vote.
 - With edit authority, resolve confirmed in-scope problems with the smallest
   change. Re-run proof and inspect the revised diff. Flag unrelated issues
   separately. Do not broaden the task to satisfy a reviewer.
-- Up to three rounds total per snapshot and its fixes. Follow up only on
-  unresolved material findings or changed logic. Send prior IDs, evidence,
-  decisions and the delta. Reuse completed reviews of identical scope.
+- Allow up to three rounds per distinct checkpoint including its fixes.
+  Refreezing the same change cannot reset this budget. A context request
+  alone is no verdict or extra round. Respect overall resource limits.
+  Reopen affected reviews for unresolved material findings, changed logic
+  or material drift in scope, assumptions or proof.
+  Send prior IDs, evidence, decisions and the delta. Reuse completed
+  reviews of identical scope.
   Stop early when settled. If the final logic is unreviewed or a material
-  issue remains unresolved, report the gap and hold affected delivery.
+  issue remains unresolved, hold affected delivery. If the limit binds,
+  report the gap and decision needed. Never bypass required review.
   A substantiated rejection by the driver closes a finding.
+
+For later test edits, reuse review only for a case the reviewer explicitly
+requested. The diff must add just that case on test-only paths, change no
+behavior, shared fixture, harness or existing expectation, and pass on the
+required versions.
+Record the delta, results and why the verdict holds. Identify it as added
+after review. Otherwise obtain bounded delta review or hold.
 
 Report actual reviewers, rounds, scope, before/after size, findings fixed or
 declined, checks, and unresolved risks. Distinguish the driver's conclusion

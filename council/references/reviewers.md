@@ -27,6 +27,28 @@ and available budget. Preserve the user's reviewer choices and restrictions.
    or release until reviewed or explicitly waived. Ask only if blocked.
    Optional advice can be skipped. Report unmet named requests.
 
+## Limit access before dispatch
+
+For advice, discovery and review, define the authorized evidence first.
+When the checkout is authorized for reading, let reviewers trace callers,
+writers and controls independently within scope, including working changes.
+Prefer scoped read-only tools. Record ordinary checkout access as
+unconfined. A new session, read-only mode or a prompt cannot isolate reads.
+
+When instructions, permissions or sensitive data exclude material, use a
+technically confined view or supply a frozen, redacted packet to a tool-free
+reviewer. A restricted reader confines the reviewer only if no other read
+path exists. Check host capabilities and test exclusions with a harmless
+sentinel. A voluntary restriction is instruction-only. Include necessary
+rules, callers, controls, evidence and the full authorized diff for code
+review. Withhold excluded data, paths and hashes. No out-of-scope reads,
+searches, metadata checks or hashing. No blanket copy or permission changes.
+
+Record actual limits. Route requests for missing context through the driver.
+If necessary context or confinement is unavailable, or scope is breached,
+stop that assignment. Discard compromised advice, disclose the gap and
+replace safely within budget or hold the affected required checkpoint.
+
 ## Dispatch
 
 Use only supported tools, authorized providers and the minimum necessary
@@ -36,8 +58,9 @@ provider, change accounts or export a repository to obtain a review.
 In T3, call `orchestrator_capabilities`. Check `inheritedModel` and
 `inheritedProviderInstanceId`. Select a live provider, model and advertised
 options (high effort for consequential work). Use `delegate_task` with
-`role: "review"`, `mode: "async"` and that `target`. Leave isolation unset to
-read the current checkout. Use a fresh `clientRequestId` per assignment.
+`role: "review"`, `mode: "async"` and that `target`. Leave isolation unset for an
+authorized current checkout. A worktree omits uncommitted edits and cannot
+confine reads. Use a fresh `clientRequestId` per assignment.
 Save the task ID and verify the returned provider, model and settings.
 Use completion notifications, yielding if the host requires it. Never use
 `childThreadId` as a messaging target. For a confirmed failure or empty

@@ -74,52 +74,6 @@ resource costs and work shifted to later operations. Update the roadmap.
 For the largest gap, name the next test and run it while it can still
 change the decision. A verified checkpoint closes only the work it proves.
 
-## Test a different design
-
-When the structure dominates cost or local improvements fall short,
-challenge the structure that creates the cost. Start with
-the guarantee callers need. Consider eliminating the work, changing its
-representation, or moving responsibility while keeping that guarantee.
-
-For each material bottleneck left by local improvements, test the strongest
-credible structural alternative in this run. Skip the experiment only if
-decisive evidence already settles it or a specific obstacle prevents even
-an isolated test. Record that evidence. A deployment restriction alone
-leaves local experiments open. A failed setup proves only a setup problem.
-
-1. State the cost the design would remove, its required budget and the
-   behavior most likely to break. Choose a result that would rule it out.
-2. Run the cheapest safe experiment that answers that question. For example,
-   replay representative inputs through a disposable alternative data layout
-   and check size, ordering and lookup cost without changing live storage.
-   Compare competing prototypes. With synthetic data in a disposable
-   environment, simulate migration, interruption, recovery and rollback
-   when relevant. Test whether a compatible alternative avoids the failure.
-   Measure the best achievable end-to-end result or bound the remaining
-   cost. If integration fails, isolate the algorithm or replay a sanitized
-   workload before concluding the design is blocked.
-3. Compare against the baseline and account for new work elsewhere. If the
-   design survives, expand proof to the whole journey, compatibility, failure
-   and recovery. Record what the prototype established and what remains
-   uncertain. A prototype alone cannot establish release readiness.
-
-Judge a partial gain on its own merits. Compare repeatable end-to-end
-savings against noise, frequency of use, resource costs, risk and added
-maintenance. A reduction from 8 to 7 seconds can justify keeping a safe
-change with a 5-second stretch goal. Leave that goal open and measure the
-next bottleneck on the improved version. Do not add savings from overlapping
-experiments. A smaller intermediate result alone proves only that specific
-saving. Preserve every binding requirement and the original target.
-
-If the experiment holds up and the design is authorized, carry it through
-implementation and the same behavior, compatibility and rollback checks
-as any other wave. If the next stage exceeds authority, [prepare a
-modernization proposal](modernization.md#finish-local-research) and keep
-the transition out of the release. Remove failed or inconclusive experiments
-safely. When evidence rules out one
-design, reassess the remaining options. Rejecting a design settles only
-that design.
-
 ## When proof stalls
 
 - Diagnose the first failure. Distinguish an existing failure, a broken
@@ -197,64 +151,6 @@ reruns remain, stop. For unresolved holds give the cause or uncertainty,
 the evidence, the next materially different action and the proof needed
 to resume. Ask the existing depth reviewer whether a useful permitted
 probe remains. Preserve the hold during any pause.
-
-## Decide whether to stop
-
-Use the [scorecard](record.md#scorecard) as a checklist. Before recommending
-a stop, record a short decision for each missed or uncertain objective
-in scope, including carried goals outside the edited code. Link each
-material gap in the scorecard to its decision in the run record. Share a
-decision only across goals addressed by the same evidence.
-
-| Limiting cost and gap | What the evidence rules out | Strongest different design | Test and result or specific blocker | Decision and reopening condition |
-|---|---|---|---|---|
-| Build needs 6 s less | A packed output broke older readers | Keep the format and skip unchanged outputs | Replay edits and compare every output, including deletions | Open until tested |
-
-For each material gap identify the required guarantee, the work that
-could disappear and a design that avoids the previous failure mechanism.
-Estimate the whole-workflow benefit. In execution a proposed test alone
-is unfinished. Attach the [experiment](#test-a-different-design) and result,
-decisive prior evidence that covers this design under current conditions,
-or the concrete reason even isolated proof is unavailable. Apply the
-[existing budget](#when-proof-stalls). If no material candidate remains,
-show which behavior, bound or measured tradeoff settles that judgment.
-In assessment give the ranked proof plan. For a material opportunity
-requiring a separate transition, include the [proposal](modernization.md)
-in this decision and have the depth reviewer challenge its assumptions.
-
-Give each material opportunity its own [disposition](cycles.md#decide-what-remains).
-Record the test, counterexample or bound for each rejected design. Distinguish
-a disproved approach from an infeasible objective under the required guarantees.
-Success on one workload cannot close another.
-
-An untested lead remains open unless evidence already settles it. Continue
-if a safe, authorized measurement or experiment could materially change
-the result. A missing benchmark, a difficult migration or a passing test
-suite alone cannot close a missed goal. When a target is met, check
-remaining requested work. Avoid chasing
-minor gains beyond the request. Drop superseded or immaterial ideas with
-a reason. For open-ended cleanup, explain why the remaining gains no
-longer justify their costs.
-
-Include the [depth check](benchmarks.md#challenge-assessment-depth) in
-the independent cumulative review. Supply the original request, final
-measurements and per-goal decisions. Have the reviewer challenge unresolved
-failures, fixed limits, noisy claims, goal revisions and any design rejection
-applied too broadly. Revisit changed conclusions. Time spent, test counts
-and release readiness cannot establish adequate coverage.
-With no diff, use a focused plan challenge. Reuse a
-prior verdict only if it explicitly covers the same decision, scope, goals,
-evidence and unchanged system. If review is unavailable, follow the
-selected mode's blocker rules.
-
-Stop when the requested outcomes are verified or the dispositions explain
-why no material authorized work remains. Report every miss, including a
-target still undetermined after exhausting proof. Never infer impossibility
-from a retry limit. A missed stretch goal remains a miss. After a justified
-stop, Full Send may ship the complete verified improvements if the requested
-scope is addressed, all binding conditions and delivery checks pass and no
-material risk remains unresolved. Hold release for missing required proof,
-unmet binding criteria or unfinished work. Never ship solely to show progress.
 
 ## Final comparison
 

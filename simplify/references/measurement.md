@@ -234,20 +234,3 @@ precede that check. Try sharing the common construction while keeping retry
 decisions with each caller. Specify how to compare fresh writes, replay,
 partial failure and ordering. Keep separate rules when their contracts differ.
 Assessment stops at the proof plan. Authorized implementation tests it.
-
-## Challenge the design
-
-For each material source of cost or complexity, identify the guarantee it
-provides and who depends on it. Starting from those requirements, compare
-keeping it, improving it in place, eliminating the work and replacing the
-representation, ownership or sequence. Would you still build this layer
-if starting today? For example, could an existing index answer the question
-that currently requires rebuilding thousands of rows?
-
-Rank alternatives on the same terms. Consider end-to-end impact, reach,
-confidence, implementation and proof effort, ongoing operational burden,
-migration, rollback and risk. Include new work shifted to readers, retries
-or cleanup. A large redesign can rank first. Give the cheapest experiment
-that could rule it out, the most dangerous counterexample and a reversible
-first step. Distinguish guarantees required by callers from implementation
-choices that can change safely.

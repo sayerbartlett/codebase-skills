@@ -22,13 +22,75 @@ class ReportTests(unittest.TestCase):
         self.report = self.folder / "final-report.md"
         self.proposal = self.folder / "modernization.md"
 
-    def cli(self, *options, invalid=False, raw=None):
+    def cli(self, *options, invalid=False, raw=None, cwd=None):
         source = self.folder / "report.json"
         source.write_text(raw or json.dumps(self.data), encoding="utf-8")
         result = subprocess.run([sys.executable, str(SCRIPT), str(source), *options],
-                                capture_output=True, text=True, encoding="utf-8")
+                                capture_output=True, text=True, encoding="utf-8", cwd=cwd)
         self.assertEqual(result.returncode, 2 if invalid else 0, result.stderr)
         return result.stderr if invalid else result.stdout
+
+    def test_current_links_are_relative_to_each_record(self):
+        self.folder = self.folder.resolve()
+        index = self.folder / "docs" / "current.md"
+        index.parent.mkdir()
+        index.write_text("[Run](../state.md)\n## History\n[Old](gone.md)")
+        state = self.folder / "state.md"
+        (self.folder / "other evidence.txt").touch()
+        state.write_text('[Index](docs/current.md#current "Current") · [Remote](https://example.invalid)\n'
+                         '[Dir](docs/) · [Spaced](<other evidence.txt>) · `[example](ignored.md)`\n'
+                         '~~~\n[in code](not-real.md)\n~~~')
+        self.data["modernization"][0]["proof"] += " [Results](two%20runs.txt)"
+        self.cli("--write")
+        args = ("--check", "--links", "docs/current.md")
+        self.assertIn("modernization.md", self.cli(*args, cwd=self.folder, invalid=True))
+        (self.folder / "two runs.txt").touch()
+        self.cli(*args, cwd=self.folder)
+        index.write_text("[Evidence](../two runs.txt)")
+        self.assertIn("encode spaces", self.cli(*args, cwd=self.folder, invalid=True))
+        index.write_text("[Run](../state.md)")
+        for record in (index, state):
+            original = record.read_text()
+            record.write_text("[Missing](gone.md)")
+            self.assertIn("gone.md", self.cli(*args, cwd=self.folder, invalid=True))
+            record.write_text(original)
+        self.data["links"] = "[Original](absent.md)"
+        self.cli("--write")
+        self.assertIn("final-report.md", self.cli(*args, cwd=self.folder, invalid=True))
+        self.cli("--check")  # Historical verification needs no current project files.
+
+    def test_link_check_rejects_escapes_and_never_follows_symlinks(self):
+        self.folder = self.folder.resolve()
+        (self.folder / "index.md").touch()
+        (self.folder / "alias").symlink_to(self.folder.parent, target_is_directory=True)
+        self.cli("--write")
+        for target in ("../other", "%2e%2e/other", "alias/other", "/other"):
+            (self.folder / "state.md").write_text(f"[Evidence]({target})")
+            error = self.cli("--check", "--links", "index.md", cwd=self.folder, invalid=True)
+            self.assertIn("state.md", error)
+            self.assertNotIn("missing file", error)
+        self.assertIn("requires --check", self.cli("--write", "--links", "index.md", invalid=True))
+
+    def test_link_check_rejects_untrusted_record_paths(self):
+        self.folder = self.folder.resolve()
+        self.cli("--write")
+        args = ("--check", "--links", "index.md")
+        (self.folder / "index.md").touch()
+        (self.folder / "state.md").symlink_to(self.folder / "index.md")
+        self.assertIn("symlink", self.cli(*args, cwd=self.folder, invalid=True))
+        nested = self.folder / "other"
+        nested.mkdir()
+        self.assertIn("report.json", self.cli(*args, cwd=nested, invalid=True))
+
+    def test_prose_cannot_hide_a_broken_link_behind_history(self):
+        self.folder = self.folder.resolve()
+        self.cli("--write")
+        (self.folder / "state.md").touch()
+        index = self.folder / "index.md"
+        index.write_text("Wrap in ``` fences. See [Proof](missing.md).\n"
+                         "## History\n```sh\nold\n```\n")
+        error = self.cli("--check", "--links", "index.md", cwd=self.folder, invalid=True)
+        self.assertIn("missing.md", error)
 
     def test_preview_matches_saved_report_regardless_of_key_order(self):
         preview = self.cli()

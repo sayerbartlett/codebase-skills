@@ -13,7 +13,7 @@ run. An unfamiliar design or a missed stretch goal alone is insufficient.
    it. Cite the current measurement and the strongest compatible approach
    tried. Explain exactly which assumption failed.
 2. In execution, classify the **next test** by what it actually touches.
-   Within the requested scope and budget, run useful [isolated experiments](implementation.md#test-a-different-design)
+   Within the requested scope and budget, run useful [isolated experiments](architecture.md)
    now. This includes disposable schema or index variants, compatibility
    readers and migration rehearsals on synthetic data. Use authorized
    scratch space or a proven isolated sandbox with external effects off.
