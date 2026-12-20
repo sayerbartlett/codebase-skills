@@ -47,8 +47,9 @@ before completion. Do not edit the output by hand. If a prior proposal is
 superseded, preserve that decision in history and move its old generated
 file out of the current outputs before checking.
 
-For the default reply copy the opening explanation, Markdown tables, shared timing
-note, stopping reason and closing recommendation verbatim.
+For the default reply copy the opening explanation, Markdown tables,
+estimate and investigation notes, shared timing note, stopping reason
+and closing recommendation verbatim.
 Keep links outside the tables so adapting their destinations is safe.
 When preparing a separate draft, check those elements against the
 generated summary before sending. Pass a draft path or `-` for
@@ -75,10 +76,10 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":7,
+  "version":8,
   "closing":{
     "kind":"none",
-    "reason":"Exports meet the requirement. The remaining shortcut would break links in older apps."
+    "reason":"The remaining one-second gap does not justify upgrading every installed app without a demonstrated benefit."
   },
   "recovery":[],
   "effort":"autonomous",
@@ -109,7 +110,10 @@ change. Use an empty `modernization` array when none qualifies.
   "goals": [
     {"kind":"required","name":"Export","before":"8 s","observed":"better","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
     {"kind":"stretch","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"},
-    {"kind":"engineering","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤7.2 s","gap":"0.2 s spare","status":"achieved","display":"chat","basis":"Set before edits at revision B. Repeated layout took 1.1 s. Allowing 0.3 s for reuse gives 7.2 s.","confidence":"Moderate, based on local traces only.","potential":"Faster catalog updates depend on old readers. Test mixed versions before estimating further gains."}
+    {"kind":"engineering","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤7.2 s","gap":"0.2 s spare","status":"achieved","display":"chat","method":"estimate","basis":"Set before edits at revision B. Repeated layout took 1.1 s. Allowing 0.3 s for reuse gives 7.2 s.","confidence":"Moderate, based on local traces only.","test":"Time matched exports with shared layout and compare every page.","potential":"Further savings require old apps to read the updated catalog."}
+  ],
+  "comparisons":[
+    {"workflow":"Export","estimates":"Independent estimate 5.2 s, initial plan 7.2 s","assumption":"Can unchanged catalog pages skip a 2 s rewrite?","evidence":"Two older links broke when the rewrite was skipped.","conclusion":"The 5.2 s forecast assumed we could skip a two-second rewrite. Keeping it put the estimate at 7.2 s."}
   ],
   "conditions": "Local median, 10 matched exports of 100 pages, 6.9–7.1 s. No hosted timings.",
   "health": [
@@ -124,12 +128,12 @@ change. Use an empty `modernization` array when none qualifies.
   ],
   "investigations": [
     {"question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved","next":"settled"},
-    {"question":"Can we skip rewriting unchanged pages?","outcome":"approval needed","next":"permission","evidence":"A new replay lost two older links","decision":"Reverted. Keep current links until readers support both formats."}
+    {"question":"Can we skip rewriting unchanged pages?","outcome":"research exhausted","next":"answered","diagnostic":"Replay both reader versions","evidence":"A new replay lost two older links","decision":"Reverted. The compatible alternative had no reliable additional gain."}
   ],
   "modernization": [
     {
       "opportunity":"Versioned catalog",
-      "recommendation":"To shorten exports, I recommend a staged upgrade. It might save up to 2 seconds, but older apps could lose links.",
+      "recommendation":"Defer the staged upgrade. The compatible design showed no reliable gain and direct reuse broke older links.",
       "evidence":"Export 7 s vs 6 s goal. In decisions.md, older readers lost two links after in-place reuse.",
       "design":"Add a dual reader before changing writers. Keeping the current format preserves compatibility but rewrites unchanged pages.",
       "benefit":"Up to 2 s per export from measured rewrite time. Local trials were too noisy to predict gains on installed clients.",
@@ -159,7 +163,7 @@ change. Use an empty `modernization` array when none qualifies.
   "verdict":"stop",
   "coverage":"Independent review covered preview, export and recovery.",
   "challenge":"Direct reuse could avoid a rollout, but broke old links.",
-  "decision":"Skipping the catalog rewrite broke two older links. The next test requires updating installed apps.",
+  "decision":"The compatible alternative showed no reliable gain in ten local trials. Testing adoption would require updating installed apps.",
   "reopen":"When older apps support both formats, retest skipping the catalog rewrite.",
   "verification":"All 100 page comparisons and 28 tests passed. Independent code review clear.",
   "delivery":"local",
@@ -190,8 +194,15 @@ in the full report.
 - Follow with `brief.progress` giving the strongest supporting measurement,
   this run's contribution, comparable history and any important uncertainty.
   Use round notes for distinct supporting details. Avoid repeating the opening.
+  For cleanup, lead with changes to independent decisions, edits needed
+  or obsolete paths. Keep token and line counts in the supporting record
+  unless requested or relevant to acceptance. Always disclose regressions.
+  For Duplication explain a concrete risk reduced or why separation helps.
+  If only scanner counts are available, mark the benefit unknown.
 - Mark the most useful 2–4 goals `display: chat`, others `detail`.
   Include a representative engineering objective and material aspirations.
+  For material performance work surface the leading engineering estimate,
+  test or limit even when the shipped gains were in maintainability.
   Include a real gain when available. Keep one measurement per chat row.
   Favor the user's goal, the biggest
   remaining gap and material uncertainty. Use [a shared timing note](#attribute-progress)
@@ -244,7 +255,7 @@ Rank competing options in the detailed record. Avoid a second backlog in chat.
 | `blocker` | Resolve a blocker first. Takes priority for a held or rolled-back release, an unresolved requirement or confirmed regression. Identify the missing evidence or prerequisite and what would clear it. |
 | `none` | The requested work is complete. Explain why another pass has little value, including the largest remaining gap. Put the concrete trigger for revisiting it in `reopen`. Deployment housekeeping alone is insufficient. Omit any prompt. |
 | `rerun` | Run Simplify again. A broad, actionable opportunity remains after a real limit or scope boundary. Identify the new input or budget needed. Resume a paused record with its existing evidence and limits. |
-| `targeted` | Pursue targeted optimization. Name a measured bottleneck, the decisive next test and what would justify further work beyond this run. |
+| `targeted` | Recommend a focused investigation when a worthwhile question remains beyond this run. Name the measured bottleneck, decisive test, missing input or scope boundary and what result would justify further work. |
 | `architecture` | Consider architectural modernization. Cite a material tradeoff in a documented proposal. Explain why a smaller change falls short and what decision is due. |
 
 For a worthwhile follow-up include `closing.prompt`, one ready-to-copy
@@ -265,7 +276,7 @@ separately. Reviewer agreement or a round count alone cannot justify a stop.
 
 ## Attribute progress
 
-Use `version: 7`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 8`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -440,6 +451,44 @@ An unresolved blocker prevents completion. For a failure after deployment,
 follow the authorized incident procedure first and preserve any actual
 rollback in the report. Earlier reports can still be checked in place.
 
+## Engineering evidence
+
+Use the [objective rules](benchmarks.md#set-objectives) for every material
+workflow. Include `method` and `test` on engineering rows only.
+
+| Method | Target and proof |
+|---|---|
+| `estimate` | Numerical target derived from a range or bound. Show the arithmetic in `basis`, replacement costs, and a falsifying test. For an open, improving, constrained or unverified estimate, copy the exact investigation question into `test` and document the outstanding work or justified stop. |
+| `investigate` | Give the specific effect to isolate as the target. Use `unverified` while savings are unknown. Preserve any regression. Copy the exact decisive question from one `investigations` row into `test`. |
+| `limit` | Use `practical limit`. State the conditional bound and cite the test that ruled out the strongest alternative. |
+| `observable` | For qualitative outcomes such as a single policy owner, give the acceptance condition and how it was checked. Use the other three methods for performance. |
+
+For example, ask “Does repeated parsing delay the first preview?” Test
+matched cold previews with and without reuse, including validation costs.
+Describe what result would change the decision. Keep current timings in
+`result` even if savings are unknown. “Avoid extra work” supplies no test.
+Give each workflow its own evidence. Group genuinely shared work once.
+
+Link a pending investigation to `improving`, `blocked` or `approval needed`.
+Do available in-scope work now. Pause if a limit interrupts it. For a
+new scope or dependency, name the boundary and recommend the smallest
+useful step. A release can be complete while a separate investigation
+remains worthwhile. Only a justified `research exhausted` finding can
+close an investigation without resolving the estimate. Preserve the
+reopening condition. Put `investigations` in priority order. The first
+open question appears in chat even when unrelated to a timing objective.
+Never choose `none` with a blocked test, pending approval or work available.
+If rollout is unwarranted, record the evidence for declining it instead
+of soliciting unnecessary approval.
+
+Record material disagreements in `comparisons`, highest impact first.
+Use an empty array when there are none. Match `workflow` to an engineering
+goal name. Preserve the competing `estimates`, disputed `assumption`,
+decisive `evidence` or specific constraint and revised `conclusion`.
+State the surviving potential or what remains unknown. Chat includes
+the leading conclusion and pending question. The reviewer checks
+completeness, arithmetic and whether the evidence supports the decision.
+
 ## Field rules
 
 - Include representative history, goals, health and investigations even
@@ -450,12 +499,13 @@ rollback in the report. Earlier reports can still be checked in place.
 - Use `required` for binding checks, `stretch` for owner aspirations and
   `engineering` for independent objectives. Use the same workflow name
   for the same measurement. Cover every major workflow in scope, even
-  with existing targets. Include at least one engineering row. Only these
-  rows add `basis` (when set, costs, assumptions and estimated gain), `confidence`
+  with existing targets. Include at least one engineering row. Alongside
+  [method and test](#engineering-evidence) only these rows add
+  `basis` (when set, costs, assumptions and estimated gain), `confidence`
   (with limits) and `potential` (conditional longer-term range or unknown
   and the next proof). Keep the original estimate in the run record.
   When evidence is insufficient, use an observable objective or an explicit
-  unknown with `status: unverified`. Never score an estimate as a result.
+  investigation with `status: unverified`. Never score an estimate as a result.
   A missed objective alone cannot block delivery. Confirmed regressions
   always block completion. Use one recovery record when the same regression
   affects several kinds of goal with identical measurements. Give distinct

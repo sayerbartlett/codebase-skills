@@ -71,16 +71,32 @@ was limited, say how.
 
 ## Reconcile before implementation
 
-Reveal aspirations after freezing the estimates. Compare by workflow,
-explain material disagreements, credit unique findings and check shared assumptions
-too. Trace each material claim to callers, limits and measurements. Look
-for existing reuse, different inputs that only look identical, costs moved
-to another stage and unsupported changes in failure order. Record which
-ideas survive, need an experiment or fail, with the deciding evidence.
-A bolder estimate earns no extra weight. If evidence is missing, rank the
-smallest discriminating measurement first. Return one roadmap to the
-driver's normal planning and review process. Only the driver implements
-under the original authorization.
+Reveal aspirations after freezing the estimates. Credit unique findings.
+Compare like endpoints, workloads, required guarantees and replacement
+costs. Check apparently identical inputs for hidden differences. Challenge
+shared assumptions as well as divergent ones. Give no extra weight to a
+bolder forecast.
+
+For every discrepancy that could change priority, design or stopping,
+preserve both positions in [comparisons](reporting.md#engineering-evidence).
+
+1. Identify the assumption responsible for the gap. Price it against
+   measured work on the critical path. Check earlier reuse, overlapping
+   stages, displaced cost and failure timing.
+2. Run the smallest permitted check that could distinguish the estimates.
+   In assessment use existing evidence and plan any execution-only trial.
+   If blocked, identify the missing input and what outcome would decide it.
+3. Recompute the credible range with the disputed saving removed or
+   bounded. Keep supported portions. Never average forecasts or turn
+   disagreement alone into an unknown. State what remains uncertain.
+4. If one design fails, test the strongest materially different way to
+   preserve the obligation, within authority and budget. For example,
+   if delaying validation breaks recovery, test whether unchanged inputs
+   can be proven once while preserving the original validation point.
+
+Return one ranked roadmap. Only the driver implements under the original
+authorization. Require the depth reviewer to challenge unresolved
+discrepancies before accepting a stop.
 
 ## Fresh search
 

@@ -23,6 +23,8 @@ NEXT_STEPS = {
 }
 NEXT_HEADING = "### What I’d do next"
 OPENING = "**This run** — "
+INVESTIGATION = "**Further investigation** — "
+COMPARISON = "**Estimate check** — "
 TIMING_WARNING = "🟠 **Timing uncertainty**"
 CEILINGS = {"standard": 1, "deep": 3, "autonomous": 6}
 OUTCOMES = {"achieved", "optimized", "improving", "approval needed", "research exhausted", "blocked"}
@@ -141,7 +143,7 @@ def goal_label(goal, version):
     if status == "regressed" and change != "regressed":
         raise ValueError("regressed needs confirmed deterioration")
     met = status == "achieved"
-    unmet = "unmet" if version == 7 else "below target"
+    unmet = "unmet" if version >= 7 else "below target"
     if entry == "missed" and met and change != "improved":
         raise ValueError("a newly met goal needs a verified improvement")
     if entry == "met" and not met and status != "unverified" and not adverse_signal(goal):
@@ -158,7 +160,7 @@ def goal_label(goal, version):
     if adverse_signal(goal):
         warning = "🔴 Regressed" if change == "regressed" else "🟠 Possible regression"
         result = "met" if met else "unverified" if status == "unverified" else unmet
-        if version in (6, 7) and status in ("constrained", "practical limit"):
+        if version >= 6 and status in ("constrained", "practical limit"):
             result = status
         if observed == "worse" and change in ("unknown", "unchanged"):
             return f"🟠 {result.capitalize()} · worse sample, inconclusive"
@@ -180,7 +182,7 @@ def goal_label(goal, version):
     return f"🟡 {unmet.capitalize()}" if status == "open" else STATUS[status]
 
 
-def next_step(item, delivery, blocked, plans, unfinished):
+def next_step(item, delivery, blocked, plans, unfinished, version):
     """The overall recommendation is independent of proposal order."""
     if not isinstance(item, dict):
         raise ValueError("closing must be an object")
@@ -199,7 +201,8 @@ def next_step(item, delivery, blocked, plans, unfinished):
         keys.append("prerequisite" if external else "prompt")
     fields(item, keys, "closing")
     reason = line(item["reason"], "closing.reason")
-    parts = [NEXT_HEADING, f"**{NEXT_STEPS[kind]}** — {reason}"]
+    label = "🟣 Focused investigation warranted" if version >= 8 and kind == "targeted" else NEXT_STEPS[kind]
+    parts = [NEXT_HEADING, f"**{label}** — {reason}"]
     if "prompt" in item:
         parts.append(f"> {line(item['prompt'], 'closing.prompt')}")
     if "prerequisite" in item:
@@ -208,7 +211,7 @@ def next_step(item, delivery, blocked, plans, unfinished):
 
 
 def decision_label(data, delivery):
-    if data.get("version") not in (6, 7) or delivery == "pending":
+    if data.get("version", 0) < 6 or delivery == "pending":
         return "Decision"
     count = len(data["rounds"])
     verb = "paused" if delivery == "paused" else "stopped"
@@ -316,7 +319,7 @@ def round_history(data, delivery):
                     (r.values() for r in rounds))]
     if "activity" not in data:
         return "", detail, takeaways, []
-    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version") in (3, 4, 5, 6, 7))
+    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version", 0) >= 3)
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
@@ -356,7 +359,7 @@ def audited_checks(item, checks, path):
 def proposal_rows(data, plan_fields, current):
     if not current:
         return rows(data, "modernization", plan_fields, optional=True)
-    audited = data["version"] in (4, 5, 6, 7)
+    audited = data["version"] >= 4
     items = data["modernization"]
     if not isinstance(items, list):
         raise ValueError("modernization needs an array")
@@ -480,6 +483,64 @@ def recovery_details(items, delivery, failed):
     return ["### Release recovery", *details] if details else []
 
 
+def engineering_evidence(data, goals, notes):
+    """Keep uncertain estimates linked to the work that could resolve them."""
+    objectives = [g for g in goals if g["kind"] == "engineering"]
+    methods = {"estimate": "Estimate", "investigate": "Investigate",
+               "limit": "Practical limit", "observable": "Observable change"}
+    trials = [(line(t["question"], "question"), line(t["outcome"], "outcome"))
+              for t in data["investigations"]]
+    pending = [q for q, state in trials if state in ("improving", "approval needed", "blocked")]
+    seen = set()
+    for g in objectives:
+        name, method, test = g["name"], g["method"], g["test"]
+        if method not in methods:
+            raise ValueError(f"{name}: unknown objective method")
+        target = " ".join(g["target"].lower().split()).rstrip(".")
+        if target in {"avoid extra work", "improve performance", "make faster", "reduce duplication",
+                      "unknown", "optimize", "no proven saving", "see scorecard"}:
+            raise ValueError(f"{name}: give a specific objective or a testable question")
+        if method == "estimate" and not re.search(r"\d", target):
+            raise ValueError(f"{name}: include a numerical estimate")
+        if method == "observable" and any(re.search(
+                r"\d\s*(?:ms|s|sec|seconds?|milliseconds?|minutes?|[kmgt]i?b)\b", g[key], re.I)
+                for key in ("before", "result", "target")):
+            raise ValueError(f"{name}: use a performance method for elapsed time or bytes")
+        if (method == "limit") != (g["status"] == "practical limit"):
+            raise ValueError(f"{name}: match the limit method to practical limit status")
+        if method == "investigate" and g["status"] not in ("unverified", "regressed"):
+            raise ValueError(f"{name}: an investigation cannot claim a verified objective")
+        if method == "investigate" or (method == "estimate" and g["status"] in
+                                       ("open", "constrained", "improving", "unverified")):
+            matches = [state for question, state in trials if question == test]
+            if len(matches) != 1 or matches[0] == "achieved" or (
+                    method == "investigate" and matches[0] == "optimized"):
+                raise ValueError(f"{name}: link the test to one investigation explaining the gap")
+        proof = tuple(" ".join(g[k].casefold().split()) for k in ("basis", "test"))
+        if proof in seen:
+            raise ValueError(f"{name}: duplicate objective evidence, group shared work or explain the difference")
+        seen.add(proof)
+
+    if pending:
+        notes.append(f"{INVESTIGATION}{pending[0]}")
+    detail = [table(["Workflow", "Method", "Basis", "Confidence", "Decisive test", "Further potential"],
+                    ([g["name"], methods[g["method"]], g["basis"], g["confidence"], g["test"],
+                      g["potential"]] for g in objectives))]
+    comparisons = rows(data, "comparisons", "workflow estimates assumption evidence conclusion".split(),
+                       optional=True)
+    workflows = {g["name"] for g in objectives}
+    for c in comparisons:
+        if c["workflow"] not in workflows:
+            raise ValueError("link each comparison to an engineering objective by workflow")
+    if comparisons:
+        first = comparisons[0]
+        notes.append(f"{COMPARISON}{first['workflow']} — {first['conclusion']}")
+        detail.extend(["### Competing estimates",
+                       table(["Workflow", "Estimates", "Disputed assumption", "Evidence", "Conclusion"],
+                             (c.values() for c in comparisons))])
+    return detail, bool(pending)
+
+
 def render(data, with_links=True, check_archive=False):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
@@ -490,16 +551,20 @@ def render(data, with_links=True, check_archive=False):
                    "modernization", "effort", "ceiling", "rounds"]
     if not archived:
         keys.append("version")
-    version = data.get("version") if isinstance(data, dict) else None
-    if version in (5, 6, 7):
+    version = data.get("version", 0) if isinstance(data, dict) else 0
+    if type(version) is not int:
+        raise ValueError("version must be an integer")
+    if version == 8:
+        keys.append("comparisons")
+    if version >= 5:
         keys.append("recovery")
-    if version in (6, 7):
+    if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 7 and not (check_archive and (archived or version in (2, 3, 4, 5, 6))):
-        raise ValueError("use report version 7 for new results")
-    audited = version in (4, 5, 6, 7)
-    current = audited or version == 3
+    if version != 8 and not (check_archive and (archived or 2 <= version <= 7)):
+        raise ValueError("use report version 8 for new results")
+    audited = version >= 4
+    current = version >= 3
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     history = rows(data, "history", "measure original prior entry final impact".split())
@@ -509,17 +574,19 @@ def render(data, with_links=True, check_archive=False):
     if audited:
         goal_keys.append("observed")
     estimate = ("kind", ("engineering",), "basis", "confidence", "potential")
-    goals = rows(data, "goals", goal_keys, extra_fields=estimate if version == 7 else None)
-    if version == 7:
+    if version == 8:
+        estimate += ("method", "test")
+    goals = rows(data, "goals", goal_keys, extra_fields=estimate if version >= 7 else None)
+    if version >= 7:
         brief_keys += ("impact",)
     grouped = [g for g in goals if g["display"] == "timing"]
-    if version in (6, 7) and grouped:
+    if version >= 6 and grouped:
         if len(grouped) < 2:
             raise ValueError("share a timing note only across multiple comparable samples")
         brief_keys += ("timing",)
     fields(data["brief"], brief_keys, "brief")
     brief = {k: line(data["brief"][k], f"brief.{k}") for k in brief_keys}
-    if version == 7:
+    if version >= 7:
         if info["summary"] == brief["impact"]:
             raise ValueError("brief.impact must explain the effect of the work")
         info["summary"] = f"{OPENING}{info['summary']} {brief['impact']}"
@@ -532,9 +599,14 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError("duplicate health area")
     if brief["scope"] == "broad" and set(areas) != set(AREAS):
         raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
+    if version == 8:
+        for h in health:
+            if h["area"].casefold() == "duplication" and re.search(r"\d", h["finding"]) and re.search(
+                    r"\b(?:duplicated?|repeated) (?:tokens|lines|blocks)\b", h["finding"], re.I):
+                raise ValueError("explain duplication through a maintenance decision or state the uncertainty")
     trials, outcomes = investigation_rows(data, archived, audited)
     plan_fields = {k: v for k, v in PLAN.items() if not legacy or k not in ("research", "boundary")}
-    if version in (6, 7):
+    if version >= 6:
         plan_fields["approval"] = "Rollout decision"
     if current:
         plan_fields["continuation"] = "Where to resume"
@@ -553,7 +625,7 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError("unfinished investigation: continue work or report a pause or hold")
     groups = {"required": [], "stretch": []}
     titles = {"required": "Required goals", "stretch": "Stretch goals"}
-    if version == 7:
+    if version >= 7:
         groups["engineering"] = []
         titles = {"required": "Requirements", "stretch": "Aspirations", "engineering": "Engineering objectives"}
     highlights = []
@@ -574,8 +646,8 @@ def render(data, with_links=True, check_archive=False):
             # One verified regression can affect several targets for the same measurement.
             evidence = (goal.get("before"), goal["result"], goal.get("observed"), goal.get("change"))
             prior = failures.setdefault(goal["name"], {})
-            shared = version == 7 and regression and kind not in prior and evidence in prior.values()
-            if version in (5, 6, 7) and prior and not shared:
+            shared = version >= 7 and regression and kind not in prior and evidence in prior.values()
+            if version >= 5 and prior and not shared:
                 raise ValueError("distinguish failed goals by name for separate recovery records")
             prior[kind] = evidence
         label = STATUS[status] if archived else goal_label(goal, version)
@@ -585,7 +657,7 @@ def render(data, with_links=True, check_archive=False):
             label = "🔴 " + label.split(" ", 1)[1]
         result = goal["result"] if archived else f"{goal['before']} → {goal['result']}"
         groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
-        if version in (6, 7) and goal["display"] == "timing":
+        if version >= 6 and goal["display"] == "timing":
             if (blocker or goal["observed"] != "worse" or goal["change"] not in ("unknown", "unchanged")
                     or status not in ("achieved", "open", "constrained", "practical limit")
                     or (status != "achieved" and goal["entry"] == "met")):
@@ -595,28 +667,31 @@ def render(data, with_links=True, check_archive=False):
             raise ValueError(f"goals[{i}]: invalid display")
         if goal["display"] == "chat" or blocker or adverse_signal(goal):
             target = f"{kind.capitalize()} {goal['target']}"
-            if version == 7:
+            if version >= 7:
                 label_kind = {"required": "Required", "stretch": "Aspiration", "engineering": "Objective"}[kind]
                 target = f"{label_kind} · {goal['target']}"
             highlights.append([goal["name"], result, target, label])
 
-    if version == 7 and not groups["engineering"]:
+    if version >= 7 and not groups["engineering"]:
         raise ValueError("include an independent engineering objective with its evidence or uncertainty")
+    evidence_tables, pending = engineering_evidence(data, goals, notes) if version == 8 else ([], False)
     failed = set(failures)
     blocked = bool(failed)
     if complete and (blocked or info["verdict"] != "stop"):
         raise ValueError("completion conflicts with unresolved checks or depth review")
     if not highlights:
         raise ValueError("choose at least one goal to display in chat")
-    recovery = recovery_details(data["recovery"], delivery, failed) if version in (5, 6, 7) else []
+    recovery = recovery_details(data["recovery"], delivery, failed) if version >= 5 else []
     closing = ""
-    if version in (6, 7):
+    if version >= 6:
         held = blocked or delivery in ("held", "rolled-back") or any(
             r["state"] != "resolved" for r in data["recovery"])
-        unfinished = "open" in research or "improving" in outcomes or info["verdict"] != "stop"
-        closing = next_step(data["closing"], delivery, held, plans, unfinished)
+        unfinished = pending or "open" in research or "improving" in outcomes or info["verdict"] != "stop"
+        if version == 8 and "blocked" in research:
+            unfinished = True
+        closing = next_step(data["closing"], delivery, held, plans, unfinished, version)
     revisit = f"**Revisit** — {info['reopen']}"
-    if version == 7 and data["closing"]["kind"] == "none":
+    if version >= 7 and data["closing"]["kind"] == "none":
         closing += f"\n\n{revisit}"
         revisit = ""
     decision = f"**{decision_label(data, delivery)}** — {info['decision']}"
@@ -632,10 +707,12 @@ def render(data, with_links=True, check_archive=False):
         else:
             labels.append("🟢 Requirements pass")
     if not blocked and any(g["kind"] == "stretch" and g["status"] != "achieved" for g in goals):
-        labels.append("🟡 Aspirations open" if version == 7 else "🟡 Stretch goals open")
+        labels.append("🟡 Aspirations open" if version >= 7 else "🟡 Stretch goals open")
     if not blocked and any(g["kind"] == "engineering" and g["status"] not in ("achieved", "unverified")
                            for g in goals):
         labels.append("🟡 Engineering objectives open")
+    elif pending and not blocked:
+        labels.append("🟡 Investigation open")
     headline = "**" + " · ".join(labels) + "**"
     same_start = all(h["prior"] == h["entry"] for h in history)
     baseline = ["Prior / entry", "Final"] if same_start else ["Prior", "Entry → final"]
@@ -651,10 +728,13 @@ def render(data, with_links=True, check_archive=False):
         if records:
             parts.extend([f"### {titles[kind]}",
                           table(["Workflow", "Result" if archived else "Before → now", "Target", "Margin or gap", "Status"], records)])
-    if version == 7:
+    if version == 8:
+        parts.extend(evidence_tables)
+    elif version == 7:
         parts.append(table(["Workflow", "Basis for the objective", "Confidence", "Further potential and next test"],
                            ([g["name"], g["basis"], g["confidence"], g["potential"]]
                             for g in goals if g["kind"] == "engineering")))
+    if version >= 7:
         parts.append("You can change or pin these objectives. A miss alone never blocks delivery. Confirmed regressions still do.")
     if "timing" in brief:
         parts.append(f"{TIMING_WARNING} — {brief['timing']}")
@@ -731,6 +811,8 @@ def check_reply(chat, draft):
             return lines[lines.index(NEXT_HEADING):]
 
         for row in chat.splitlines():
+            if row.startswith((INVESTIGATION, COMPARISON)) and row not in draft.splitlines():
+                raise ValueError("reply omits the investigation or estimate check")
             if row.startswith((TIMING_WARNING, "**Why I ", "**Decision**")) and row not in draft.splitlines():
                 raise ValueError("reply omits or changes the timing note or stopping reason")
         if conclusion(chat) != conclusion(draft):

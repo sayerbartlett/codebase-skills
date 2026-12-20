@@ -218,13 +218,15 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Objective · " + goal["target"], preview)
         self.assertIn("Met · improved", preview)
         self.assertNotIn("Newly achieved", preview)
-        for key in ("basis", "confidence", "potential"):
+        for key in ("basis", "confidence", "potential", "test"):
             self.assertIn(goal[key], self.report.read_text())
             value = goal.pop(key)
             self.assertIn(key, self.cli(invalid=True))
             goal[key] = value
         goal.update(entry="unknown", observed="unclear", change="unknown", result="Missing trace",
-                    status="unverified", gap="Unknown", target="Measure avoidable work")
+                    status="unverified", gap="Unknown")
+        self.assertIn("link the test", self.cli(invalid=True))
+        goal["test"] = self.data["investigations"][1]["question"]
         preview = self.cli()
         self.assertIn("Unverified", preview)
         self.assertNotIn("Engineering objectives open", preview)
@@ -234,6 +236,88 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Engineering objectives open", self.cli())
         self.data["goals"].pop()
         self.assertIn("engineering objective", self.cli(invalid=True))
+
+    def test_objective_needs_a_specific_result_and_workflow_evidence(self):
+        goal = self.data["goals"][2]
+        goal.update(target="Avoid extra work.", method="investigate")
+        self.assertIn("specific objective", self.cli(invalid=True))
+        goal.update(target="Faster preview", method="estimate")
+        self.assertIn("numerical estimate", self.cli(invalid=True))
+        goal.update(target="One layout rule", method="observable")
+        self.assertIn("performance method", self.cli(invalid=True))
+        goal.update(before="2", result="1")
+        self.cli()
+        self.data["goals"].append(dict(goal, name="Preview"))
+        self.assertIn("duplicate objective evidence", self.cli(invalid=True))
+        self.data["goals"].pop()
+        goal.update(method="limit")
+        self.assertIn("practical limit", self.cli(invalid=True))
+        goal.update(status="practical limit", target="≤6 s", gap="1 s", before="8 s", result="7 s",
+                    basis="Required serial writes alone take 7 s even with cached layouts.",
+                    test="Confirm the hard rate bound with the smallest valid output.")
+        self.assertIn("practical limit", self.cli())
+
+    def test_unresolved_estimate_needs_a_linked_test_and_useful_advice(self):
+        goal = self.data["goals"][2]
+        question = "Can a second reader avoid the rewrite without losing links?"
+        goal.update(method="investigate", test=question, status="unverified", result="7 s",
+                    target="Isolate catalog rewrite cost", entry="unknown", observed="unclear",
+                    change="unknown", display="detail", gap="Unknown")
+        self.assertIn("link the test", self.cli(invalid=True))
+        trial = self.data["investigations"][1]
+        trial.pop("diagnostic")
+        trial.update(question=question, outcome="blocked", next="blocked",
+                     evidence="Older client unavailable.", decision="Obtain an archived reader.")
+        self.assertIn("unfinished work", self.cli(invalid=True))
+        self.data["closing"] = dict(kind="targeted", reason="A missing old client prevents comparison.",
+                                    prompt="Test the saved catalog against the old client once available.")
+        preview = self.cli("--write")
+        self.assertIn(question, preview)
+        self.assertIn("Focused investigation warranted", preview)
+        self.assertIn("Requirements maintained", preview)
+        draft = self.folder / "draft.md"
+        draft.write_text(preview.replace(question, ""))
+        self.assertIn("investigation", self.cli("--check-reply", str(draft), invalid=True))
+        trial.update(outcome="improving", next="available")
+        self.assertIn("unfinished investigation", self.cli(invalid=True))
+        trial.update(outcome="research exhausted", next="answered", diagnostic="Compare saved links",
+                     evidence="Both supported clients lost links.", decision="No compatible reader.")
+        self.data["closing"] = dict(kind="none", reason="All supported readers lost links.")
+        self.assertIn("No further action", self.cli())
+
+    def test_unlinked_outstanding_work_prevents_no_action(self):
+        trial = self.data["investigations"][0]
+        for outcome, step in (("approval needed", "permission"), ("blocked", "blocked")):
+            trial.update(outcome=outcome, next=step)
+            self.assertIn("unfinished work", self.cli(invalid=True))
+        self.data["closing"] = dict(kind="targeted", reason="Missing client fixture.",
+                                    prompt="Inspect compatibility when the client fixture returns.")
+        preview = self.cli()
+        self.assertIn("Investigation open", preview)
+        self.assertIn(trial["question"], preview)
+
+    def test_independent_estimates_survive_the_summary(self):
+        comparison = self.data["comparisons"][0]
+        preview = self.cli("--write")
+        for value in comparison.values():
+            self.assertIn(value, self.report.read_text())
+        self.assertIn(comparison["conclusion"], preview)
+        draft = self.folder / "reply.md"
+        draft.write_text(preview.replace(comparison["conclusion"], ""))
+        self.assertIn("estimate check", self.cli("--check-reply", str(draft), invalid=True))
+        comparison.update(workflow="Different endpoint")
+        self.assertIn("link each comparison", self.cli(invalid=True))
+        self.data["comparisons"] = []
+        self.assertNotIn("Estimate check", self.cli())
+
+    def test_raw_duplication_counts_cannot_explain_health(self):
+        row = next(h for h in self.data["health"] if h["area"] == "Duplication")
+        for finding in ("12,345 repeated tokens", "Duplicated tokens fell from 900 to 700",
+                        "3.2% duplicated lines across 4 files"):
+            row.update(finding=finding)
+            self.assertIn("maintenance decision", self.cli(invalid=True))
+        row.update(finding="One shared layout rule prevents inconsistent previews")
+        self.assertIn(row["finding"], self.cli())
 
     def test_current_pass_credit_depends_on_entry(self):
         self.data["goals"][2]["display"] = "detail"

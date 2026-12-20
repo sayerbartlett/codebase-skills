@@ -58,7 +58,10 @@ Send the same investigative depth as Full Stop.
    independently of existing aspirations, even for passing workflows.
    [Budget feasible gains](references/measurement.md#judge-feasibility)
    and reassess open goals. Keep binding requirements separate.
-   Explain complexity through a real maintenance decision. Narrow runs include
+   [Trace duplication](references/measurement.md#measure-meaningful-duplication)
+   through a real change to a rule. Preserve scanner checks, but judge
+   improvement by maintenance effort and risk. [Explain complexity](references/measurement.md#explain-complexity)
+   through a concrete change. Narrow runs include
    dependencies of the requested area.
 3. Check callers, tests and intent against actual behavior. Follow leads
    such as lost updates, unit or boundary errors and conflicting rules.
@@ -68,7 +71,8 @@ Send the same investigative depth as Full Stop.
    Repair or undo regressions introduced by this run.
 4. For substantial speed work or a requested comparison use [independent
    discovery](references/discovery.md) **before sharing proposed fixes**.
-   Rank your own options first. Reconcile competing ideas into one roadmap.
+   Rank your own options first. [Test disputed assumptions](references/discovery.md#reconcile-before-implementation)
+   and reconcile what remains achievable for each workflow into one roadmap.
    [Choose the focus](references/benchmarks.md#choose-where-to-focus) now
    and after material evidence. Give evidence, benefit, uncertainty,
    dependencies, risk, proof, rollback and stop criteria for each priority.
@@ -130,5 +134,7 @@ all outputs. Give the [visual chat summary](references/record.md#chat-report)
 with working links, including after deployment. [Check the actual reply](references/record.md#check-the-reply)
 against the completed checklist. Explain [what changed and why it matters](references/reporting.md#writing-for-chat)
 in two or three plain sentences before the supporting numbers.
-Keep tables and warnings verbatim. Explain why work stopped even with
-rounds left. Recommend one next step or no action before the links.
+Keep tables and warnings verbatim. Show the strongest unresolved
+investigation and why work stopped even with rounds left. Recommend
+one next step before the links. Reserve no action for a justified stop
+with no worthwhile follow-up.

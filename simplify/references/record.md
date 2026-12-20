@@ -52,8 +52,10 @@ reasons. Zero baseline has no percentage change. Separate targets from results.
   high-complexity functions and direct dependencies.
 - Build time, shipped size, runtime, peak memory, calls, reads and writes,
   frequency-weighted usage, billing impact and user wait times.
-- Files touched for a representative change, duplicated authorities removed
-  and conventions consolidated. Include concrete before and after examples.
+- [Independent decisions](measurement.md#measure-meaningful-duplication),
+  coordinated edits and obsolete paths removed. Show a concrete before
+  and after, remaining divergence risk and justified repetition. Keep
+  scanner counts and their interpretation in this supporting record.
 - Automated tests, critical cases covered, visual and functional discrepancies,
   known pre-existing failures, regressions detected, resolved and outstanding.
 - For each priority track the goal, its source and whether it is binding.
@@ -63,7 +65,8 @@ reasons. Zero baseline has no percentage change. Separate targets from results.
   Link experiments, [dispositions](cycles.md#decide-what-remains)
   and, for implementation, the independent stopping verdict. Keep untested
   alternatives visible.
-  Record independent plans and their common brief.
+  Record independent plans and their common brief. Check each material
+  disagreement against the [comparison record](reporting.md#engineering-evidence).
   For timing, label the start and end events, distinguish cumulative times
   from extra waits, and separate normal use from first use after startup.
   Report percentage reductions as less time spent. Halving elapsed time
@@ -84,7 +87,9 @@ Mark later steps pending until due. Recheck affected items after changes.
   coverage and [choice of focus](benchmarks.md#choose-where-to-focus) established.
 - [ ] Every goal has a source, comparable evidence or explicit unknown,
   [status](benchmarks.md#track-progress), gap and decision. Complexity has
-  a concrete example and maintenance consequence.
+  a concrete example and maintenance consequence. Each performance
+  objective has a supported estimate, decisive investigation or proven
+  limit. Any unresolved opportunity is reflected in the closing decision.
 - [ ] [Rounds and opportunities](reporting.md#rounds-and-opportunities)
   reflect the latest evidence, resource use, fresh searches or limitations,
   disposition of new leads and any pause. Every material miss links
@@ -238,7 +243,8 @@ disposition in the full report, and no summary omits an important risk.
 Use `chat.md` as the default reply. Preserve its tables verbatim, including
 headers, icons, status descriptions, sample counts, uncertainty and every
 **Why** cell. Keep the activity line, round takeaways, prototype findings,
-maintenance, shared timing warning, stopping reason and final recommendation.
+maintenance, estimate check, leading open question, shared timing warning,
+stopping reason and final recommendation.
 Confirm the proposed next step fits the evidence and current authority.
 A maintained pass and a newly achieved goal
 must remain distinguishable. Adapt links outside tables as needed.

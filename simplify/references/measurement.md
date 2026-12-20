@@ -206,6 +206,26 @@ Identify repeated work, fragile manual steps, conflicting instructions and
 obsolete compatibility paths. Separate necessary safeguards from friction.
 Use local evidence or a walkthrough where a live action would be unsafe.
 
+## Measure meaningful duplication
+
+Pick a representative change. Trace every independent decision it would
+touch, including differently worded implementations, obsolete paths,
+writers, consumers and recovery. Count independent edits before and after.
+Distinguish callers of one rule from separate definitions. Show what
+could disagree, the user consequence and the check proving equivalence.
+Count retired paths separately. Include new coordination costs such as
+flags, exceptions or coupling. Keep intentional repetition when policies,
+failure order, compatibility or independent checks require it. Say why.
+
+Keep existing scanner limits and failures binding wherever required.
+Record scanner coverage, exclusions, minimum match, treatment of both
+copies and overlaps, and any change of method. Inspect representative
+matches and the ones driving a claimed reduction. A match can be syntax,
+declarations or layout. A renamed rule can evade detection. Never infer
+removable code, correctness, speed or debt from the count. Never split or
+rename a match just to improve the score. If only the count changed,
+report the guardrail result and leave the maintenance benefit unproven.
+
 ## Explain complexity
 
 Translate a complexity threshold into the decisions or paths a maintainer

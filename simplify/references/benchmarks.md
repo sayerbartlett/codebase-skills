@@ -193,8 +193,22 @@ test that could change it. Disclose prior exposure to target numbers.
 next attainable result under current guarantees from conditional potential
 under redesign. Count replacement, operating and maintenance costs. If
 numbers would be arbitrary, give an observable outcome or mark the range
-unknown and measure the missing input. For example, three copies of a rule
-could require one independent edit. Never manufacture a forecast.
+unknown and measure the missing input. Never manufacture a forecast.
+
+For each material performance workflow record one of three findings.
+
+| Finding | Evidence |
+|---|---|
+| Estimate | Credible range or directional bound tied to measured cost, a concrete change and its overhead. State a testable target and what would disprove the estimate. |
+| Investigate | Name the missing measurement, competing explanations, experiment that separates them and decision it changes. Record the current result even while potential is unknown. |
+| Practical limit | Show a bound or contradiction under required guarantees, the best alternative checked and what would have to change. A limit on one implementation only rules out that implementation. |
+
+For maintenance and other qualitative work use an observable outcome,
+such as updating a shared decision in one place. Keep separate objectives
+for material performance gaps. An unrelated cleanup cannot close them.
+Carry forward the unresolved question, strongest alternative and decisive
+test in the project index. On the next pass act on new evidence or cite
+the unchanged constraint. See [engineering evidence](reporting.md#engineering-evidence).
 
 Rank work by impact, frequency, risk and effort. Focus experiments on
 material gaps. Where an area is already healthy, name the evidence to
@@ -260,7 +274,10 @@ in assessment or cumulative review in execution. With no diff use a
 focused plan challenge. Include per-goal decisions. Challenge unexplained
 failures, noisy estimates, claimed limits, revised goals and overgeneralized
 rejections. Time spent, test counts and release readiness cannot establish
-coverage. Require an explicit
+coverage. Check the [independent estimates](discovery.md#reconcile-before-implementation)
+against the final objectives. Challenge missing workflows, recycled
+generic tests, unsupported limits and unexplained estimate changes.
+Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
 correctness and release advice. For proposals, first [derive the criteria
 independently](modernization.md#audit-research-coverage), then share the
