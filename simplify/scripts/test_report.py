@@ -195,7 +195,48 @@ class ReportTests(unittest.TestCase):
         self.cli("--write")
         self.assertIn("95 of 100 exports matched → All 100 exports matched", self.report.read_text())
 
+    def test_explain_work_before_metrics_and_keep_reopening_condition(self):
+        preview = self.cli("--write")
+        impact = self.data["brief"]["impact"]
+        for output in (preview, self.report.read_text()):
+            self.assertLess(output.index(self.data["summary"]), output.index(impact))
+            self.assertLess(output.index(impact), output.index(self.data["brief"]["progress"]))
+            self.assertLess(output.index(impact), output.index("|"))
+            self.assertEqual(output.count(self.data["reopen"]), 1)
+        self.assertLess(preview.index(impact), preview.index("2 of 6"))
+        draft = self.folder / "reply.md"
+        draft.write_text(preview.replace(impact, ""))
+        self.assertIn("summary", self.cli("--check-reply", str(draft), invalid=True))
+        del self.data["brief"]["impact"]
+        self.assertIn("impact", self.cli(invalid=True))
+
+    def test_engineering_objective_is_independent_even_when_the_requirement_passes(self):
+        goal = self.data["goals"][2]
+        preview = self.cli("--write")
+        self.assertIn("Requirements maintained", preview)
+        self.assertIn("Aspirations open", preview)
+        self.assertIn("Objective · " + goal["target"], preview)
+        self.assertIn("Met · improved", preview)
+        self.assertNotIn("Newly achieved", preview)
+        for key in ("basis", "confidence", "potential"):
+            self.assertIn(goal[key], self.report.read_text())
+            value = goal.pop(key)
+            self.assertIn(key, self.cli(invalid=True))
+            goal[key] = value
+        goal.update(entry="unknown", observed="unclear", change="unknown", result="Missing trace",
+                    status="unverified", gap="Unknown", target="Measure avoidable work")
+        preview = self.cli()
+        self.assertIn("Unverified", preview)
+        self.assertNotIn("Engineering objectives open", preview)
+        self.assertNotIn("Newly achieved", preview)
+        goal.update(entry="missed", observed="same", change="unchanged", result="8 s",
+                    status="open", gap="0.8 s", target="≤7.2 s")
+        self.assertIn("Engineering objectives open", self.cli())
+        self.data["goals"].pop()
+        self.assertIn("engineering objective", self.cli(invalid=True))
+
     def test_current_pass_credit_depends_on_entry(self):
+        self.data["goals"][2]["display"] = "detail"
         goal = self.data["goals"][0]
         goal.update(display="chat", change="unchanged", before="7 s", observed="same")
         preview = self.cli()
@@ -225,11 +266,11 @@ class ReportTests(unittest.TestCase):
     def test_stretch_progress_is_distinct_from_achieving_target(self):
         goal = self.data["goals"][1]
         goal.update(status="improving")
-        self.assertIn("Improved · below target", self.cli())
+        self.assertIn("Improved · unmet", self.cli())
         goal.update(status="open", change="unchanged", before="7 s", observed="same")
-        self.assertIn("Unchanged · below target", self.cli())
+        self.assertIn("Unchanged · unmet", self.cli())
         goal.update(change="unknown")
-        self.assertIn("Below target", self.cli())
+        self.assertIn("Unmet", self.cli())
         goal.update(entry="met", before="5 s")
         self.assertIn("previously met", self.cli(invalid=True))
 
@@ -324,6 +365,8 @@ class ReportTests(unittest.TestCase):
         for goal in self.data["goals"]:
             goal.update(status="regressed", change="regressed", result="15 s", observed="worse")
         self.recovery_example()
+        self.assertEqual(self.cli().count("🔴 Regressed"), 3)
+        self.data["goals"][1].update(result="16 s")
         self.assertIn("distinguish failed goals", self.cli(invalid=True))
         self.data["goals"][1].update(name="Second workload")
         self.assertIn("Second workload", self.cli(invalid=True))
@@ -355,6 +398,7 @@ class ReportTests(unittest.TestCase):
 
     def test_regressions_cannot_be_hidden(self):
         self.data["delivery"] = "held"
+        self.data["goals"][2]["display"] = "detail"
         goal = self.data["goals"][1]
         goal.update(display="detail")
         self.assertIn("at least one goal", self.cli(invalid=True))
@@ -484,14 +528,14 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Already answered", self.report.read_text())
 
     def test_inconclusive_slow_sample_is_visible_independent_of_target(self):
-        required, stretch = self.data["goals"]
+        required, stretch = self.data["goals"][:2]
         for goal in (required, stretch):
             goal.update(before="6.8 s", result="7 s (one pair)", observed="worse",
                         change="unknown", display="detail")
         stretch.update(status="open")
         preview = self.cli()
         self.assertIn("Met · worse sample, inconclusive", preview)
-        self.assertIn("Below target · worse sample, inconclusive", preview)
+        self.assertIn("Unmet · worse sample, inconclusive", preview)
         self.assertIn("7 s (one pair)", preview)
         self.assertNotIn("Requirements maintained", preview)
         self.assertNotIn("🔴 Regressed", preview)
@@ -499,7 +543,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("direction", self.cli(invalid=True))
 
     def test_shared_timing_message_preserves_all_values_and_distinct_risks(self):
-        required, stretch = self.data["goals"]
+        required, stretch = self.data["goals"][:2]
         for goal in (required, stretch):
             goal.update(before="6 s", change="unknown", observed="worse", display="timing")
         stretch.update(status="open")

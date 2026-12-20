@@ -47,7 +47,7 @@ before completion. Do not edit the output by hand. If a prior proposal is
 superseded, preserve that decision in history and move its old generated
 file out of the current outputs before checking.
 
-For the default reply copy the generated Markdown tables, shared timing
+For the default reply copy the opening explanation, Markdown tables, shared timing
 note, stopping reason and closing recommendation verbatim.
 Keep links outside the tables so adapting their destinations is safe.
 When preparing a separate draft, check those elements against the
@@ -75,10 +75,10 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":6,
+  "version":7,
   "closing":{
     "kind":"none",
-    "reason":"Exports meet the release requirement. Revisit the remaining second when older apps can read both catalog formats."
+    "reason":"Exports meet the requirement. The remaining shortcut would break links in older apps."
   },
   "recovery":[],
   "effort":"autonomous",
@@ -91,13 +91,14 @@ change. Use an empty `modernization` array when none qualifies.
     ]
   },
   "rounds":[
-    {"takeaway":"Preview and export now share one layout rule. All 100 pages matched.","focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
+    {"takeaway":"All 100 exported pages still matched their previews.","focus":"Layout changes","evidence":"One shared renderer. 100 pages matched.","search":"Fresh review traced remaining wait to catalog rebuilds.","next":"Test skipping unchanged pages."},
     {"takeaway":"Tested whether older apps could keep their links during an upgrade.","focus":"Catalog rebuild","evidence":"Two older links broke. Reverted.","search":"Fresh search proposed support for both formats. Local replay passed.","next":"No further safe rollout without approval."}
   ],
-  "summary": "Exporting 100 pages took 7 seconds instead of 8 in local tests. Live speed is unverified.",
+  "summary": "Preview and export used to calculate the same page layout twice. They now share that work.",
   "brief": {
     "scope":"broad",
-    "progress":"Originally 12 seconds. Rebuilding the catalog still takes most of the time.",
+    "impact":"A layout fix now applies to both, and local exports finished a second sooner.",
+    "progress":"100 pages took 12 s originally, 8 s at entry and 7 s now. Live speed is unverified.",
     "proof":"Local commit C passed 28 tests and independent review. Nothing shipped. Release needs a separate request."
   },
   "since": "Prior B was the clean entry revision. No intervening changes.",
@@ -107,7 +108,8 @@ change. Use an empty `modernization` array when none qualifies.
   ],
   "goals": [
     {"kind":"required","name":"Export","before":"8 s","observed":"better","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
-    {"kind":"stretch","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"}
+    {"kind":"stretch","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"},
+    {"kind":"engineering","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤7.2 s","gap":"0.2 s spare","status":"achieved","display":"chat","basis":"Set before edits at revision B. Repeated layout took 1.1 s. Allowing 0.3 s for reuse gives 7.2 s.","confidence":"Moderate, based on local traces only.","potential":"Faster catalog updates depend on old readers. Test mixed versions before estimating further gains."}
   ],
   "conditions": "Local median, 10 matched exports of 100 pages, 6.9–7.1 s. No hosted timings.",
   "health": [
@@ -158,7 +160,7 @@ change. Use an empty `modernization` array when none qualifies.
   "coverage":"Independent review covered preview, export and recovery.",
   "challenge":"Direct reuse could avoid a rollout, but broke old links.",
   "decision":"Skipping the catalog rewrite broke two older links. The next test requires updating installed apps.",
-  "reopen":"Reader rollout authorized or new compatible representation proven.",
+  "reopen":"When older apps support both formats, retest skipping the catalog rewrite.",
   "verification":"All 100 page comparisons and 28 tests passed. Independent code review clear.",
   "delivery":"local",
   "release":"I accepted local commit C. No push or deployment. Publishing requires review of the release payload.",
@@ -178,16 +180,27 @@ implementation terms. Name where the clock starts if it excludes user
 wait. Round for readability without hiding a miss. Put exact proof below
 in the full report.
 
-- `summary` gives this run's result, scale, evidence quality and biggest
-  limitation. `brief.progress` gives original-to-current progress and
-  direction since the last pass where comparable. Say what is unknown.
-- Mark the most useful 1–3 goals `display: chat`, others `detail`.
-  Include a real gain when available. Keep one measurement per chat row. Favor the user's goal, the biggest
+- Write the opening for someone who never saw the code. In two or three
+  short sentences total, use `summary` for the previous problem and what
+  changed in the main workflows. Use `brief.impact` for who benefits and
+  how. Name the maintenance benefit if visible behavior stayed the same.
+  For assessments or unchanged work, explain the finding and what was
+  ruled out. On a hold, distinguish proposed, reverted and retained work.
+  Avoid leading with counts, internal labels or reviewer verdicts.
+- Follow with `brief.progress` giving the strongest supporting measurement,
+  this run's contribution, comparable history and any important uncertainty.
+  Use round notes for distinct supporting details. Avoid repeating the opening.
+- Mark the most useful 2–4 goals `display: chat`, others `detail`.
+  Include a representative engineering objective and material aspirations.
+  Include a real gain when available. Keep one measurement per chat row.
+  Favor the user's goal, the biggest
   remaining gap and material uncertainty. Use [a shared timing note](#attribute-progress)
   for comparable inconclusive slowdowns. Required misses and regressions
   appear automatically. Include comparison limits, reuse or sample size in
-  the result when needed. Show a release threshold and its stretch target
-  separately. Never count a group of workflows as one missed goal.
+  the result when needed. If a measurement serves several targets, show
+  the most useful one in chat and keep all verdicts in the full report.
+  Always surface failures and regressions. Avoid counting one observation
+  twice or a group of workflows as one missed goal.
 - `brief.scope` is `broad` for a whole application. Use exactly the eight
   health areas in the example. For `focused` work include relevant areas.
   Rate each `healthy`, `watch`, `risk` or `unknown` from evidence.
@@ -229,7 +242,7 @@ Rank competing options in the detailed record. Avoid a second backlog in chat.
 | Kind | Use when |
 |---|---|
 | `blocker` | Resolve a blocker first. Takes priority for a held or rolled-back release, an unresolved requirement or confirmed regression. Identify the missing evidence or prerequisite and what would clear it. |
-| `none` | No further action. The requested work is complete and another pass has little demonstrated value. A stretch gap or an optional proposal can remain. Omit any prompt. |
+| `none` | The requested work is complete. Explain why another pass has little value, including the largest remaining gap. Put the concrete trigger for revisiting it in `reopen`. Deployment housekeeping alone is insufficient. Omit any prompt. |
 | `rerun` | Run Simplify again. A broad, actionable opportunity remains after a real limit or scope boundary. Identify the new input or budget needed. Resume a paused record with its existing evidence and limits. |
 | `targeted` | Pursue targeted optimization. Name a measured bottleneck, the decisive next test and what would justify further work beyond this run. |
 | `architecture` | Consider architectural modernization. Cite a material tradeoff in a documented proposal. Explain why a smaller change falls short and what decision is due. |
@@ -252,7 +265,7 @@ separately. Reviewer agreement or a round count alone cannot justify a stop.
 
 ## Attribute progress
 
-Use `version: 6`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 7`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -270,11 +283,11 @@ Keep original-to-current progress and intervening work out of this verdict.
 | Evidence this run | Fields and chat treatment |
 |---|---|
 | Passed before and after | `met` → `achieved` gives Maintained. Report a separate improvement only with supporting evidence. |
-| Previously missed, now passes | `missed` → `achieved` with `improved` gives Newly achieved. Require attributable proof. |
+| Previously missed, now passes | `missed` → `achieved` with `improved` gives Newly achieved for requirements and aspirations, or Met · improved for engineering objectives. Require attributable proof. |
 | First measurement, changed goal, incompatible or reused comparison | `unknown` entry and `unknown` change give no credit. Label reused results with their source. |
 | Measurable gain short of target | `improved` gives Improved and keeps the miss visible. |
 | No meaningful movement established on comparable evidence | `unchanged` gives Unchanged on misses. Use `unknown` when evidence is too thin to decide. |
-| No demonstrated gain and a verified miss | `open` with `unknown` change gives Below target. Preserve specific limits and constraints. |
+| No demonstrated gain and a verified miss | `open` with `unknown` change gives Unmet. Preserve specific limits and constraints. |
 | Adverse signal or confirmed harm | `possible regression` or `regressed` stays visible even within a passing threshold. Confirmed harm blocks completion. |
 
 Keep an inconclusive adverse signal visible while investigating. Apply
@@ -434,7 +447,20 @@ rollback in the report. Earlier reports can still be checked in place.
   or inapplicable values. If no experiment ran, record the question, why
   and the planned test or evidence for stopping. Never manufacture targets.
   An actual qualitative goal can use an observable acceptance condition.
-- Use `required` or `stretch` per goal. Supply [status](benchmarks.md#track-progress)
+- Use `required` for binding checks, `stretch` for owner aspirations and
+  `engineering` for independent objectives. Use the same workflow name
+  for the same measurement. Cover every major workflow in scope, even
+  with existing targets. Include at least one engineering row. Only these
+  rows add `basis` (when set, costs, assumptions and estimated gain), `confidence`
+  (with limits) and `potential` (conditional longer-term range or unknown
+  and the next proof). Keep the original estimate in the run record.
+  When evidence is insufficient, use an observable objective or an explicit
+  unknown with `status: unverified`. Never score an estimate as a result.
+  A missed objective alone cannot block delivery. Confirmed regressions
+  always block completion. Use one recovery record when the same regression
+  affects several kinds of goal with identical measurements. Give distinct
+  failures different workflow names.
+- Supply [status](benchmarks.md#track-progress)
   in lower case or `regressed` for unresolved regressions. Compute the
   [gap](measurement.md#calculate-the-remaining-gap) from the original
   target and comparable observations. Preserve units, uncertainty and

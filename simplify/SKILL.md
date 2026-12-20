@@ -54,8 +54,10 @@ Send the same investigative depth as Full Stop.
    Follow the index and [prior designs](references/benchmarks.md#resume-a-design).
    Preserve the immutable original baseline. [Measure](references/measurement.md)
    entry and refresh affected results. [Check coverage](references/benchmarks.md#check-coverage),
-   set goals for gaps and reassess every open goal. Separate binding
-   requirements from stretch goals. [Budget feasible gains](references/measurement.md#judge-feasibility).
+   [derive engineering objectives](references/benchmarks.md#set-objectives)
+   independently of existing aspirations, even for passing workflows.
+   [Budget feasible gains](references/measurement.md#judge-feasibility)
+   and reassess open goals. Keep binding requirements separate.
    Explain complexity through a real maintenance decision. Narrow runs include
    dependencies of the requested area.
 3. Check callers, tests and intent against actual behavior. Follow leads
@@ -79,7 +81,7 @@ Send the same investigative depth as Full Stop.
 
 ### Execute only with authority
 
-State priorities, stretch goals and binding requirements before edits.
+State priorities, engineering objectives, aspirations and requirements before edits.
 Proceed without waiting for routine confirmation.
 Follow [protection and implementation](references/implementation.md) in
 small reversible waves. Verify behavior, [performance and noise](references/measurement.md#compare-performance)
@@ -126,6 +128,7 @@ latest verified run, scorecard, findings and stopping decision. Update
 `report.json`, [generate and validate](references/reporting.md#commands)
 all outputs. Give the [visual chat summary](references/record.md#chat-report)
 with working links, including after deployment. [Check the actual reply](references/record.md#check-the-reply)
-against the completed checklist. Lead with [this run’s contribution](references/reporting.md#attribute-progress).
+against the completed checklist. Explain [what changed and why it matters](references/reporting.md#writing-for-chat)
+in two or three plain sentences before the supporting numbers.
 Keep tables and warnings verbatim. Explain why work stopped even with
 rounds left. Recommend one next step or no action before the links.

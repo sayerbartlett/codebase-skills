@@ -14,9 +14,12 @@ requested measures of success. See [fresh search](#fresh-search) for later round
   event to the result the user cares about. Distinguish acknowledgment,
   visible result, current data and all work complete. Say what the timer
   excludes. Separate cold, warm, queued, fallback and recovery cases.
-- Give both investigators the same [objectives](benchmarks.md#set-objectives)
-  and binding constraints. Ask each to derive a budget per journey.
-  A fast average cannot offset a miss elsewhere.
+- Give investigators the same workloads, priorities and binding constraints.
+  Where feasible withhold aspirational numbers, prior estimates and proposed
+  fixes until each has recorded an independent [objective](benchmarks.md#set-objectives)
+  per journey. Keep required context and safety rules visible. Where goals
+  were already visible, record that limitation and derive the budget from
+  measured costs. Never claim blindness on shared context.
 - Apply the [feasibility check](measurement.md#judge-feasibility) to each
   workflow. If removing a whole stage still misses the goal, identify the
   other stages or design assumptions that must change together.
@@ -53,7 +56,7 @@ was limited, say how.
 
 ### Brief to adapt for both sides
 
-> Independently plan how to achieve [goal] for each [workflow and endpoint]
+> Independently estimate what is achievable for each [workflow and endpoint]
 > at [snapshot]. Use only [local source, rules and sanitized measurements].
 > Preserve [guarantees], including failure timing, retries, recovery and
 > rollback. Question whether each costly structure needs to exist. Compare
@@ -68,7 +71,8 @@ was limited, say how.
 
 ## Reconcile before implementation
 
-Compare by workflow, credit unique findings and check shared assumptions
+Reveal aspirations after freezing the estimates. Compare by workflow,
+explain material disagreements, credit unique findings and check shared assumptions
 too. Trace each material claim to callers, limits and measurements. Look
 for existing reuse, different inputs that only look identical, costs moved
 to another stage and unsupported changes in failure order. Record which
@@ -89,9 +93,9 @@ Respect resource limits. Skip redundant assignments for unchanged
 snapshots. If unavailable, disclose the gap, independently re-rank what
 you can and preserve all required review gates.
 
-Supply only the original goal, current snapshot, constraints, workflow
+Supply the requested outcome, current snapshot, constraints, workflow
 inventory and sanitized measurements. Exclude earlier rankings, proposed
-fixes, verdicts and decision logs until the initial findings are recorded.
+fixes, aspirational numbers where feasible, verdicts and decision logs until the initial findings are recorded.
 Use fresh context where possible. Disclose inherited conclusions. Ask:
 
 > If you owned this application for another uninterrupted session, what

@@ -25,7 +25,7 @@ series and goal, with links to supporting details.
 
 | Workflow | Goal and source | Original | Previous | Entry | Latest | Gap | Status | Evidence and reopening condition |
 |---|---|---:|---:|---:|---:|---|---|---|
-| Build | ≤50 s automatic stretch | 80 s | 60 s | 58 s | 56 s | 6 s (10.7%) | 🔵 Improving | Matched trials, continue if packaging still dominates |
+| Build | ≤50 s engineering objective | 80 s | 60 s | 58 s | 56 s | 6 s (10.7%) | 🔵 Improving | Matched trials, continue if packaging still dominates |
 
 Keep these details in the row or its linked record.
 
@@ -157,28 +157,44 @@ results check the relevant paths, workload and environment and cite the
 original measurement. Share one end-to-end measure across contributing
 components where appropriate. Keep deployment and user outcomes distinct.
 
-For each uncovered area [set an objective](#set-objectives). For a healthy
+For each major workflow [set an objective](#set-objectives). For a healthy
 area specify the outcome and check to preserve. If evidence is thin, keep the
 gap visible and obtain the smallest useful observation allowed by the mode.
 Explain any remaining blocker. A list of components alone is insufficient.
 
 ## Set objectives
 
-Preserve user targets and project requirements. A goal the user sets or
-pins stays user-owned until they change it. A release condition is
-binding. Treat other targets as stretch goals unless explicitly required.
-Resolve a material ambiguity about workload or acceptance criteria before
-relying on it for release. Never select a favorable statistic after trials.
+Keep four distinct records even when they share a measurement.
 
-For each major component in scope without an applicable goal, identify what is
-likely achievable from measured costs, comparable paths and avoidable
-work. Consider user wait, resource efficiency and maintenance burden where
-relevant. Set an ambitious outcome before choosing fixes. Show the estimate
-and assumptions. For timing, [budget the limiting steps](measurement.md#judge-feasibility)
-and account for replacement costs. Guard against shifting costs elsewhere.
-If evidence is thin, measure first or identify the missing observation.
-Use a concrete change scenario when a number would be arbitrary. For
-example, three copies of the same rule could require one independent edit.
+| Record | Purpose | Who can revise it |
+|---|---|---|
+| Original baseline | Where this comparable series began | Immutable. Start a new series for incompatible conditions. |
+| Binding requirement | What must pass for a specific task or release step | Its owner. Preserve the exact test, statistic and boundary. |
+| Aspiration | A desired outcome, including a historical percentage or user-pinned goal | Its owner. A miss alone cannot block delivery. |
+| Engineering objective | The next ambitious outcome supported by evidence | Simplify can revise it prospectively after review. It never grants or blocks release. |
+
+Honor explicit requirements first. Treat other user targets as aspirations.
+Pinning an estimate preserves it as an owner goal. Resolve material ambiguity
+before relying on a check for release. Never choose a statistic after trials.
+Carry earlier automatic stretch goals forward as engineering objectives
+with their original dates and values unless the user pinned them. Check
+provenance before assigning ownership. Preserve unknown origins explicitly.
+Confirmed regressions independently block completion even when every
+target passes.
+
+For **every major workflow in scope**, including ones with existing or met
+goals, derive the engineering objective before comparing aspirations.
+Reuse sound estimates on unchanged inputs. For substantial investigations
+use [independent estimates](discovery.md#define-success-before-proposing-fixes).
+Record the dated estimate, basis, assumptions, confidence and smallest
+test that could change it. Disclose prior exposure to target numbers.
+
+[Budget the limiting work](measurement.md#judge-feasibility). Separate the
+next attainable result under current guarantees from conditional potential
+under redesign. Count replacement, operating and maintenance costs. If
+numbers would be arbitrary, give an observable outcome or mark the range
+unknown and measure the missing input. For example, three copies of a rule
+could require one independent edit. Never manufacture a forecast.
 
 Rank work by impact, frequency, risk and effort. Focus experiments on
 material gaps. Where an area is already healthy, name the evidence to
@@ -279,11 +295,12 @@ supported, and any proven limit separately. Repeated flat results may
 justify stopping on value or risk. Claim a limit only with a bound or
 contradiction under named constraints. State what would change that judgment.
 
-Keep the current pass accountable to its starting goals. If new evidence
-invalidates an automatic goal's assumptions, challenge the conclusion in
-review. For future runs, revise only that automatic goal when a better
-target is supported. Record old and new values, reason, evidence, date
-and confidence. If no replacement is defensible, leave it unresolved.
+Keep the current pass accountable to its starting goals. After a hit or
+miss, ask what material gains remain and pursue credible, authorized work
+now, even beyond an aspiration. Challenge changed assumptions in review.
+Revise only future engineering objectives on evidence of a better path or
+a demonstrated constraint. Record old and new values, reason, evidence,
+date and confidence. If no replacement is defensible, leave it unresolved.
 Never turn a miss into a pass retroactively or revise a user or project
 requirement on the agent's authority.
 
@@ -320,7 +337,7 @@ authorizes stopping or release.
   and assumptions. Recheck affected entries when the system, scale, workload
   or environment changes. For incompatible measurements start a new series
   and retain the old one. Explain the change and re-establish a baseline.
-- Keep comparable goals stable. Reopen a met goal for a verified regression,
+- Preserve comparable verdicts. Reopen a met goal for a verified regression,
   changed requirement or a new material workload. Recheck suspected drift
   before acting. A faster result alone never tightens the next target.
   A miss alone never lowers it. Preserve binding criteria until their

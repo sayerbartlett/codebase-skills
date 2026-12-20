@@ -9,8 +9,9 @@ counts unless they help answer it.
 Before testing, identify each binding check from the user or project rules.
 Record its source, applicable delivery step, workload, readiness condition,
 clock, threshold, statistic and any retry or exclusion rule. Use only the
-conditions that apply. Separate required checks, stretch goals and optional
-diagnostic or stress tests. Record pre-existing failures alongside the
+conditions that apply. Separate required checks, owner aspirations,
+engineering objectives and optional diagnostic or stress tests.
+Record pre-existing failures alongside the
 applicable check. Their origin does not change its authority.
 
 Keep different starting conditions separate even when the command is the
@@ -106,8 +107,8 @@ verified benefit with adequate evidence of no material harm.
 ## Calculate the remaining gap
 
 Use the original goal's units, direction, statistic and comparison operator.
-Translate a percentage goal once using its agreed baseline. Keep that
-target fixed across runs. For example, halving 80 s means reaching 40 s.
+Translate an owner’s percentage goal once using its agreed baseline. Keep
+that reference fixed across runs. For example, halving 80 s means reaching 40 s.
 At 50 s the remaining reduction is 10 s, or 20% of today's time.
 
 For a miss subtract the target from the current result when lower is better,
@@ -137,7 +138,13 @@ Estimate the best possible effect of each idea on the whole outcome. For
 time, remove its cost on paper and recompute the longest dependency chain,
 including parallel branches. For other goals bound how much of the measured
 cost the change can affect. Test the assumptions behind any apparent floor.
-Work backward from the target to an explicit budget for the limiting steps.
+First estimate from the work itself. Separate queueing, active processing
+and external waits where measurable. Distinguish user-visible elapsed time
+from internal timers. Use matched observations to estimate a plausible
+range after replacement costs. State what depends on redesign and what
+remains unknown. A best sample is neither a forecast nor a floor.
+
+Then work backward from each target to a budget for the limiting steps.
 For example, if a 10 s operation must reach 6 s and 4 s of sequential work
 stays unchanged, the remaining 6 s must fit into 2 s. If another parallel
 path already takes 7 s, both paths need attention. Identify which assumptions

@@ -121,9 +121,9 @@ check while the goal stays unmet. Keep this checklist in the record.
 
 Use [report.py](../scripts/report.py) with the [input format and commands](reporting.md).
 Return the generated `chat.md` by default. Aim for a 30-second scan,
-roughly 120–180 words including table cells, flexible for safety and the
-user's requested detail. Lead with the effect someone would notice, or
-say when only maintenance improved. Use a few meaningful comparisons,
+with detail proportional to the decision. Open with two or three short
+sentences covering the actual work, the problem it addressed and its
+practical effect. Back that up with a few meaningful comparisons,
 one takeaway per substantive round, the health scorecard, the reason for stopping,
 verification and [what to do next](reporting.md#what-id-do-next). Keep technical evidence accessible in the linked
 `final-report.md` and proposal. When paused, name the limit and next test.
@@ -159,7 +159,7 @@ show current evidence and proposed work.
 
 ### Goals
 
-Keep binding requirements and stretch goals in separate blocks even when
+Separate binding requirements, aspirations and engineering objectives even when
 they share a measurement. Use [one labeled status per goal](benchmarks.md#track-progress).
 For regressions or failed requirements use 🔴 as the only marker on the
 affected row and give any progress status in words.
@@ -175,8 +175,10 @@ Share a note only across measurements it actually covers. Leave unknown
 sample counts and missing historical values explicit.
 Separate diagnostic findings, with their impact on acceptance.
 
-Identify automatic targets and why any were added, reopened or revised.
-Keep the original verdict visible. Users can change or pin automatic goals.
+Explain the basis and confidence of each engineering objective and why any
+were added, reopened or revised. Keep the original verdict visible.
+Users can change or pin goals. Say what evidence could justify aiming lower
+or higher and whether further effort would pay off.
 Where supported, supplement the report with a compact comparison chart
 when useful. Use like units or clearly label normalization.
 Keep values, targets and verdicts readable without interaction.
