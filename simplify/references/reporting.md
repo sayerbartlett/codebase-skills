@@ -20,8 +20,9 @@ outside the standard library. Preview from the record before delivery.
 python3 "$skill/scripts/report.py" "$run/report.json"
 ```
 
-After the final decision, including after deployment, update delivery and
-verification evidence. Generate and compare the exact Markdown.
+Generate and check the exact Markdown before delivery using the current
+status. After the final decision, including after deployment, update the
+evidence and repeat both commands.
 
 ```sh
 python3 "$skill/scripts/report.py" "$run/report.json" --write
@@ -76,7 +77,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":8,
+  "version":9,
   "closing":{
     "kind":"none",
     "reason":"The remaining one-second gap does not justify upgrading every installed app without a demonstrated benefit."
@@ -87,6 +88,7 @@ change. Use an empty `modernization` array when none qualifies.
   "activity":{
     "checkpoints":["C — shared layout verified against 100 pages"],
     "maintenance":["Tightened the duplicate layout check."],
+    "architecture":[{"change":"Preview and export now use one renderer.","effect":"Layout changes apply to both.","evidence":"100 page comparisons at C"}],
     "experiments":[
       {"design":"Mixed catalog formats","result":"Two older links broke. A reader for both formats restored them in a local replay. Speed remains uncertain.","disposition":"prototype","evidence":"Mixed-version replay in decisions.md"}
     ]
@@ -107,13 +109,14 @@ change. Use an empty `modernization` array when none qualifies.
     {"measure":"Export","original":"12 s","prior":"8 s","entry":"8 s","final":"7 s","impact":"1 s less this run, 42% less overall"},
     {"measure":"Renderers","original":"3","prior":"2","entry":"2","final":"1","impact":"One place to fix layout errors"}
   ],
+  "inventory":[{"workflow":"Export","source":"Entry benchmark and export action","coverage":"objective"}],
   "goals": [
     {"kind":"required","name":"Export","before":"8 s","observed":"better","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
     {"kind":"stretch","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"},
     {"kind":"engineering","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤7.2 s","gap":"0.2 s spare","status":"achieved","display":"chat","method":"estimate","basis":"Set before edits at revision B. Repeated layout took 1.1 s. Allowing 0.3 s for reuse gives 7.2 s.","confidence":"Moderate, based on local traces only.","test":"Time matched exports with shared layout and compare every page.","potential":"Further savings require old apps to read the updated catalog."}
   ],
   "comparisons":[
-    {"workflow":"Export","estimates":"Independent estimate 5.2 s, initial plan 7.2 s","assumption":"Can unchanged catalog pages skip a 2 s rewrite?","evidence":"Two older links broke when the rewrite was skipped.","conclusion":"The 5.2 s forecast assumed we could skip a two-second rewrite. Keeping it put the estimate at 7.2 s."}
+    {"workflow":"Export","estimates":"Independent estimate 5.2 s, initial plan 7.2 s","assumption":"Can unchanged catalog pages skip a 2 s rewrite?","evidence":"Two older links broke when the rewrite was skipped.","conclusion":"Keeping the rewrite put the estimate at 7.2 s."}
   ],
   "conditions": "Local median, 10 matched exports of 100 pages, 6.9–7.1 s. No hosted timings.",
   "health": [
@@ -276,7 +279,7 @@ separately. Reviewer agreement or a round count alone cannot justify a stop.
 
 ## Attribute progress
 
-Use `version: 8`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 9`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -334,10 +337,18 @@ preserve the same list. For older records reconstruct only supported facts
 and label gaps. Leave archived reports untouched. `--check` can verify the
 previous round format in place. New previews and writes need activity data.
 
-Use three independent `activity` lists, empty when none apply. Preserve
+Use four independent `activity` lists, empty when none apply. Preserve
 them on resume. Include only this run's work.
 
 - `checkpoints` lists one evidence reference per verified change set.
+- `architecture` records verified changes retained this run, ranked by
+  significance. Describe the `change` in ownership, data flow or system
+  boundaries, the practical `effect` and supporting `evidence`. For example,
+  a reader now fetches one record instead of scanning a whole collection.
+  Chat highlights the first change even with zero experiments. Count each
+  change once. Routine upkeep, proposals and discarded designs don't count.
+  A retained experiment may also produce a verified change. Never add the
+  two counts together or infer either from the number of rounds.
 - `maintenance` lists routine safeguards and upkeep in plain language.
   Combine related updates into one short line for chat. Attach them to
   existing work without consuming additional rounds.
@@ -349,6 +360,10 @@ them on resume. Include only this run's work.
   `discarded` for a rejected attempt. Rank by significance. Chat highlights
   the leading unretained result separately. Keep unretained results out of
   current benchmarks and avoid repeating the numbers in round takeaways.
+
+Both an architectural change and a retained experiment need a verified
+checkpoint still in effect. After rollback keep the historical evidence
+and mark the experiment discarded.
 
 For each proposal [audit research coverage](modernization.md#audit-research-coverage)
 and [finish local research](modernization.md#finish-local-research).
@@ -390,6 +405,15 @@ stopping. For `available` or `limit`, use `improving` and describe the
 test. The report shows this as “Test pending.” Pair `blocked` with outcome
 `blocked` and `permission` with `approval needed`. Explain the actual
 constraint or proof in `decision`. A ticket is only a reference.
+
+Only `optimized` adds these fields. Use `next: settled`. Name the strongest
+`alternative` actually checked, cite the test or analysis in `evidence`,
+and give `proof` as `measurement`, `bound` or `tradeoff`. In `residual`
+start a measurement or bound with a number and unit, such as “≤2 ms per
+export at current volume”. Explain why that gain is negligible. For a qualitative
+tradeoff identify the obligation and why the remaining gain is negligible
+or unavailable under it. Give a concrete `reopen` trigger. Missing evidence
+or a feasible follow-up calls for an investigation, never this label.
 
 For each investigation use a current `outcome` from
 [the opportunity table](cycles.md#decide-what-remains) in lowercase.
@@ -460,7 +484,7 @@ workflow. Include `method` and `test` on engineering rows only.
 |---|---|
 | `estimate` | Numerical target derived from a range or bound. Show the arithmetic in `basis`, replacement costs, and a falsifying test. For an open, improving, constrained or unverified estimate, copy the exact investigation question into `test` and document the outstanding work or justified stop. |
 | `investigate` | Give the specific effect to isolate as the target. Use `unverified` while savings are unknown. Preserve any regression. Copy the exact decisive question from one `investigations` row into `test`. |
-| `limit` | Use `practical limit`. State the conditional bound and cite the test that ruled out the strongest alternative. |
+| `limit` | Use `practical limit`. State the conditional bound and copy the question from one `optimized` investigation into `test`. Cite the test that ruled out the strongest alternative there. |
 | `observable` | For qualitative outcomes such as a single policy owner, give the acceptance condition and how it was checked. Use the other three methods for performance. |
 
 For example, ask “Does repeated parsing delay the first preview?” Test
@@ -486,8 +510,36 @@ Use an empty array when there are none. Match `workflow` to an engineering
 goal name. Preserve the competing `estimates`, disputed `assumption`,
 decisive `evidence` or specific constraint and revised `conclusion`.
 State the surviving potential or what remains unknown. Chat includes
-the leading conclusion and pending question. The reviewer checks
+the leading assumption, evidence and conclusion. Keep each short, name
+the work being removed and give the observed effect or uncertainty.
+The reviewer checks
 completeness, arithmetic and whether the evidence supports the decision.
+
+## Workflow inventory
+
+Populate `inventory` from the [entry assessment](benchmarks.md#check-coverage)
+before choosing priorities. Use one row per workflow, including unchanged
+benchmarks. Record `workflow` (stable goal or benchmark name), `source`
+(entry row, path or other evidence) and `coverage`.
+
+- `objective` requires an engineering goal of the same name. Use it even
+  for a passing workflow or a material unknown that still needs investigation.
+- `shared` adds `objective` naming another engineering goal and `reason`
+  showing why that same test and evidence settle both. Preserve distinct
+  measurements, requirements and aspirations.
+- Exclusions require `reason` with evidence. Use `retired` for removed
+  workflows, `immaterial` for demonstrated low impact, `check only` for a
+  binding safeguard with no independent workflow, or `outside scope` only
+  on focused runs. A low priority, missing measurement or release pass
+  alone never qualifies. Keep all binding results visible.
+
+The full report shows coverage. For broad runs `--check --links` also
+checks current pipe tables with a first column of Measure, Measurement or
+Workflow and a column starting with Target or Goal, including Goal and
+source. Use stable plain names. Manually
+reconcile other layouts, entry snapshots and omissions from the index.
+Keep unrelated workflows outside a focused run. Review the meaning of
+each row even when automated checks pass.
 
 ## Field rules
 

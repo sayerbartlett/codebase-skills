@@ -56,6 +56,8 @@ Send the same investigative depth as Full Stop.
    entry and refresh affected results. [Check coverage](references/benchmarks.md#check-coverage),
    [derive engineering objectives](references/benchmarks.md#set-objectives)
    independently of existing aspirations, even for passing workflows.
+   Reconcile every in-scope workflow with an objective or evidenced
+   exclusion. Choosing a priority never narrows a broad request.
    [Budget feasible gains](references/measurement.md#judge-feasibility)
    and reassess open goals. Keep binding requirements separate.
    [Trace duplication](references/measurement.md#measure-meaningful-duplication)
@@ -113,6 +115,8 @@ Keep release tasks separate from application coverage. [Compare passes](referenc
 Require an independent [whole-scope depth verdict](references/benchmarks.md#challenge-assessment-depth)
 even with no diff. Code approval alone cannot close the run. Resolve
 credible leads in the loop before the [single delivery decision](references/cycles.md#one-delivery-decision).
+In execution, run a material, safe, authorized diagnostic within budget
+before deferring it. Require evidence for any claim of negligible remaining gain.
 Never weaken a guarantee to hit a number.
 
 Personally complete the [checklist](references/record.md#completion-checklist),
@@ -134,6 +138,7 @@ all outputs. Give the [visual chat summary](references/record.md#chat-report)
 with working links, including after deployment. [Check the actual reply](references/record.md#check-the-reply)
 against the completed checklist. Explain [what changed and why it matters](references/reporting.md#writing-for-chat)
 in two or three plain sentences before the supporting numbers.
+Distinguish verified architectural changes from experiments.
 Keep tables and warnings verbatim. Show the strongest unresolved
 investigation and why work stopped even with rounds left. Recommend
 one next step before the links. Reserve no action for a justified stop

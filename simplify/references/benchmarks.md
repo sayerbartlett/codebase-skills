@@ -149,6 +149,16 @@ failure recovery and operational tooling. On narrow runs do this only for
 the requested area and affected behavior. Preserve unrelated entries and
 concurrent work.
 
+Capture the [inventory](reporting.md#workflow-inventory) at entry, before
+ranking work. Keep the original names and record additions, splits and
+retirements as you learn. Reconcile again before delivery against that
+snapshot, the current index and what the code actually does. A broad run
+includes performance even when the strongest finding is maintainability,
+and vice versa. A more valuable discovery can change the order of work.
+It cannot erase an untouched workflow or turn a passing check into an
+assessment of remaining potential. Reuse valid evidence without rerunning
+every benchmark or making a change in every area.
+
 Use the run scorecard as a working table. Cover every major component,
 including untouched ones. For each show the representative workflow,
 evidence inspected this run, goal and source, result, gap and next decision.
@@ -277,6 +287,12 @@ rejections. Time spent, test counts and release readiness cannot establish
 coverage. Check the [independent estimates](discovery.md#reconcile-before-implementation)
 against the final objectives. Challenge missing workflows, recycled
 generic tests, unsupported limits and unexplained estimate changes.
+Independently compare entry and current workflows against the report.
+Challenge exclusions, especially checks standing in for major workflows,
+and demand the strongest counterexample to each claim of negligible gains.
+Check the substance of qualitative tradeoffs, numeric bounds and claims
+of immaterial impact under research exhausted. A filled field proves none of these.
+Check whether a suggested follow-up was feasible during this run.
 Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
 correctness and release advice. For proposals, first [derive the criteria

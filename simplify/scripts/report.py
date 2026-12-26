@@ -24,6 +24,7 @@ NEXT_STEPS = {
 NEXT_HEADING = "### What I’d do next"
 OPENING = "**This run** — "
 INVESTIGATION = "**Further investigation** — "
+ARCHITECTURE = "**Architecture** — "
 COMPARISON = "**Estimate check** — "
 TIMING_WARNING = "🟠 **Timing uncertainty**"
 CEILINGS = {"standard": 1, "deep": 3, "autonomous": 6}
@@ -85,9 +86,9 @@ def rows(data, key, names, optional=False, *, extra_fields=None):
         path = f"{key}[{i}]"
         keys = names
         if extra_fields and isinstance(item, dict):
-            field, values, *extra = extra_fields
-            if item.get(field) in values:
-                keys = [*names, *extra]
+            for field, values, *extra in (extra_fields if isinstance(extra_fields, list) else [extra_fields]):
+                if item.get(field) in values:
+                    keys = [*keys, *extra]
         fields(item, keys, path)
         result.append({name: line(item[name], f"{path}.{name}") for name in keys})
     return result
@@ -261,8 +262,11 @@ def references(activity, key):
     return refs
 
 
-def activity_summary(activity, delivery, current):
+def activity_summary(activity, delivery, version):
+    current = version >= 3
     names = ["checkpoints", "experiments"]
+    if version >= 9:
+        names.append("architecture")
     fields(activity, [*names, "maintenance"] if current else names, "activity")
     checkpoints = references(activity, "checkpoints")
     if checkpoints and delivery == "assessment":
@@ -280,6 +284,8 @@ def activity_summary(activity, delivery, current):
                 raise ValueError("unknown experiment disposition")
             if disposition == "retained" and delivery in ("assessment", "no-change"):
                 raise ValueError("no implementation can be retained in this mode")
+            if disposition == "retained" and version >= 9 and (not checkpoints or delivery == "rolled-back"):
+                raise ValueError("retained experiment needs a verified checkpoint still in effect")
             if disposition != "retained" and not notes:
                 title = "Prototype only" if disposition == "prototype" else "Discarded experiment"
                 notes.append(f"**{title} · {e['design']}** — {e['result']}")
@@ -295,6 +301,19 @@ def activity_summary(activity, delivery, current):
     totals = [f"{len(items)} {label}{'' if len(items) == 1 else 's'}"
               for items, label in ((checkpoints, "verified checkpoint"),
                                    (experiments, "architectural experiment"))]
+    if version >= 9:
+        changes = rows(activity, "architecture", ["change", "effect", "evidence"], optional=True)
+        if changes and delivery in ("assessment", "no-change", "rolled-back"):
+            raise ValueError("cannot claim retained architecture in this mode")
+        if changes and not checkpoints:
+            raise ValueError("retained architecture needs a verified checkpoint")
+        if len({c["change"] for c in changes}) != len(changes):
+            raise ValueError("duplicate architecture change")
+        if changes:
+            totals.append(f"{len(changes)} architectural change{'' if len(changes) == 1 else 's'}")
+            notes.insert(0, f"{ARCHITECTURE}{changes[0]['change']} {changes[0]['effect']}")
+            evidence.extend(["Architecture", f"{c['change']} {c['effect']} ({c['evidence']})"]
+                            for c in changes)
     return totals, evidence, notes
 
 
@@ -319,7 +338,7 @@ def round_history(data, delivery):
                     (r.values() for r in rounds))]
     if "activity" not in data:
         return "", detail, takeaways, []
-    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version", 0) >= 3)
+    totals, evidence, notes = activity_summary(data["activity"], delivery, data.get("version", 0))
     if evidence:
         detail.append(table(["Activity", "Evidence"], evidence))
     mode = "assessment" if delivery == "assessment" else "execution"
@@ -394,8 +413,11 @@ def proposal_rows(data, plan_fields, current):
 
 def investigation_rows(data, archived, audited):
     trial_keys = "question evidence decision outcome".split()
+    extra = [("outcome", ("research exhausted",), "diagnostic")] if audited else []
+    if data.get("version", 0) >= 9:
+        extra.append(("outcome", ("optimized",), "proof", "alternative", "residual", "reopen"))
     trials = rows(data, "investigations", trial_keys if archived else [*trial_keys, "next"],
-                  extra_fields=("outcome", ("research exhausted",), "diagnostic") if audited else None)
+                  extra_fields=extra)
     outcomes = {t["outcome"] for t in trials}
     if outcomes - OUTCOMES:
         raise ValueError("unknown investigation outcome")
@@ -406,6 +428,17 @@ def investigation_rows(data, archived, audited):
             step = trial["next"]
             if audited:
                 outcome = trial["outcome"]
+                if outcome == "optimized" and data["version"] >= 9:
+                    proof = trial.pop("proof")
+                    residual = trial.pop("residual")
+                    if proof not in ("measurement", "bound", "tradeoff") or step != "settled":
+                        raise ValueError("optimized needs a settled measurement, bound or tradeoff")
+                    if proof != "tradeoff" and not re.match(
+                            r"^[<≤≈~]?\s*\d+(?:[.,]\d+)*\s*(?:%|[^\W\d_])", residual):
+                        raise ValueError("quantify the remaining gain first with a number and unit")
+                    trial["decision"] = (f"{trial['decision']} {proof.capitalize()} — "
+                                         f"{trial.pop('alternative')} {residual} "
+                                         f"Reopen — {trial.pop('reopen')}")
                 if outcome == "research exhausted":
                     reasons = {"answered": "Already answered", "immaterial": "No material effect",
                                "retries exhausted": "Retry budget spent"}
@@ -483,6 +516,41 @@ def recovery_details(items, delivery, failed):
     return ["### Release recovery", *details] if details else []
 
 
+def workflow_coverage(data, goals):
+    """Reconcile both directions, including benchmarks absent from the chosen priorities."""
+    exclusions = ("retired", "immaterial", "check only", "outside scope")
+    inventory = rows(data, "inventory", ["workflow", "source", "coverage"], extra_fields=[
+        ("coverage", exclusions, "reason"), ("coverage", ("shared",), "objective", "reason")])
+    objectives = {g["name"] for g in goals if g["kind"] == "engineering"}
+    required = {g["name"] for g in goals if g["kind"] == "required"}
+    aspirations = {g["name"] for g in goals if g["kind"] == "stretch"}
+    seen = set()
+    records = []
+    for item in inventory:
+        name, coverage = item["workflow"], item["coverage"]
+        if name in seen:
+            raise ValueError(f"{name}: duplicate inventory workflow")
+        seen.add(name)
+        if coverage not in (*exclusions, "objective", "shared"):
+            raise ValueError(f"{name}: unknown inventory coverage")
+        if (coverage == "objective") != (name in objectives):
+            raise ValueError(f"{name}: reconcile inventory with engineering objective")
+        if coverage == "shared" and item["objective"] not in objectives:
+            raise ValueError(f"{name}: name the shared engineering objective")
+        if coverage == "outside scope" and data["brief"]["scope"] == "broad":
+            raise ValueError(f"{name}: broad inventory cannot exclude by scope")
+        if coverage == "check only" and (name not in required or name in aspirations):
+            raise ValueError(f"{name}: check only needs a standalone requirement")
+        detail = item.get("reason", "")
+        if coverage == "shared":
+            detail = f"{item['objective']} — {detail}"
+        records.append([name, item["source"], coverage, detail])
+    missing = {g["name"] for g in goals} - seen
+    if missing:
+        raise ValueError(f"missing inventory workflows: {', '.join(sorted(missing))}")
+    return table(["Workflow", "Source", "Coverage", "Reason or shared objective"], records)
+
+
 def engineering_evidence(data, goals, notes):
     """Keep uncertain estimates linked to the work that could resolve them."""
     objectives = [g for g in goals if g["kind"] == "engineering"]
@@ -508,11 +576,13 @@ def engineering_evidence(data, goals, notes):
             raise ValueError(f"{name}: use a performance method for elapsed time or bytes")
         if (method == "limit") != (g["status"] == "practical limit"):
             raise ValueError(f"{name}: match the limit method to practical limit status")
+        matches = [state for question, state in trials if question == test]
+        if data["version"] >= 9 and method == "limit" and matches != ["optimized"]:
+            raise ValueError(f"{name}: link a practical limit to one optimized investigation with proof")
         if method == "investigate" and g["status"] not in ("unverified", "regressed"):
             raise ValueError(f"{name}: an investigation cannot claim a verified objective")
         if method == "investigate" or (method == "estimate" and g["status"] in
                                        ("open", "constrained", "improving", "unverified")):
-            matches = [state for question, state in trials if question == test]
             if len(matches) != 1 or matches[0] == "achieved" or (
                     method == "investigate" and matches[0] == "optimized"):
                 raise ValueError(f"{name}: link the test to one investigation explaining the gap")
@@ -534,7 +604,8 @@ def engineering_evidence(data, goals, notes):
             raise ValueError("link each comparison to an engineering objective by workflow")
     if comparisons:
         first = comparisons[0]
-        notes.append(f"{COMPARISON}{first['workflow']} — {first['conclusion']}")
+        context = f"{first['assumption']} {first['evidence']} " if data["version"] >= 9 else ""
+        notes.append(f"{COMPARISON}{first['workflow']} — {context}{first['conclusion']}")
         detail.extend(["### Competing estimates",
                        table(["Workflow", "Estimates", "Disputed assumption", "Evidence", "Conclusion"],
                              (c.values() for c in comparisons))])
@@ -554,15 +625,17 @@ def render(data, with_links=True, check_archive=False):
     version = data.get("version", 0) if isinstance(data, dict) else 0
     if type(version) is not int:
         raise ValueError("version must be an integer")
-    if version == 8:
+    if version >= 9:
+        keys.append("inventory")
+    if version >= 8:
         keys.append("comparisons")
     if version >= 5:
         keys.append("recovery")
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 8 and not (check_archive and (archived or 2 <= version <= 7)):
-        raise ValueError("use report version 8 for new results")
+    if version != 9 and not (check_archive and (archived or 2 <= version <= 8)):
+        raise ValueError("use report version 9 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
@@ -574,7 +647,7 @@ def render(data, with_links=True, check_archive=False):
     if audited:
         goal_keys.append("observed")
     estimate = ("kind", ("engineering",), "basis", "confidence", "potential")
-    if version == 8:
+    if version >= 8:
         estimate += ("method", "test")
     goals = rows(data, "goals", goal_keys, extra_fields=estimate if version >= 7 else None)
     if version >= 7:
@@ -599,7 +672,7 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError("duplicate health area")
     if brief["scope"] == "broad" and set(areas) != set(AREAS):
         raise ValueError(f"broad health needs exactly {', '.join(AREAS)}")
-    if version == 8:
+    if version >= 8:
         for h in health:
             if h["area"].casefold() == "duplication" and re.search(r"\d", h["finding"]) and re.search(
                     r"\b(?:duplicated?|repeated) (?:tokens|lines|blocks)\b", h["finding"], re.I):
@@ -674,7 +747,7 @@ def render(data, with_links=True, check_archive=False):
 
     if version >= 7 and not groups["engineering"]:
         raise ValueError("include an independent engineering objective with its evidence or uncertainty")
-    evidence_tables, pending = engineering_evidence(data, goals, notes) if version == 8 else ([], False)
+    evidence_tables, pending = engineering_evidence(data, goals, notes) if version >= 8 else ([], False)
     failed = set(failures)
     blocked = bool(failed)
     if complete and (blocked or info["verdict"] != "stop"):
@@ -687,7 +760,7 @@ def render(data, with_links=True, check_archive=False):
         held = blocked or delivery in ("held", "rolled-back") or any(
             r["state"] != "resolved" for r in data["recovery"])
         unfinished = pending or "open" in research or "improving" in outcomes or info["verdict"] != "stop"
-        if version == 8 and "blocked" in research:
+        if version >= 8 and "blocked" in research:
             unfinished = True
         closing = next_step(data["closing"], delivery, held, plans, unfinished, version)
     revisit = f"**Revisit** — {info['reopen']}"
@@ -728,8 +801,10 @@ def render(data, with_links=True, check_archive=False):
         if records:
             parts.extend([f"### {titles[kind]}",
                           table(["Workflow", "Result" if archived else "Before → now", "Target", "Margin or gap", "Status"], records)])
-    if version == 8:
+    if version >= 8:
         parts.extend(evidence_tables)
+        if version >= 9:
+            parts.extend(["### Workflow coverage", workflow_coverage(data, goals)])
     elif version == 7:
         parts.append(table(["Workflow", "Basis for the objective", "Confidence", "Further potential and next test"],
                            ([g["name"], g["basis"], g["confidence"], g["potential"]]
@@ -811,8 +886,8 @@ def check_reply(chat, draft):
             return lines[lines.index(NEXT_HEADING):]
 
         for row in chat.splitlines():
-            if row.startswith((INVESTIGATION, COMPARISON)) and row not in draft.splitlines():
-                raise ValueError("reply omits the investigation or estimate check")
+            if row.startswith((INVESTIGATION, COMPARISON, ARCHITECTURE)) and row not in draft.splitlines():
+                raise ValueError("reply omits the investigation or estimate check or architecture change")
             if row.startswith((TIMING_WARNING, "**Why I ", "**Decision**")) and row not in draft.splitlines():
                 raise ValueError("reply omits or changes the timing note or stopping reason")
         if conclusion(chat) != conclusion(draft):
@@ -841,15 +916,38 @@ def record_path(source):
     return project_path(root, source.absolute().relative_to(root), record=True)
 
 
-def check_links(run, index, generated):
+def check_index(text, data):
+    """Find current benchmark rows missing from a broad run's inventory."""
+    if data.get("version", 0) < 9 or data["brief"]["scope"] != "broad":
+        return
+    names = set()
+    in_table = False
+    for row in text.splitlines():
+        if not row.strip().startswith("|"):
+            in_table = False
+            continue
+        cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
+        first = cells[0]
+        if first.casefold() in ("measure", "measurement", "workflow") and any(
+                re.match(r"^(goal|target)\b", cell, re.I) for cell in cells[1:]):
+            in_table = True
+        elif in_table and first and not re.fullmatch(r":?-+:?", first):
+            names.add(re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", first).strip("*`"))
+    missing = names - {item["workflow"].strip() for item in data["inventory"]}
+    if missing:
+        raise ValueError(f"current benchmarks missing from inventory: {', '.join(sorted(missing))}")
+
+
+def check_links(run, index, generated, data):
     """Check inline file links in the current handoff, without crawling their targets."""
     for source in [index, run / "state.md", *(run / name for name in generated)]:
         path = record_path(source)
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[ \t]*$", "", text, flags=re.S | re.M)
-        text = re.sub(r"`[^`\n]*`", "", text)
         if source == index:
             text = re.split(r"(?im)^## +History *$", text, maxsplit=1)[0]
+            check_index(text, data)
+        text = re.sub(r"`[^`\n]*`", "", text)
         for dest in re.findall(r"\]\(([^)\n]*)\)", text):
             dest = re.sub(r"""[ \t]+(?:"[^"]*"|'[^']*')$""", "", dest.strip())
             if dest.startswith("<") and dest.endswith(">"):
@@ -883,8 +981,8 @@ def main():
         if args.links:
             path = record_path(path)
         raw = sys.stdin.read() if args.input == "-" else path.read_text(encoding="utf-8")
-        files = render(json.loads(raw, object_pairs_hook=unique_object),
-                       with_links=args.input != "-", check_archive=args.check or bool(args.check_reply))
+        data = json.loads(raw, object_pairs_hook=unique_object)
+        files = render(data, with_links=args.input != "-", check_archive=args.check or bool(args.check_reply))
         if args.check_reply:
             draft = (sys.stdin.read() if args.check_reply == "-"
                      else Path(args.check_reply).read_text(encoding="utf-8"))
@@ -896,7 +994,7 @@ def main():
             if "modernization.md" not in files and path.with_name("modernization.md").exists():
                 raise ValueError("stale modernization.md, reconcile or archive the prior proposal")
             if args.links:
-                check_links(path.parent, args.links, files)
+                check_links(path.parent, args.links, files, data)
             for name, contents in files.items():
                 output = path.with_name(name)
                 if args.check:

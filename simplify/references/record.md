@@ -85,6 +85,11 @@ Mark later steps pending until due. Recheck affected items after changes.
 
 - [ ] Scope, authority, original baseline, intervening changes, current
   coverage and [choice of focus](benchmarks.md#choose-where-to-focus) established.
+- [ ] [Workflow inventory](reporting.md#workflow-inventory) reconciled
+  against entry and current evidence. Each exclusion is justified. Each
+  optimized finding rules out material gains under stated conditions.
+  Verified changes to responsibilities or data flow have separate evidence
+  from experiments. No feasible material diagnostic was left for later.
 - [ ] Every goal has a source, comparable evidence or explicit unknown,
   [status](benchmarks.md#track-progress), gap and decision. Complexity has
   a concrete example and maintenance consequence. Each performance
@@ -242,7 +247,7 @@ claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
 Use `chat.md` as the default reply. Preserve its tables verbatim, including
 headers, icons, status descriptions, sample counts, uncertainty and every
-**Why** cell. Keep the activity line, round takeaways, prototype findings,
+**Why** cell. Keep the activity line, round takeaways, architectural changes, prototype findings,
 maintenance, estimate check, leading open question, shared timing warning,
 stopping reason and final recommendation.
 Confirm the proposed next step fits the evidence and current authority.

@@ -57,8 +57,15 @@ time or cost. A ceiling never requires filling time or making edits.
    assessment, privacy and tracker permissions. Keep unrelated bugs and
    behavior changes outside scope unless separately authorized.
 
+Treat “profile this next” as a lead. In execution, if the result could
+change a material decision, inspect existing evidence first. If needed and
+authorized, isolate the cost on a representative workload within budget.
+For example, separate queue time from computation, then measure repeated
+work inside the dominant stage. Test the strongest safe alternative or
+bound its benefit. Record what ran, the result and the decision it changed.
 If blocked, record attempts, the specific constraint and what would reopen
-the question. For unexplained delays separate waiting from execution.
+the question. If the budget interrupts actionable work, pause. In assessment
+describe the decisive test without expanding authority.
 
 For a binding failure prioritize [release recovery](implementation.md#recover-a-blocked-release)
 over optional cleanup. Diagnostics are part of the affected round. Count
@@ -96,6 +103,13 @@ in the [report](reporting.md#rounds-and-opportunities) and cite the proof.
 | Approval needed | Safe research is complete. Name the exact decision and supply a proposal for any material transition. |
 | Research exhausted | Distinct attempts failed to establish a safe gain. Record attempts, uncertainty, reversion and reopening evidence. |
 | Blocked | A specific dependency or resource prevents progress even in isolation. Explain what would unblock it. |
+
+For **optimized**, show the best remaining alternative, what you checked,
+the remaining net benefit under explicit constraints and a reopening trigger.
+A missing profile, unknown frequency or unexplained cost cannot prove that
+benefit negligible. One unsafe shortcut rules out only that design.
+Keep unrelated suspected defects in the findings record under existing
+permissions. Never count them as optimized investigations.
 
 Keep disproved designs and their counterexamples in the evidence. Only
 the first two outcomes indicate success in that area. Never equate a lack

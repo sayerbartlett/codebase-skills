@@ -59,6 +59,49 @@ class ReportTests(unittest.TestCase):
         self.assertIn("final-report.md", self.cli(*args, cwd=self.folder, invalid=True))
         self.cli("--check")  # Historical verification needs no current project files.
 
+    def test_broad_inventory_catches_a_workflow_missing_from_the_whole_report(self):
+        (self.folder / "state.md").touch()
+        index = self.folder / "index.md"
+        index.write_text("## Current\n|Measure|Target|\n|---|---|\n|Export|9 s|\n"
+                         "|[Import](#import)|6 s|\n## History\n|Workflow|Goal|\n|---|---|\n|Old|20 s|")
+        args = ("--check", "--links", "index.md")
+        self.cli("--write")
+        self.assertIn("missing from inventory: Import", self.cli(*args, cwd=self.folder, invalid=True))
+        index.write_text(index.read_text().replace("|Measure|Target|", "| Workflow | Goal and source |"))
+        self.assertIn("missing from inventory: Import", self.cli(*args, cwd=self.folder, invalid=True))
+        self.data["brief"]["scope"] = "focused"
+        self.cli("--write")
+        self.cli(*args, cwd=self.folder)
+        self.data["brief"]["scope"] = "broad"
+        row = dict(workflow="Import", coverage="objective", source="Entry action")
+        self.data["inventory"].append(row)
+        self.assertIn("engineering objective", self.cli(invalid=True))
+        row.update(coverage="outside scope", reason="Focused on export")
+        self.assertIn("broad inventory", self.cli(invalid=True))
+        row.update(coverage="retired", reason="Import action removed at B. No remaining callers.")
+        self.cli("--write")
+        self.cli(*args, cwd=self.folder)
+        self.assertIn(row["reason"], self.report.read_text())
+
+    def test_check_only_cannot_hide_an_aspiration(self):
+        self.data["goals"].append(dict(self.data["goals"][0], name="Import"))
+        self.data["inventory"].append(dict(workflow="Import", coverage="check only",
+                                           source="Smoke test", reason="Validation sample only"))
+        self.cli()
+        self.data["goals"].append(dict(self.data["goals"][1], name="Import"))
+        self.assertIn("standalone requirement", self.cli(invalid=True))
+
+    def test_shared_evidence_requires_a_real_objective_and_a_reason(self):
+        row = dict(workflow="Preview", coverage="shared", source="Preview renderer", objective="Missing")
+        self.data["inventory"].append(row)
+        self.assertIn("reason", self.cli(invalid=True))
+        row.update(reason="The same replay compares all previews to exported pages.")
+        self.assertIn("shared engineering objective", self.cli(invalid=True))
+        row.update(objective="Export")
+        self.cli()
+        self.data["inventory"].append(row)
+        self.assertIn("duplicate inventory", self.cli(invalid=True))
+
     def test_link_check_rejects_escapes_and_never_follows_symlinks(self):
         self.folder = self.folder.resolve()
         (self.folder / "index.md").touch()
@@ -255,6 +298,13 @@ class ReportTests(unittest.TestCase):
         goal.update(status="practical limit", target="≤6 s", gap="1 s", before="8 s", result="7 s",
                     basis="Required serial writes alone take 7 s even with cached layouts.",
                     test="Confirm the hard rate bound with the smallest valid output.")
+        self.assertIn("optimized investigation", self.cli(invalid=True))
+        self.data["investigations"].append(dict(
+            question=goal["test"], outcome="optimized", next="settled", proof="bound",
+            evidence="Seven mandatory writes, each occupying one second.",
+            alternative="Even cached layout requires every write.",
+            residual="0 s removable at the required rate.", reopen="If the rate changes.",
+            decision="Keep the current schedule."))
         self.assertIn("practical limit", self.cli())
 
     def test_unresolved_estimate_needs_a_linked_test_and_useful_advice(self):
@@ -301,7 +351,8 @@ class ReportTests(unittest.TestCase):
         preview = self.cli("--write")
         for value in comparison.values():
             self.assertIn(value, self.report.read_text())
-        self.assertIn(comparison["conclusion"], preview)
+        for field in ("assumption", "evidence", "conclusion"):
+            self.assertIn(comparison[field], preview)
         draft = self.folder / "reply.md"
         draft.write_text(preview.replace(comparison["conclusion"], ""))
         self.assertIn("estimate check", self.cli("--check-reply", str(draft), invalid=True))
@@ -495,6 +546,20 @@ class ReportTests(unittest.TestCase):
         self.data["delivery"] = "pushed"
         self.assertIn("unresolved", self.cli(invalid=True))
 
+    def test_verified_architecture_is_visible_without_any_experiment(self):
+        self.data["activity"]["experiments"] = []
+        change = self.data["activity"]["architecture"][0]
+        preview = self.cli("--write")
+        self.assertIn("0 architectural experiments · 1 architectural change", preview)
+        self.assertIn(change["evidence"], self.report.read_text())
+        draft = self.folder / "reply.md"
+        draft.write_text(preview.replace(change["effect"], ""))
+        self.assertIn("architecture", self.cli("--check-reply", str(draft), invalid=True))
+        self.data["activity"]["checkpoints"] = []
+        self.assertIn("verified checkpoint", self.cli(invalid=True))
+        self.data["delivery"] = "no-change"
+        self.assertIn("retained architecture", self.cli(invalid=True))
+
     def test_activity_counts_are_independent_of_rounds_and_health_keeps_why(self):
         self.data["activity"]["checkpoints"] += ["D", "E"]
         preview = self.cli("--write")
@@ -505,7 +570,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Mixed catalog formats", self.report.read_text(encoding="utf-8"))
         self.data["activity"]["experiments"] *= 2
         self.assertIn("duplicate", self.cli(invalid=True))
-        self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": [], "maintenance": []})
+        self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": [], "maintenance": [], "architecture": []})
         preview = self.cli()
         self.assertIn("Autonomous assessment", preview)
         self.assertIn("0 verified checkpoints · 0 architectural experiments", preview)
@@ -515,6 +580,7 @@ class ReportTests(unittest.TestCase):
         pending = {"test":"Retry interrupted writes", "state":"available", "evidence":"Replay exists"}
         plan["criteria"].append({"test": pending["test"], "source": "Recovery review"})
         plan["checks"].append(pending)
+        self.data["activity"]["architecture"] = []
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data["delivery"] = delivery
             self.assertIn("unfinished local", self.cli(invalid=True))
@@ -634,6 +700,8 @@ class ReportTests(unittest.TestCase):
         self.assertIn("timing", self.cli(invalid=True))
         note = "One pair per workflow. A second export reversed the result."
         self.data["brief"]["timing"] = note
+        self.data["inventory"].append(dict(workflow="Preview", source="Release checks",
+                                           coverage="check only", reason="Validation sample only"))
         self.data["goals"].append(dict(required, name="Preview", display="detail",
                                         change="possible regression", result="8 s"))
         preview = self.cli("--write")
@@ -733,6 +801,7 @@ class ReportTests(unittest.TestCase):
     def test_active_investigation_prevents_completion_even_after_stop_vote(self):
         trial = self.data["investigations"][0]
         trial.update(outcome="improving", next="available")
+        self.data["activity"]["architecture"] = []
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data.update(delivery=delivery)
             self.assertIn("unfinished", self.cli(invalid=True))
@@ -740,6 +809,7 @@ class ReportTests(unittest.TestCase):
             "kind": "targeted", "reason": "Only the export replay remains.",
             "prompt": "Assess the offline export replay for bottlenecks without edits."})
         self.data["activity"]["checkpoints"] = []
+        self.data["activity"]["architecture"] = []
         self.cli()
         self.data.update(delivery="paused", verdict="continue",
                          decision="Time limit reached. Next test the offline replay.")
@@ -753,7 +823,15 @@ class ReportTests(unittest.TestCase):
     def test_early_stop_needs_no_extra_rounds_or_release(self):
         self.data.update(delivery="no-change", rounds=self.data["rounds"][:1],
                          modernization=[], investigations=self.data["investigations"][:1])
-        self.data["investigations"][0]["outcome"] = "optimized"
+        self.data["activity"]["architecture"] = []
+        trial = self.data["investigations"][0]
+        trial["outcome"] = "optimized"
+        self.assertIn("residual", self.cli(invalid=True))
+        trial.update(proof="bound", alternative="Skip layout cache hits.",
+                     residual="Unknown, see round 2.", reopen="When page count doubles.")
+        self.assertIn("quantify", self.cli(invalid=True))
+        trial.update(evidence="All cache hits together took 2 ms in 10 matched traces.",
+                     residual="≤2 ms per export.")
         self.cli("--write")
         self.assertIn("1 of 6", self.report.read_text(encoding="utf-8"))
         self.data["verdict"] = "continue"
