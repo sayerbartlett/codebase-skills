@@ -198,8 +198,24 @@ class ReportTests(unittest.TestCase):
         threshold["condition"] = "over 1 s"
         self.assertIn("quote", self.cli(invalid=True))
 
+    def test_version_eleven_preserves_the_original_reports(self):
+        self.data.update(version=11)
+        for row in self.data["investigations"]:
+            del row["workflow"]
+        del self.data["secondary"]
+        archived = runpy.run_path(str(SCRIPT))["render"](self.data, check_archive=True)
+        for name, body in archived.items():
+            (self.folder / name).write_text(body)
+        self.cli("--check")
+        self.cli("--check-reply", str(self.chat))
+        self.assertNotIn("**Investigations**", self.chat.read_text())
+        self.assertIn("version 12", self.cli("--write", invalid=True))
+
     def test_version_ten_keeps_its_original_evidence_and_field_set(self):
         self.data.update(version=10)
+        for row in self.data["investigations"]:
+            del row["workflow"]
+        del self.data["secondary"]
         del self.data["incidents"], self.data["brief"]["scale"]
         self.data["inventory"].append(dict(workflow="Preview", coverage="shared", source="Replay",
                                            objective="Export", bottleneck="Layout", conditions="Cold runs",
@@ -209,10 +225,13 @@ class ReportTests(unittest.TestCase):
             (self.folder / name).write_text(body)
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
-        self.assertIn("version 11", self.cli("--write", invalid=True))
+        self.assertIn("version 12", self.cli("--write", invalid=True))
 
     def test_version_nine_remains_checkable_with_original_sharing_and_link_rules(self):
         self.data.update(version=9)
+        for row in self.data["investigations"]:
+            del row["workflow"]
+        del self.data["secondary"]
         del self.data["incidents"], self.data["brief"]["scale"]
         del self.data["thresholds"], self.data["brief"]["validation"], self.data["brief"]["review"]
         self.data["inventory"].append(dict(workflow="Preview", coverage="shared", source="Replay",
@@ -224,7 +243,7 @@ class ReportTests(unittest.TestCase):
         draft = self.folder / "draft.md"
         draft.write_text(archived["chat.md"].replace("(final-report.md)", "(/project/final-report.md)"))
         self.cli("--check-reply", str(draft))
-        self.assertIn("version 11", self.cli("--write", invalid=True))
+        self.assertIn("version 12", self.cli("--write", invalid=True))
 
     def test_checked_reply_includes_every_section_and_only_verified_links(self):
         self.folder = self.folder / "Run (local)"
@@ -448,12 +467,69 @@ class ReportTests(unittest.TestCase):
                     test="Confirm the hard rate bound with the smallest valid output.")
         self.assertIn("optimized investigation", self.cli(invalid=True))
         self.data["investigations"].append(dict(
-            question=goal["test"], outcome="optimized", next="settled", proof="bound",
+            question=goal["test"], workflow="Export", outcome="optimized", next="settled", proof="bound",
             evidence="Seven mandatory writes, each occupying one second.",
             alternative="Even cached layout requires every write.",
             residual="0 s removable at the required rate.", reopen="If the rate changes.",
             decision="Keep the current schedule."))
-        self.assertIn("practical limit", self.cli())
+        trial = self.data["investigations"][-1]
+        self.assertIn("challenge", self.cli(invalid=True))
+        trial.update(workflow="Preview", constraint="Every export must send seven distinct signed pages.",
+                     challenge="Could a single package replace those writes?",
+                     finding="The protocol requires a separate acknowledgement before each next page.")
+        self.assertIn("this workflow", self.cli(invalid=True))
+        trial.update(workflow="Export", challenge=trial["alternative"])
+        self.assertIn("distinguish", self.cli(invalid=True))
+        trial.update(challenge="Can pages be sent concurrently?")
+        self.assertIn("practical limit", self.cli("--write"))
+        self.assertIn(trial["finding"], self.report.read_text())
+        self.data["investigations"].append(dict(workflow="Export", question="Change protocol?",
+            outcome="approval needed", next="permission", evidence="Reader change.", decision="Seek approval."))
+        self.assertIn("pending alternative", self.cli(invalid=True))
+        self.data["investigations"].pop()
+        trial.clear()
+        trial.update(question=goal["test"], workflow="Export", outcome="rejected", next="settled",
+                     evidence="Concurrent writes failed.", decision="Keep serial writes.")
+        self.assertIn("counterexample", self.cli(invalid=True))
+        trial.update(counterexample="Page two arrived first.", remaining="Consider delta updates.")
+        self.assertIn("optimized investigation", self.cli(invalid=True))
+        goal.update(method="estimate", status="open")
+        self.assertIn("link the test", self.cli(invalid=True))
+
+    def test_decisions_count_once_and_rejections_do_not_hide_deferred_work(self):
+        trials = self.data["investigations"]
+        trials.append(dict(workflow="Export", question="Batch writes?", evidence="Order changed.", decision="Keep order.",
+                           counterexample="Page two arrived first.", remaining="Test a different reader.",
+                           outcome="rejected", next="settled"))
+        trials.append(dict(workflow="Export", question="Replace reader?", evidence="Format change.", decision="Seek approval.",
+                           outcome="approval needed", next="permission"))
+        self.data.update(closing=dict(kind="targeted", reason="Format change needs approval.",
+                                      prompt="Check rollout options before replacing the reader."))
+        chat = self.cli("--write")
+        counts = "4 opportunities · 1 implemented · 1 rejected · 1 deferred · 1 closed after research"
+        self.assertIn(counts, chat)
+        self.assertIn(counts, self.report.read_text())
+        trials.append(dict(trials[-1], question="  REPLACE READER?  "))
+        self.assertIn("duplicate investigation", self.cli(invalid=True))
+
+    def test_secondary_results_follow_history_and_remain_in_reply(self):
+        row = self.data["history"][-1]
+        chat = self.cli("--write")
+        display = f"{row['measure']} {row['entry']} → {row['final']} ({row['impact']})"
+        self.assertIn(display, chat)
+        self.assertIn(display, self.report.read_text())
+        draft = self.folder / "draft.md"
+        draft.write_text(chat.replace(display, ""))
+        self.cli("--check-reply", str(draft), invalid=True)
+        selection = self.data["secondary"]
+        selection["measures"] = ["Missing"]
+        self.assertIn("history row", self.cli(invalid=True))
+        selection["measures"] = [r["measure"] for r in self.data["history"]]
+        self.assertIn("at most two", self.cli(invalid=True))
+        selection["measures"] = []
+        selection["reason"] = "All changes already shown."
+        self.assertNotIn("**Other results**", self.cli("--write"))
+        self.assertIn(selection["reason"], self.report.read_text())
 
     def test_unresolved_estimate_needs_a_linked_test_and_useful_advice(self):
         goal = self.data["goals"][2]
@@ -719,6 +795,8 @@ class ReportTests(unittest.TestCase):
         self.data["activity"]["experiments"] *= 2
         self.assertIn("duplicate", self.cli(invalid=True))
         self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": [], "maintenance": [], "architecture": []})
+        self.assertIn("implemented opportunities", self.cli(invalid=True))
+        self.data["investigations"].pop(0)
         preview = self.cli()
         self.assertIn("Autonomous assessment", preview)
         self.assertIn("0 verified checkpoints · 0 architectural experiments", preview)
@@ -976,10 +1054,14 @@ class ReportTests(unittest.TestCase):
         trial["outcome"] = "optimized"
         self.assertIn("residual", self.cli(invalid=True))
         trial.update(proof="bound", alternative="Skip layout cache hits.",
-                     residual="Unknown, see round 2.", reopen="When page count doubles.")
+                     residual="Unknown, see round 2.", reopen="When page count doubles.", workflow="Export",
+                     constraint="Only the hit path can change in this fixed pipeline.",
+                     challenge="Could skipping the pipeline remove more time?",
+                     finding="The caller requires validation on every hit and miss.")
         self.assertIn("quantify", self.cli(invalid=True))
         trial.update(evidence="All cache hits together took 2 ms in 10 matched traces.",
                      residual="≤2 ms per export.")
+        self.data["goals"][2].update(method="limit", test=trial["question"], status="practical limit")
         self.cli("--write")
         self.assertIn("1 of 6", self.report.read_text(encoding="utf-8"))
         self.data["verdict"] = "continue"

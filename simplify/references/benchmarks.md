@@ -303,6 +303,9 @@ and demand the strongest counterexample to each claim of negligible gains.
 Check the substance of qualitative tradeoffs, numeric bounds and claims
 of immaterial impact under research exhausted. A filled field proves none of these.
 Challenge each alias with a case where the workflows could diverge.
+For each proposed limit, including carried limits, independently challenge
+the bound across the full workflow using [a different design](cycles.md#decide-what-remains).
+Reclassify unsupported limits while preserving their historical records.
 Check unrounded samples against the original rule. Distinguish a median
 pass from consistent results. Reconcile user-work incidents with the
 operation log, including failed commands and restoration evidence.

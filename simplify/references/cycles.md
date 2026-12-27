@@ -98,6 +98,7 @@ in the [report](reporting.md#rounds-and-opportunities) and cite the proof.
 | Outcome | Evidence and action |
 |---|---|
 | Achieved | The specific improvement passed its checks. Look for the next priority. |
+| Rejected | The evidence rules out this design. Keep the counterexample and continue evaluating alternatives. |
 | Optimized | A measurement, bound or tradeoff shows further gains here are negligible under stated conditions. Record what could change that judgment. |
 | Improving | A concrete, worthwhile next step remains. Do it while authorized and within budget. |
 | Approval needed | Safe research is complete. Name the exact decision and supply a proposal for any material transition. |
@@ -108,11 +109,19 @@ For **optimized**, show the best remaining alternative, what you checked,
 the remaining net benefit under explicit constraints and a reopening trigger.
 A missing profile, unknown frequency or unexplained cost cannot prove that
 benefit negligible. One unsafe shortcut rules out only that design.
+Account for the whole workflow, including costs outside the trial.
+Have the depth reviewer try to break the bound with a materially different
+approach, such as eliminating work instead of batching it. Test that
+challenge or show why an unavoidable constraint applies to it too.
+A fixed cost that rules out a target can still leave valuable savings.
+If a material alternative survives, pursue it within scope or document
+the precise constraint and next proof. Keep the workflow open or
+constrained. A stop for this run can be justified without declaring a limit.
 Keep unrelated suspected defects in the findings record under existing
 permissions. Never count them as optimized investigations.
 
 Keep disproved designs and their counterexamples in the evidence. Only
-the first two outcomes indicate success in that area. Never equate a lack
+Achieved and Optimized indicate success in that area. Never equate a lack
 of ideas, repeated flat timings, approval limits or exhausted attempts
 with a proven performance ceiling. Claim convergence only with complete
 scope coverage and no remaining material opportunities or unknowns.

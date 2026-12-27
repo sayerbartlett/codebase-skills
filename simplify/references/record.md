@@ -97,7 +97,8 @@ Mark later steps pending until due. Recheck affected items after changes.
   limit. Any unresolved opportunity is reflected in the closing decision.
 - [ ] [Rounds and opportunities](reporting.md#rounds-and-opportunities)
   reflect the latest evidence, resource use, fresh searches or limitations,
-  disposition of new leads and any pause. Every material miss links
+  disposition of new leads and any pause. Check [counts and secondary results](reporting.md#show-what-the-run-covered)
+  against distinct decisions and comparable measurements. Every material miss links
   to an [architectural decision](cycles.md#decide-what-remains).
   Before completion no material, safe, authorized test remains. In assessment
   check the proof plan instead.

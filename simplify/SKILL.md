@@ -124,6 +124,8 @@ even with no diff. Code approval alone cannot close the run. Resolve
 credible leads in the loop before the [single delivery decision](references/cycles.md#one-delivery-decision).
 In execution, run a material, safe, authorized diagnostic within budget
 before deferring it. Require evidence for any claim of negligible remaining gain.
+Reject a failed design at its own scope. A [practical limit](references/cycles.md#decide-what-remains)
+needs evidence across the workflow and an independent challenge.
 Never weaken a guarantee to hit a number.
 
 Personally complete the [checklist](references/record.md#completion-checklist),
@@ -141,7 +143,8 @@ the selected boundary and reopen affected checks after changes.
 After the final decision or deployment, reconcile the index and records.
 Write the [plain-language opening](references/reporting.md#writing-for-chat)
 in `report.json`. Disclose incidents affecting user work even after full
-recovery. Highlight the scale of structural changes, the strongest behavioral tests,
+recovery. Reconcile the [investigation counts and secondary results](references/reporting.md#show-what-the-run-covered)
+with the roadmap and measurements. Highlight structural changes, the strongest behavioral tests,
 what reviewers caught, what remains uncertain and why work stopped.
 Justify numerical follow-up thresholds and give one recommendation.
 

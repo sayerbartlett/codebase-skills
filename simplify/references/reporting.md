@@ -85,7 +85,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":11,
+  "version":12,
   "incidents":[],
   "thresholds":[],
   "closing":{
@@ -120,8 +120,10 @@ change. Use an empty `modernization` array when none qualifies.
   "since": "Prior B was the clean entry revision. No intervening changes.",
   "history": [
     {"measure":"Export","original":"12 s","prior":"8 s","entry":"8 s","final":"7 s","impact":"1 s less this run, 42% less overall"},
-    {"measure":"Renderers","original":"3","prior":"2","entry":"2","final":"1","impact":"One place to fix layout errors"}
+    {"measure":"Renderers","original":"3","prior":"2","entry":"2","final":"1","impact":"One place to fix layout errors"},
+    {"measure":"Local peak memory","original":"110 MB","prior":"95 MB","entry":"95 MB","final":"60 MB","impact":"37% lower across five paired exports"}
   ],
+  "secondary":{"measures":["Local peak memory"],"reason":"Largest verified change outside export time and layout ownership."},
   "inventory":[{"workflow":"Export","source":"Entry benchmark and export action","coverage":"objective"}],
   "goals": [
     {"kind":"required","name":"Export","before":"8 s","observed":"better","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
@@ -143,8 +145,8 @@ change. Use an empty `modernization` array when none qualifies.
     {"area":"Reliability","rating":"healthy","trend":"steady","finding":"All 100 exports matched","consequence":"No layout differences on the test catalog."}
   ],
   "investigations": [
-    {"question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved","next":"settled"},
-    {"question":"Can we skip rewriting unchanged pages?","outcome":"research exhausted","next":"answered","diagnostic":"Replay both reader versions","evidence":"A new replay lost two older links","decision":"Reverted. The compatible alternative had no reliable additional gain."}
+    {"workflow":"Export","question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved","next":"settled"},
+    {"workflow":"Export","question":"Can we skip rewriting unchanged pages?","outcome":"research exhausted","next":"answered","diagnostic":"Replay both reader versions","evidence":"A new replay lost two older links","decision":"Reverted. The compatible alternative had no reliable additional gain."}
   ],
   "modernization": [
     {
@@ -320,6 +322,42 @@ for the observation that would settle the decision without inventing
 a number. Check prose manually too. The script recognizes common numeric
 comparisons such as “above 4 s”. Keep background measurements in the scorecard.
 
+## Show what the run covered
+
+Reconcile `investigations` with the roadmap, independent searches and new
+leads before closing. Give each row its canonical engineering `workflow`.
+Count one distinct decision per question. Merge
+duplicates and retries. Split independently actionable alternatives. Cite
+the evidence, including exclusions. Do not count raw suggestions, checks,
+bugs, or every step in one change. The same evidence may inform several
+decisions. The script totals the unique rows in both reports.
+
+- `achieved` counts an implemented improvement with a retained verified
+  checkpoint. A passing check alone earns no implementation credit.
+- `rejected` with `next: settled` counts one disproved design. Add
+  `counterexample` for the failing case or cost and `remaining` for
+  alternatives still worth considering or evidence that none remain. Record
+  worthwhile alternatives separately. Rejecting a design cannot establish
+  a workflow limit or justify skipping a feasible diagnostic.
+- `blocked` and `approval needed` count as deferred. Keep pending tests,
+  proven practical limits and exhausted research separate. Assessment
+  cannot claim implementation. Put prototype-only gains in the experiment
+  evidence. Use the actual decision for each option.
+
+Scan all before/after evidence, including secondary resource use, background
+steps and less common workloads. Put material comparisons in `history`.
+In `secondary.measures` name the strongest one or two distinct results
+the opening and scorecard would otherwise miss. Favor consequential effects
+over the biggest percentage. Use comparable entry and final measurements
+from this pass. Include the environment, scope and uncertainty in the
+measure or impact. Never add overlapping savings. Regressions and risks
+still require disclosure regardless of this selection.
+
+Both reports use the selected rows directly. Give the selection basis in
+`secondary.reason` for the full report. With no additional supported result,
+use an empty array and say why. The depth reviewer checks omissions against
+the underlying measurements and reconciles the counts with actual decisions.
+
 ## Operational incidents
 
 Record incidents immediately in `state.md`, even on a failed attempt.
@@ -356,7 +394,7 @@ medians without raw data as context and mark the current result unverified.
 
 ## Attribute progress
 
-Use `version: 11`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 12`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -483,7 +521,16 @@ test. The report shows this as “Test pending.” Pair `blocked` with outcome
 `blocked` and `permission` with `approval needed`. Explain the actual
 constraint or proof in `decision`. A ticket is only a reference.
 
-Only `optimized` adds these fields. Use `next: settled`. Name the strongest
+Reserve `optimized` for a whole workflow with no pending or deferred
+alternative. A narrow finding belongs in the evidence for the affected
+design. For an exhausted narrow probe use `research exhausted` with its
+diagnostic and reason. Only `optimized` adds the following fields.
+Use `next: settled`. Match `workflow`
+and `question` to the engineering limit's name and test. State the
+`constraint` bounding all material work for that workload. Give the
+independent reviewer's `challenge` to the bound using a different design
+and the `finding` showing why it cannot materially change the result.
+Apply the [workflow test](cycles.md#decide-what-remains). Name the strongest
 `alternative` actually checked, cite the test or analysis in `evidence`,
 and give `proof` as `measurement`, `bound` or `tradeoff`. In `residual`
 start a measurement or bound with a number and unit, such as “≤2 ms per

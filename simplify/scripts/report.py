@@ -1,5 +1,6 @@
 """Validate a Simplify run and render a chat summary, detailed report and optional proposals."""
 import argparse
+from collections import Counter
 from decimal import Decimal, localcontext
 import json
 import operator
@@ -446,13 +447,21 @@ def proposal_rows(data, plan_fields, current):
 def investigation_rows(data, archived, audited):
     trial_keys = "question evidence decision outcome".split()
     extra = [("outcome", ("research exhausted",), "diagnostic")] if audited else []
-    if data.get("version", 0) >= 9:
-        extra.append(("outcome", ("optimized",), "proof", "alternative", "residual", "reopen"))
+    version = data.get("version", 0)
+    if version >= 12:
+        trial_keys.insert(0, "workflow")
+        extra.append(("outcome", ("rejected",), "counterexample", "remaining"))
+    if version >= 9:
+        bounds = ("constraint", "challenge", "finding") if version >= 12 else ()
+        extra.append(("outcome", ("optimized",), "proof", "alternative", "residual", "reopen", *bounds))
     trials = rows(data, "investigations", trial_keys if archived else [*trial_keys, "next"],
                   extra_fields=extra)
     outcomes = {t["outcome"] for t in trials}
-    if outcomes - OUTCOMES:
+    allowed = OUTCOMES | {"rejected"} if version >= 12 else OUTCOMES
+    if outcomes - allowed:
         raise ValueError("unknown investigation outcome")
+    if version >= 12 and len({t["question"].casefold() for t in trials}) != len(trials):
+        raise ValueError("duplicate investigation question: consolidate evidence for the same opportunity")
     if not archived:
         steps = {"available": "Run next test", "limit": "Limit reached", "settled": "No further test",
                  "blocked": "Dependency missing", "permission": "Needs approval"}
@@ -460,6 +469,9 @@ def investigation_rows(data, archived, audited):
             step = trial["next"]
             if audited:
                 outcome = trial["outcome"]
+                if outcome == "rejected":
+                    trial["decision"] += (f" Counterexample — {trial.pop('counterexample')} "
+                                          f"Remaining options — {trial.pop('remaining')}")
                 if outcome == "optimized" and data["version"] >= 9:
                     proof = trial.pop("proof")
                     residual = trial.pop("residual")
@@ -468,6 +480,15 @@ def investigation_rows(data, archived, audited):
                     if proof != "tradeoff" and not re.match(
                             r"^[<≤≈~]?\s*\d+(?:[.,]\d+)*\s*(?:%|[^\W\d_])", residual):
                         raise ValueError("quantify the remaining gain first with a number and unit")
+                    if version >= 12:
+                        constraint = trial.pop("constraint")
+                        challenge = trial.pop("challenge")
+                        finding = trial.pop("finding")
+                        distinct = (constraint, trial["alternative"], trial["evidence"], challenge, finding)
+                        if len({x.casefold() for x in distinct}) != len(distinct):
+                            raise ValueError("distinguish the workflow constraint, designs and evidence")
+                        trial["decision"] += (f" Constraint — {constraint} "
+                                              f"Independent challenge — {challenge} {finding}")
                     trial["decision"] = (f"{trial['decision']} {proof.capitalize()} — "
                                          f"{trial.pop('alternative')} {residual} "
                                          f"Reopen — {trial.pop('reopen')}")
@@ -492,6 +513,40 @@ def investigation_rows(data, archived, audited):
                 trial["outcome"] = "Test pending"
             trial["next"] = steps[step]
     return trials, outcomes
+
+
+def investigation_summary(data):
+    """Count unique decisions, independently of rounds, checkpoints or trials."""
+    categories = {"achieved": "implemented", "rejected": "rejected",
+                  "approval needed": "deferred", "blocked": "deferred",
+                  "improving": "pending", "optimized": "at a practical limit",
+                  "research exhausted": "closed after research"}
+    counts = Counter(categories[t["outcome"].strip()] for t in data["investigations"])
+    if counts["implemented"] and (data["delivery"] in ("assessment", "no-change", "rolled-back")
+                                  or not data["activity"]["checkpoints"]):
+        raise ValueError("implemented opportunities need a retained verified checkpoint")
+    total = sum(counts.values())
+    noun = "opportunity" if total == 1 else "opportunities"
+    parts = [f"**Investigations** — {total} {noun}"]
+    parts.extend(f"{counts[k]} {k}" for k in dict.fromkeys(categories.values()) if counts[k])
+    return " · ".join(parts)
+
+
+def secondary_results(data, history):
+    selection = data["secondary"]
+    fields(selection, ["measures", "reason"], "secondary")
+    reason = line(selection["reason"], "secondary.reason")
+    names = references(selection, "measures")
+    if len(names) > 2:
+        raise ValueError("select at most two secondary results")
+    results = []
+    for name in names:
+        matches = [row for row in history if row["measure"] == name]
+        if len(matches) != 1 or matches[0]["entry"] == matches[0]["final"]:
+            raise ValueError(f"{name}: select one changed entry-to-final history row")
+        row = matches[0]
+        results.append(f"{name} {row['entry']} → {row['final']} ({row['impact']})")
+    return ("**Other results** — " + " · ".join(results) if results else ""), reason
 
 
 def recovery_details(items, delivery, failed):
@@ -676,7 +731,16 @@ def engineering_evidence(data, goals, notes):
                "limit": "Practical limit", "observable": "Observable change"}
     trials = [(line(t["question"], "question"), line(t["outcome"], "outcome"))
               for t in data["investigations"]]
-    pending = [q for q, state in trials if state in ("improving", "approval needed", "blocked")]
+    pending_states = {"improving", "approval needed", "blocked"}
+    pending = [q for q, state in trials if state in pending_states]
+    owners = {}
+    bounds = set()
+    if data["version"] >= 12:
+        owners = {line(t["question"], "question"): line(t["workflow"], "workflow")
+                  for t in data["investigations"]}
+        bounds = {q for q, state in trials if state == "optimized"}
+        if {owners[q] for q in bounds} & {owners[q] for q in pending}:
+            raise ValueError("a practical limit cannot have a pending alternative on the same workflow")
     seen = set()
     for g in objectives:
         name, method, test = g["name"], g["method"], g["test"]
@@ -697,18 +761,25 @@ def engineering_evidence(data, goals, notes):
         matches = [state for question, state in trials if question == test]
         if data["version"] >= 9 and method == "limit" and matches != ["optimized"]:
             raise ValueError(f"{name}: link a practical limit to one optimized investigation with proof")
+        if data["version"] >= 12 and method == "limit" and owners.get(test) != name:
+            raise ValueError(f"{name}: practical limit proof must cover this workflow")
         if method == "investigate" and g["status"] not in ("unverified", "regressed"):
             raise ValueError(f"{name}: an investigation cannot claim a verified objective")
         if method == "investigate" or (method == "estimate" and g["status"] in
                                        ("open", "constrained", "improving", "unverified")):
-            if len(matches) != 1 or matches[0] == "achieved" or (
-                    method == "investigate" and matches[0] == "optimized"):
+            if (len(matches) != 1 or matches[0] in ("achieved", "rejected")
+                    or (method == "investigate" and matches[0] == "optimized")
+                    or (owners and owners.get(test) != name)):
                 raise ValueError(f"{name}: link the test to one investigation explaining the gap")
         proof = tuple(" ".join(g[k].casefold().split()) for k in ("basis", "test"))
         if proof in seen:
             raise ValueError(f"{name}: duplicate objective evidence, explain each workload or use a true alias")
         seen.add(proof)
 
+    if bounds - {g["test"] for g in objectives if g["method"] == "limit"}:
+        raise ValueError("link every optimized investigation to its engineering limit")
+    if set(owners.values()) - {g["name"] for g in objectives}:
+        raise ValueError("use the canonical engineering workflow for each investigation")
     if pending:
         notes.append(f"{INVESTIGATION}{pending[0]}")
     detail = [table(["Workflow", "Method", "Basis", "Confidence", "Decisive test", "Further potential"],
@@ -743,6 +814,8 @@ def render(data, with_links=True, check_archive=False):
     version = data.get("version", 0) if isinstance(data, dict) else 0
     if type(version) is not int:
         raise ValueError("version must be an integer")
+    if version >= 12:
+        keys.append("secondary")
     if version >= 11:
         keys.append("incidents")
     if version >= 10:
@@ -756,8 +829,8 @@ def render(data, with_links=True, check_archive=False):
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 11 and not (check_archive and (archived or 2 <= version <= 10)):
-        raise ValueError("use report version 11 for new results")
+    if version != 12 and not (check_archive and (archived or 2 <= version <= 11)):
+        raise ValueError("use report version 12 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
@@ -831,6 +904,13 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError("unfinished local research: run the test or report a pause or hold")
     if "improving" in outcomes and complete:
         raise ValueError("unfinished investigation: continue work or report a pause or hold")
+    if version >= 12:
+        summary = investigation_summary(data)
+        activity += "\n\n" + summary
+        rounds.insert(1, summary)
+        secondary, reason = secondary_results(data, history)
+        if secondary:
+            brief["progress"] += "\n\n" + secondary
     groups = {"required": [], "stretch": []}
     titles = {"required": "Required goals", "stretch": "Stretch goals"}
     if version >= 7:
@@ -883,6 +963,11 @@ def render(data, with_links=True, check_archive=False):
     if version >= 7 and not groups["engineering"]:
         raise ValueError("include an independent engineering objective with its evidence or uncertainty")
     evidence_tables, pending = engineering_evidence(data, goals, notes) if version >= 8 else ([], False)
+    if version >= 12:
+        limits = {g["name"] for g in goals if g["kind"] == "engineering" and g["method"] == "limit"}
+        for g in goals:
+            if g["status"] == "practical limit" and g["name"] not in limits:
+                raise ValueError(f"{g['name']}: practical limit needs a matching engineering limit")
     failed = set(failures)
     blocked = bool(failed) or unresolved
     if complete and (blocked or info["verdict"] != "stop"):
@@ -935,6 +1020,8 @@ def render(data, with_links=True, check_archive=False):
                 h["final"] if same_start else f"{h['entry']} → {h['final']}", h["impact"]]
                for h in history)),
     ]
+    if version >= 12:
+        parts.append(f"**Selection of secondary results** — {reason}")
     for kind, records in groups.items():
         if records:
             parts.extend([f"### {titles[kind]}",
