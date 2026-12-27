@@ -166,9 +166,11 @@ Label evidence measured now, inspected now, reused or missing. For reused
 results check the relevant paths, workload and environment and cite the
 original measurement. Keep deployment and user outcomes distinct.
 
-Reuse a trace freely. Share an engineering objective only if evidence for
-both workflows identifies the same limiting work, equivalent measurement
-conditions and the same decision under either outcome. Compare input scale,
+Reuse a trace freely. Only alternate names for the same workload can
+share an engineering objective. Give first use, steady use, full rebuilds,
+distinct delivery stages and local versus hosted measurements their own
+objectives. For each alias verify the same limiting work, measurement
+conditions and decision under either outcome. Compare input scale,
 state, environment, start and end events and work outside the shared path.
 Could one pass while the other stalls, or would you optimize different
 steps? If so, split them. A common worker alone cannot cover first use,
@@ -300,7 +302,10 @@ Challenge exclusions, especially checks standing in for major workflows,
 and demand the strongest counterexample to each claim of negligible gains.
 Check the substance of qualitative tradeoffs, numeric bounds and claims
 of immaterial impact under research exhausted. A filled field proves none of these.
-Challenge each shared objective with a case where the workflows diverge.
+Challenge each alias with a case where the workflows could diverge.
+Check unrounded samples against the original rule. Distinguish a median
+pass from consistent results. Reconcile user-work incidents with the
+operation log, including failed commands and restoration evidence.
 For each numerical follow-up trigger check the source, uncertainty and
 what crossing it would change. Drop arbitrary cutoffs. Use a qualitative
 trigger or collect the missing evidence instead.

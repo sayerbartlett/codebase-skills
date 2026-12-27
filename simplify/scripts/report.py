@@ -1,9 +1,12 @@
 """Validate a Simplify run and render a chat summary, detailed report and optional proposals."""
 import argparse
+from decimal import Decimal, localcontext
 import json
+import operator
 import os
 from pathlib import Path
 import re
+from statistics import median
 import sys
 import tempfile
 from urllib.parse import quote, unquote
@@ -545,13 +548,88 @@ def recovery_details(items, delivery, failed):
     return ["### Release recovery", *details] if details else []
 
 
+def incident_notes(data):
+    items = rows(data, "incidents", ["event", "impact", "state", "evidence"], optional=True)
+    notes = []
+    for item in items:
+        if item["state"] not in ("recovered", "unresolved"):
+            raise ValueError("incident state must be recovered or unresolved")
+        label = "🟠 Recovered incident" if item["state"] == "recovered" else "🔴 Unresolved incident"
+        notes.append(f"**{label}** — {item['event']} {item['impact']} {item['evidence']}")
+    return notes, any(item["state"] == "unresolved" for item in items)
+
+
+COMPARATORS = {"<": operator.lt, "≤": operator.le, "<=": operator.le,
+               ">": operator.gt, "≥": operator.ge, ">=": operator.ge}
+NUMBER = r"-?\d+(?:\.\d+)?"
+
+
+def measured_goal(goal, index):
+    """Compare decimal observations in the target unit, before formatting."""
+    if not isinstance(goal, dict):
+        return goal
+    result = goal.get("result")
+    target = re.fullmatch(rf"(<=|>=|[<>≤≥])\s*({NUMBER})\s*([^\d\s]*)", str(goal.get("target", "")).strip())
+    path = f"goals[{index}].result"
+    if not isinstance(result, dict):
+        if goal.get("gap") == "auto":
+            raise ValueError(f"{path}: automatic gap needs raw samples")
+        if (re.match(r"\s*[<>≤≥]", str(goal.get("target", "")))
+                and re.search(r"\b(median|p50|typical)\b", f"{result} {goal['target']}", re.I)
+                and goal.get("status") != "unverified"):
+            raise ValueError(f"{path}: supply the unrounded median samples")
+        return goal
+    fields(result, ["rule", "values", "context"], path)
+    rule, values = result["rule"], result["values"]
+    context = line(result["context"], path + ".context")
+    if not target or rule not in ("median", "each"):
+        raise ValueError(f"{path}: need a numeric comparison target and median or each rule")
+    if not isinstance(values, list) or not values or not all(
+            isinstance(v, str) and re.fullmatch(NUMBER, v) for v in values):
+        raise ValueError(f"{path}: supply decimal strings in target units")
+    op, threshold, unit = target.groups()
+    limit = Decimal(threshold)
+    numbers = [Decimal(v) for v in values]
+    with localcontext() as ctx:
+        ctx.prec = 2 * max(map(len, [threshold, *values])) + 2
+        middle = median(numbers)
+        worst = max(numbers) if op[0] in "<≤" else min(numbers)
+        value = middle if rule == "median" else worst
+        gap = abs(value - limit)
+    compare = COMPARATORS[op]
+    passed = compare(value, limit)
+    count = sum(compare(n, limit) for n in numbers)
+    status = goal.get("status")
+    if status not in ("unverified", "regressed") and passed != (status == "achieved"):
+        raise ValueError(f"{path}: status disagrees with unrounded {rule} rule")
+    if goal.get("gap") != "auto":
+        raise ValueError(f"{path}: use gap auto with raw samples")
+    suffix = f" {unit}" if unit else ""
+    statistic = "median" if rule == "median" else "worst"
+    # Keep the summary compact unless rounding obscures the side of the boundary.
+    shown = Decimal(f"{value:.5g}")
+    if shown.compare(limit) != value.compare(limit):
+        shown = value
+    display = f"{shown:f}{suffix} {statistic}, {count}/{len(values)} passed, {context}"
+    if rule == "median" and 0 < count < len(values):
+        display += " · consistency unproven"
+    shown_gap = Decimal(f"{gap:.5g}")
+    distance = f"{shown_gap:f}{suffix} {'inside' if passed else 'outside'}"
+    if gap == 0:
+        distance = "At inclusive limit" if passed else "At boundary, strict limit missed"
+    return dict(goal, result=display, gap=distance)
+
+
 def workflow_coverage(data, goals):
     """Reconcile both directions, including benchmarks absent from the chosen priorities."""
     exclusions = ("retired", "immaterial", "check only", "outside scope")
     shared = ("objective", "reason") if data["version"] < 10 else (
         "objective", "bottleneck", "conditions", "decision")
+    link = "alias" if data["version"] >= 11 else "shared"
+    if data["version"] >= 11:
+        shared += ("counterexample",)
     inventory = rows(data, "inventory", ["workflow", "source", "coverage"], extra_fields=[
-        ("coverage", exclusions, "reason"), ("coverage", ("shared",), *shared)])
+        ("coverage", exclusions, "reason"), ("coverage", (link,), *shared)])
     objectives = {g["name"] for g in goals if g["kind"] == "engineering"}
     required = {g["name"] for g in goals if g["kind"] == "required"}
     aspirations = {g["name"] for g in goals if g["kind"] == "stretch"}
@@ -562,7 +640,7 @@ def workflow_coverage(data, goals):
         if name in seen:
             raise ValueError(f"{name}: duplicate inventory workflow")
         seen.add(name)
-        if coverage not in (*exclusions, "objective", "shared"):
+        if coverage not in (*exclusions, "objective", link):
             raise ValueError(f"{name}: unknown inventory coverage")
         if (coverage == "objective") != (name in objectives):
             raise ValueError(f"{name}: reconcile inventory with engineering objective")
@@ -571,14 +649,18 @@ def workflow_coverage(data, goals):
         if coverage == "check only" and (name not in required or name in aspirations):
             raise ValueError(f"{name}: check only needs a standalone requirement")
         detail = item.get("reason", "")
-        if coverage == "shared":
+        if coverage == link:
             if item["objective"] not in objectives:
-                raise ValueError(f"{name}: name the shared engineering objective")
+                raise ValueError(f"{name}: name the canonical engineering objective")
             if data["version"] >= 10:
-                proof = [item[k] for k in ("bottleneck", "conditions", "decision")]
+                proof = [item[k] for k in shared[1:]]
                 if len({part.casefold() for part in proof}) != len(proof):
-                    raise ValueError(f"{name}: distinguish bottleneck, conditions and decision")
-                detail = " ".join(proof)
+                    raise ValueError(f"{name}: distinguish the evidence for each field")
+                detail = " ".join(proof[:3])
+            if data["version"] >= 11:
+                if name in required or name in aspirations:
+                    raise ValueError(f"{name}: a distinct goal needs its own objective")
+                detail += f" Divergence check — {item['counterexample']}"
             detail = f"{item['objective']} — {detail}"
         records.append([name, item["source"], coverage, detail])
     missing = {g["name"] for g in goals} - seen
@@ -624,7 +706,7 @@ def engineering_evidence(data, goals, notes):
                 raise ValueError(f"{name}: link the test to one investigation explaining the gap")
         proof = tuple(" ".join(g[k].casefold().split()) for k in ("basis", "test"))
         if proof in seen:
-            raise ValueError(f"{name}: duplicate objective evidence, group shared work or explain the difference")
+            raise ValueError(f"{name}: duplicate objective evidence, explain each workload or use a true alias")
         seen.add(proof)
 
     if pending:
@@ -661,6 +743,8 @@ def render(data, with_links=True, check_archive=False):
     version = data.get("version", 0) if isinstance(data, dict) else 0
     if type(version) is not int:
         raise ValueError("version must be an integer")
+    if version >= 11:
+        keys.append("incidents")
     if version >= 10:
         keys.append("thresholds")
     if version >= 9:
@@ -672,8 +756,8 @@ def render(data, with_links=True, check_archive=False):
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 10 and not (check_archive and (archived or 2 <= version <= 9)):
-        raise ValueError("use report version 10 for new results")
+    if version != 11 and not (check_archive and (archived or 2 <= version <= 10)):
+        raise ValueError("use report version 11 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
@@ -687,11 +771,15 @@ def render(data, with_links=True, check_archive=False):
     estimate = ("kind", ("engineering",), "basis", "confidence", "potential")
     if version >= 8:
         estimate += ("method", "test")
+    if version >= 11 and isinstance(data["goals"], list):
+        data = dict(data, goals=[measured_goal(g, i) for i, g in enumerate(data["goals"])])
     goals = rows(data, "goals", goal_keys, extra_fields=estimate if version >= 7 else None)
     if version >= 7:
         brief_keys += ("impact",)
     if version >= 10:
         brief_keys += ("validation", "review")
+    if version >= 11:
+        brief_keys += ("scale",)
     grouped = [g for g in goals if g["display"] == "timing"]
     if version >= 6 and grouped:
         if len(grouped) < 2:
@@ -699,6 +787,8 @@ def render(data, with_links=True, check_archive=False):
         brief_keys += ("timing",)
     fields(data["brief"], brief_keys, "brief")
     brief = {k: line(data["brief"][k], f"brief.{k}") for k in brief_keys}
+    if version >= 11:
+        brief["progress"] += " " + brief["scale"]
     if version >= 7:
         if info["summary"] == brief["impact"]:
             raise ValueError("brief.impact must explain the effect of the work")
@@ -728,6 +818,11 @@ def render(data, with_links=True, check_archive=False):
     if delivery not in DELIVERY or info["verdict"] not in ("stop", "continue", "pending"):
         raise ValueError("unknown delivery or review verdict")
     complete = delivery in ("local", "no-change", "pushed", "deployed")
+    incidents, unresolved = incident_notes(data) if version >= 11 else ([], False)
+    if unresolved and delivery not in ("held", "paused", "rolled-back", "pending", "assessment"):
+        raise ValueError("unresolved incident: hold delivery, use paused before release or pending during recovery")
+    if incidents:
+        brief["progress"] += "\n\n" + "\n\n".join(incidents)
     activity, rounds, takeaways, notes = round_history(data, delivery)
     research = {p["research"] for p in plans if not legacy}
     if research - {"open", "complete", "blocked"}:
@@ -789,7 +884,7 @@ def render(data, with_links=True, check_archive=False):
         raise ValueError("include an independent engineering objective with its evidence or uncertainty")
     evidence_tables, pending = engineering_evidence(data, goals, notes) if version >= 8 else ([], False)
     failed = set(failures)
-    blocked = bool(failed)
+    blocked = bool(failed) or unresolved
     if complete and (blocked or info["verdict"] != "stop"):
         raise ValueError("completion conflicts with unresolved checks or depth review")
     if not highlights:
@@ -996,6 +1091,10 @@ def check_index(text, data):
     missing = names - {item["workflow"].strip() for item in data["inventory"]}
     if missing:
         raise ValueError(f"current benchmarks missing from inventory: {', '.join(sorted(missing))}")
+    if data["version"] >= 11:
+        for item in data["inventory"]:
+            if item["coverage"] == "alias" and item["workflow"].strip() in names:
+                raise ValueError(f"{item['workflow']}: current benchmark cannot be an alias")
 
 
 def check_links(run, index, generated, data):

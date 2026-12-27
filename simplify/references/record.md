@@ -8,7 +8,7 @@ the following files as they become useful.
 
 | File | Contents |
 |---|---|
-| state.md | Goal, scope, baseline and checkpoint SHAs, effort, limits, used rounds, next action, links and blockers |
+| state.md | Goal, scope, baseline and checkpoint SHAs, effort, limits, used rounds, next action, links and blockers. Log preservation operations, stash IDs, incidents and recovery evidence as they occur. |
 | architecture.md | Workflows, ownership, integrations, clean-slate comparison |
 | behavior-inventory.md | Case, expected result and effects, protection, status, gaps |
 | baseline.md | Changes since the last run, affected workflows, refreshed entry measurements, reproduction, environment, methods, failures and link to the permanent original |
@@ -245,8 +245,10 @@ run, whether it matters, what is still uncertain, why work stopped and
 what needs approval without knowing the implementation? Check that every
 claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
-Check that the strongest comparisons and any material reviewer corrections
-are visible, and that every follow-up threshold has a defensible basis.
+Check that the largest structural change, strongest comparisons and any
+material reviewer corrections are visible. Reconcile incident disclosures
+with failed commands, partial effects and recovery evidence, including
+recovered near misses. Check that every follow-up threshold has a defensible basis.
 Confirm the next step fits the evidence and current authority.
 
 Send the complete [checked reply](reporting.md#commands) unchanged. Never

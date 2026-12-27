@@ -91,19 +91,24 @@ class ReportTests(unittest.TestCase):
         self.data["goals"].append(dict(self.data["goals"][1], name="Import"))
         self.assertIn("standalone requirement", self.cli(invalid=True))
 
-    def test_shared_evidence_requires_equivalent_work_and_decision(self):
-        row = dict(workflow="Preview", coverage="shared", source="Preview renderer", objective="Missing")
+    def test_alias_requires_equivalent_work_and_no_independent_benchmark(self):
+        row = dict(workflow="Download", coverage="alias", source="Export button", objective="Missing")
         self.data["inventory"].append(row)
         row["reason"] = "Same worker."
         self.assertIn("bottleneck", self.cli(invalid=True))
         del row["reason"]
+        row["counterexample"] = "Both labels name the same button, including on a cold start."
         row.update(bottleneck="The replay traced both waits to the same layout pass.",
                    conditions="Both measure layout on the same 100 pages with empty caches.",
                    decision="Retain reuse for both only if all 100 pages match.")
-        self.assertIn("shared engineering objective", self.cli(invalid=True))
+        self.assertIn("canonical engineering objective", self.cli(invalid=True))
         row.update(objective="Export")
         self.cli("--write")
-        for field in ("bottleneck", "conditions", "decision"):
+        (self.folder / "state.md").touch()
+        (self.folder / "index.md").write_text("|Workflow|Goal and source|\n|---|---|\n|Download|8 s|")
+        error = self.cli("--check", "--links", "index.md", cwd=self.folder, invalid=True)
+        self.assertIn("current benchmark cannot be an alias", error)
+        for field in ("bottleneck", "conditions", "decision", "counterexample"):
             value = row.pop(field)
             self.assertIn(value, self.report.read_text())
             self.assertIn(field, self.cli(invalid=True))
@@ -111,8 +116,65 @@ class ReportTests(unittest.TestCase):
         row["conditions"] = row["bottleneck"]
         self.assertIn("distinguish", self.cli(invalid=True))
         row["conditions"] = "Identical layout clocks on the same cold inputs."
+        row["counterexample"] = row["conditions"]
+        self.assertIn("distinguish", self.cli(invalid=True))
+        row["counterexample"] = "One button under two labels."
+        self.data["goals"].append(dict(self.data["goals"][0], name="Download"))
+        self.assertIn("distinct goal", self.cli(invalid=True))
+        self.data["goals"].pop()
+        row["coverage"] = "shared"
+        self.cli(invalid=True)
+        row["coverage"] = "alias"
         self.data["inventory"].append(row)
         self.assertIn("duplicate inventory", self.cli(invalid=True))
+
+    def test_user_work_incidents_must_survive_recovery_and_reply(self):
+        event = dict(event="Temporary save failed.", impact="Unrelated work was at risk.",
+                     evidence="Original stash IDs, file contents and staging match.", state="recovered")
+        self.data["incidents"].append(event)
+        chat = self.cli("--write")
+        for body in (chat, self.report.read_text()):
+            self.assertIn("Recovered incident", body)
+            self.assertIn(event["evidence"], body)
+        draft = self.folder / "draft.md"
+        draft.write_text(chat.replace(event["impact"], ""))
+        self.cli("--check-reply", str(draft), invalid=True)
+        event.update(state="unresolved", evidence="Index contents unconfirmed.")
+        self.assertIn("hold delivery", self.cli(invalid=True))
+        self.data.update(delivery="paused")
+        self.assertIn("blocker", self.cli(invalid=True))
+        self.data.update(closing=dict(kind="blocker", reason="Unrelated changes need protection.",
+                                      prerequisite="Confirm the original contents before recovery."))
+        self.assertIn("Unresolved incident", self.cli())
+
+    def test_numeric_outcomes_use_original_precision_and_rule(self):
+        goal = self.data["goals"][1]
+        result = dict(rule="median", values=["2.032", "2.016", "1.9376", "1.9758"], context="cold runs")
+        goal.update(before="2.47 s", target="<2 s", result=result, gap="auto", status="achieved")
+        self.assertIn("1.9959 s median, 2/4 passed, cold runs · consistency unproven", self.cli())
+        result.update(values=["1.999999999999999999", "2", "1.8"])
+        self.assertIn("1.999999999999999999 s median, 2/3 passed", self.cli())
+        result.update(values=["1.9", "2.1"])
+        self.assertIn("unrounded", self.cli(invalid=True))
+        goal.update(status="improving")
+        self.cli("--write")
+        self.assertIn("strict limit missed", self.report.read_text())
+        goal.update(target="≤2 s", status="achieved")
+        self.cli()
+        result.update(rule="each")
+        self.assertIn("unrounded", self.cli(invalid=True))
+        goal.update(result="2.00 s median")
+        self.assertIn("automatic gap", self.cli(invalid=True))
+        goal.update(gap="at boundary", result="2.00 s p50", target="<2 s cold")
+        self.assertIn("unrounded", self.cli(invalid=True))
+
+    def test_required_worst_sample_cannot_hide_behind_a_passing_median(self):
+        goal = self.data["goals"][0]
+        result = dict(rule="each", values=["7", "7", "9.01"], context="independent trials")
+        goal.update(result=result, gap="auto", display="chat")
+        self.assertIn("unrounded each", self.cli(invalid=True))
+        result.update(values=["7", "8", "9"])
+        self.assertIn("9 s worst, 3/3 passed", self.cli())
 
     def test_numerical_advice_requires_its_own_basis_and_decision(self):
         self.data["closing"] = dict(kind="targeted", reason="The remaining gap was 1 s.",
@@ -136,8 +198,22 @@ class ReportTests(unittest.TestCase):
         threshold["condition"] = "over 1 s"
         self.assertIn("quote", self.cli(invalid=True))
 
+    def test_version_ten_keeps_its_original_evidence_and_field_set(self):
+        self.data.update(version=10)
+        del self.data["incidents"], self.data["brief"]["scale"]
+        self.data["inventory"].append(dict(workflow="Preview", coverage="shared", source="Replay",
+                                           objective="Export", bottleneck="Layout", conditions="Cold runs",
+                                           decision="Check each page."))
+        archived = runpy.run_path(str(SCRIPT))["render"](self.data, check_archive=True)
+        for name, body in archived.items():
+            (self.folder / name).write_text(body)
+        self.cli("--check")
+        self.cli("--check-reply", str(self.chat))
+        self.assertIn("version 11", self.cli("--write", invalid=True))
+
     def test_version_nine_remains_checkable_with_original_sharing_and_link_rules(self):
         self.data.update(version=9)
+        del self.data["incidents"], self.data["brief"]["scale"]
         del self.data["thresholds"], self.data["brief"]["validation"], self.data["brief"]["review"]
         self.data["inventory"].append(dict(workflow="Preview", coverage="shared", source="Replay",
                                            objective="Export", reason="Same replay."))
@@ -148,7 +224,7 @@ class ReportTests(unittest.TestCase):
         draft = self.folder / "draft.md"
         draft.write_text(archived["chat.md"].replace("(final-report.md)", "(/project/final-report.md)"))
         self.cli("--check-reply", str(draft))
-        self.assertIn("version 10", self.cli("--write", invalid=True))
+        self.assertIn("version 11", self.cli("--write", invalid=True))
 
     def test_checked_reply_includes_every_section_and_only_verified_links(self):
         self.folder = self.folder / "Run (local)"
@@ -164,7 +240,7 @@ class ReportTests(unittest.TestCase):
         for text in (chat, reply, reply.rstrip()):
             draft.write_text(text)
             self.cli("--check-reply", str(draft))
-        for section in ("progress", "validation", "review", "proof"):
+        for section in ("progress", "scale", "validation", "review", "proof"):
             value = self.data["brief"][section]
             self.assertIn(value, reply)
             draft.write_text(reply.replace(value, ""))

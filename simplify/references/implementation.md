@@ -1,5 +1,40 @@
 # Protect, simplify and verify
 
+## Protect user work and stashes
+
+Prefer a read-only comparison against the recorded revision or an authorized
+isolated checkout. Keep the live checkout, index, untracked files and
+existing stashes intact. Never use a blanket stash, clean, reset, restore
+or checkout that discards changes to prepare a baseline. Do not force a
+branch switch. Record the initial state in the private run's `state.md` and compare again
+before any restoration. A concurrent change belongs to someone else until
+proven otherwise.
+
+If temporary stashing is necessary and authorized, limit it to paths
+containing only this task's changes. Record HEAD, the ordered stash object
+IDs and the expected staged, unstaged and untracked contents first. Use a
+unique run marker. Check the command's exit status **and** verify exactly
+one new entry, the prior list intact, the expected base, marker, paths
+and contents. Save its full object ID in that same record.
+
+- On failure, no change or uncertainty, stop the sequence immediately.
+  Never restore from a cleanup trap or fall through to a previous entry.
+  Inspect for partial effects even when Git reported failure.
+- Check the destination for conflicts. Use `git stash apply --index`
+  with the verified task object's full ID to restore it. Never
+  select a restore by position, name or implicit latest. Never use
+  `stash pop` or `stash clear`. Verify content and staging before cleanup.
+  Remove only a verified task entry, and only when exclusive access and
+  its current selector-to-ID match are certain. Otherwise preserve it and
+  disclose the remaining state.
+- If an operation touched or attempted to restore unrelated work, stop
+  dependent edits. Preserve conflicts and unfamiliar files. Reconcile
+  against the entry state, including untracked files and stash IDs.
+  Never infer ownership from a matching filename or identical bytes alone.
+  Record the [incident](reporting.md#operational-incidents) immediately
+  and keep delivery on hold until preservation is verified. Ask before
+  any recovery that might overwrite or delete user work.
+
 ## Protect the original first
 
 Throughout implementation the comparison and rollback baseline is this

@@ -57,9 +57,9 @@ file out of the current outputs before checking.
 Copy the entire verified response verbatim, from the headline to the
 links. Do not condense it or add a second conclusion. Any separate draft
 or difference requires this additional check on the exact outgoing text.
-Pass a draft path or `-` for standard input. Version 10 accepts only the
+Pass a draft path or `-` for standard input. Since version 10 only the
 generated text with either the original relative footer or the generated
-absolute footer. Earlier reports retain their original validation rules.
+absolute footer is accepted. Earlier reports retain their original validation rules.
 Fix the source and repeat generation and checks on failure. The script
 cannot inspect a message once sent. When a user explicitly requests an
 incompatible format, check the generated report, compare the requested
@@ -85,7 +85,8 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":10,
+  "version":11,
+  "incidents":[],
   "thresholds":[],
   "closing":{
     "kind":"none",
@@ -111,6 +112,7 @@ change. Use an empty `modernization` array when none qualifies.
     "scope":"broad",
     "impact":"A layout fix now applies to both, and local exports finished a second sooner.",
     "progress":"100 pages took 12 s originally, 8 s at entry and 7 s now. Live speed is unverified.",
+    "scale":"Two layout implementations became one, removing 310 production lines.",
     "validation":"Interrupted exports resumed without skipping or repeating a page.",
     "review":"Reviewers asked for an older client check. Every original link opened on the final build.",
     "proof":"Local commit C passed 28 tests. Nothing shipped. Release needs a separate request."
@@ -209,10 +211,16 @@ in the full report.
   this run's contribution, comparable history and any important uncertainty.
   Use round notes for distinct supporting details. Avoid repeating the opening.
   For cleanup, lead with changes to independent decisions, edits needed
-  or obsolete paths. Keep token and line counts in the supporting record
-  unless requested or relevant to acceptance. Always disclose regressions.
+  or obsolete paths. Keep routine scanner totals in the supporting record.
+  Always disclose regressions.
   For Duplication explain a concrete risk reduced or why separation helps.
   If only scanner counts are available, mark the benefit unknown.
+- In `brief.scale` give the largest structural change and why it matters
+  in one sentence. Prefer paths retired, calls avoided or responsibilities
+  eliminated. For substantial deletions include the **net production**
+  reduction from comparable entry and final scans. Keep tests, generated
+  files and unrelated changes separate. If no structural work was retained,
+  give the scope investigated or the limitation. Avoid repeating round notes.
 - Mark the most useful 2–4 goals `display: chat`, others `detail`.
   Include a representative engineering objective and material aspirations.
   For material performance work surface the leading engineering estimate,
@@ -242,7 +250,10 @@ in the full report.
   experiment or tradeoff. Use `brief.validation` for the strongest direct
   comparison or adversarial check. Name what could have gone wrong and
   what passed or failed. Favor randomized cases, error paths or recovery
-  when material. Keep distinct results separate and avoid double counting.
+  when material. Give one or two concrete counts with outcomes, such as
+  records rebuilt identically and randomized comparisons with zero mismatches.
+  Mention failed or skipped checks that affect confidence. Never add totals
+  from overlapping suites or retries. Keep distinct results separate.
   In `brief.review` say what reviewers caught and how the correction was
   rechecked, or state the actual verdict and limits. Use one short sentence
   each where possible. If no checks or review ran, explain why. Keep the
@@ -309,9 +320,43 @@ for the observation that would settle the decision without inventing
 a number. Check prose manually too. The script recognizes common numeric
 comparisons such as “above 4 s”. Keep background measurements in the scorecard.
 
+## Operational incidents
+
+Record incidents immediately in `state.md`, even on a failed attempt.
+Carry every incident into `incidents` in the report. Use an empty
+list only when none occurred. Include near misses involving user files,
+stashes, the index, another process's work, external state or privacy.
+For each give a short `event`, actual or possible `impact`, `state`
+(`recovered` or `unresolved`) and `evidence` of preservation or what
+remains uncertain. Never include private contents. Keep even fully
+recovered incidents in both reports. Confirm identity, contents and
+staging, not just counts. Follow the [recovery rules](implementation.md#protect-user-work-and-stashes).
+An unresolved incident blocks completion and needs blocker advice. Use
+`paused` for interrupted work before release and `pending` during active
+recovery. If a release step failed, keep its required recovery record too.
+
+## Numeric samples
+
+For repeated measurements against a simple numerical limit, use a structured
+`result` and `gap: "auto"`. Write the bare comparison, decimal and optional unit
+in `target`. Omit thousands separators and put qualifiers such as cold start
+in `context`. For example, with `target: "<2 s"` use
+`{"rule":"median","values":["2.03","2.02","1.94","1.97"],"context":"four cold runs"}`.
+Supply decimal strings at recorded precision in the target unit, converted
+without rounding. The script evaluates the exact median (1.995 s here)
+and prints up to five significant digits unless more are needed, the
+individual pass count (2/4) and the mixed outcome. Use `each` for an
+every-trial requirement. It compares the worst observation. Supported
+operators are <, ≤, <=, >, ≥ and >=. Apply the predeclared statistic
+separately to each goal. A median pass with mixed trials means consistency
+remains unproven. Never round across a boundary in the summary or index.
+For different statistics or compound limits, retain the text result, cite
+the calculation and verify the original rule independently. Keep historical
+medians without raw data as context and mark the current result unverified.
+
 ## Attribute progress
 
-Use `version: 10`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 11`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -523,7 +568,8 @@ For example, ask “Does repeated parsing delay the first preview?” Test
 matched cold previews with and without reuse, including validation costs.
 Describe what result would change the decision. Keep current timings in
 `result` even if savings are unknown. “Avoid extra work” supplies no test.
-Give each workflow its own evidence. Group genuinely shared work once.
+Give each workflow its own evidence. Cite a common trial once and explain
+each workflow's result separately.
 
 Link a pending investigation to `improving`, `blocked` or `approval needed`.
 Do available in-scope work now. Pause if a limit interrupts it. For a
@@ -556,12 +602,14 @@ benchmarks. Record `workflow` (stable goal or benchmark name), `source`
 
 - `objective` requires an engineering goal of the same name. Use it even
   for a passing workflow or a material unknown that still needs investigation.
-- `shared` adds `objective` naming another engineering goal. Give three
-  separate statements, `bottleneck` citing the same measured constraint,
-  `conditions` showing comparable workloads, clocks and state, and
-  `decision` explaining why the same test leads to the same action for
-  both. Preserve distinct measurements, requirements and aspirations.
-  Split workflows when any of these claims lacks evidence.
+- `alias` replaces `shared` for alternate names of the same workload only.
+  Give `objective` naming the canonical goal, `bottleneck` citing the
+  measured constraint, `conditions` showing identical workload, clock,
+  environment and state, `decision` explaining the common action and
+  `counterexample` describing how you tested whether they could diverge.
+  A current benchmark row or a row with its own goal cannot be an alias.
+  Preserve the names and split
+  distinct workflows even when the same trace supplies both measurements.
 - Exclusions require `reason` with evidence. Use `retired` for removed
   workflows, `immaterial` for demonstrated low impact, `check only` for a
   binding safeguard with no independent workflow, or `outside scope` only

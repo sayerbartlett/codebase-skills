@@ -40,6 +40,9 @@ decision. Default to Autonomous with Full Stop or Full Send, Standard
 otherwise. Effort grants no authority. Preserve spent attempts on resume.
 Check release constraints and protect sensitive inputs early. Give Full
 Send the same investigative depth as Full Stop.
+Protect [user work and stashes](references/implementation.md#protect-user-work-and-stashes)
+before switching revisions or comparing builds. Never use `stash pop`
+or `stash clear`. A failed, ambiguous or empty save must never trigger a restore.
 
 ### Assess
 
@@ -58,7 +61,8 @@ Send the same investigative depth as Full Stop.
    independently of existing aspirations, even for passing workflows.
    Reconcile every in-scope workflow with an objective or evidenced
    exclusion. [Share objectives](references/benchmarks.md#check-coverage)
-   only when the same measured bottleneck, conditions and decision apply.
+   only for aliases of the same workload. Assess separate workloads
+   independently even if they reuse a trace or implementation.
    Choosing a priority never narrows a broad request.
    [Budget feasible gains](references/measurement.md#judge-feasibility)
    and reassess open goals. Keep binding requirements separate.
@@ -93,7 +97,8 @@ State priorities, engineering objectives, aspirations and requirements before ed
 Proceed without waiting for routine confirmation.
 Follow [protection and implementation](references/implementation.md) in
 small reversible waves. Verify behavior, [performance and noise](references/measurement.md#compare-performance)
-and record each result. [Reassess](references/cycles.md#repeat-within-the-request)
+and record each result. Judge thresholds before rounding. Distinguish the
+median from how many trials passed. [Reassess](references/cycles.md#repeat-within-the-request)
 without waiting for another prompt. Continue meaningful partial gains
 even if a stretch goal remains distant. Reuse the plan and reviews across
 skills. Preserve [retry and rollback limits](references/implementation.md#when-proof-stalls).
@@ -135,7 +140,8 @@ the selected boundary and reopen affected checks after changes.
 
 After the final decision or deployment, reconcile the index and records.
 Write the [plain-language opening](references/reporting.md#writing-for-chat)
-in `report.json`. Highlight what changed, the strongest behavioral tests,
+in `report.json`. Disclose incidents affecting user work even after full
+recovery. Highlight the scale of structural changes, the strongest behavioral tests,
 what reviewers caught, what remains uncertain and why work stopped.
 Justify numerical follow-up thresholds and give one recommendation.
 

@@ -75,6 +75,17 @@ candidate where possible. Restore the same test conditions between trials,
 including each cold start. Keep warmups separate. Record paired results, count,
 typical value and spread. Preserve slow trials and explain exclusions.
 
+Compare the original observations in the target unit at full recorded
+precision before rounding for display. Preserve strict versus inclusive
+limits. For an even sample count take the mean of the middle two sorted
+values for the ordinary median. Keep enough digits to show which side
+of a boundary the result falls on. Report how many individual trials
+passed alongside the statistic. A median can pass while consistency
+remains unproven. An every-trial limit still fails on one miss. Never
+change the statistic after seeing the samples. If no statistic was agreed,
+describe the observed median and spread without claiming a durable pass.
+See [numeric samples](reporting.md#numeric-samples).
+
 Use repeated matched trials for speed claims. A single comparison is an
 observation. If noise, ordering or drift could explain the result, isolate
 the cause or collect more pairs within the proof budget. Report inconclusive
