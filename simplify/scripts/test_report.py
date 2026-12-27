@@ -1,6 +1,7 @@
 """Exercise the documented report example and CLI without touching a project."""
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -17,7 +18,7 @@ class ReportTests(unittest.TestCase):
         self.data = json.loads(guide.split("```json\n")[1].split("```")[0])
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.folder = Path(temp.name)
+        self.folder = Path(temp.name).resolve()
         self.chat = self.folder / "chat.md"
         self.report = self.folder / "final-report.md"
         self.proposal = self.folder / "modernization.md"
@@ -31,7 +32,6 @@ class ReportTests(unittest.TestCase):
         return result.stderr if invalid else result.stdout
 
     def test_current_links_are_relative_to_each_record(self):
-        self.folder = self.folder.resolve()
         index = self.folder / "docs" / "current.md"
         index.parent.mkdir()
         index.write_text("[Run](../state.md)\n## History\n[Old](gone.md)")
@@ -91,19 +91,93 @@ class ReportTests(unittest.TestCase):
         self.data["goals"].append(dict(self.data["goals"][1], name="Import"))
         self.assertIn("standalone requirement", self.cli(invalid=True))
 
-    def test_shared_evidence_requires_a_real_objective_and_a_reason(self):
+    def test_shared_evidence_requires_equivalent_work_and_decision(self):
         row = dict(workflow="Preview", coverage="shared", source="Preview renderer", objective="Missing")
         self.data["inventory"].append(row)
-        self.assertIn("reason", self.cli(invalid=True))
-        row.update(reason="The same replay compares all previews to exported pages.")
+        row["reason"] = "Same worker."
+        self.assertIn("bottleneck", self.cli(invalid=True))
+        del row["reason"]
+        row.update(bottleneck="The replay traced both waits to the same layout pass.",
+                   conditions="Both measure layout on the same 100 pages with empty caches.",
+                   decision="Retain reuse for both only if all 100 pages match.")
         self.assertIn("shared engineering objective", self.cli(invalid=True))
         row.update(objective="Export")
-        self.cli()
+        self.cli("--write")
+        for field in ("bottleneck", "conditions", "decision"):
+            value = row.pop(field)
+            self.assertIn(value, self.report.read_text())
+            self.assertIn(field, self.cli(invalid=True))
+            row[field] = value
+        row["conditions"] = row["bottleneck"]
+        self.assertIn("distinguish", self.cli(invalid=True))
+        row["conditions"] = "Identical layout clocks on the same cold inputs."
         self.data["inventory"].append(row)
         self.assertIn("duplicate inventory", self.cli(invalid=True))
 
+    def test_numerical_advice_requires_its_own_basis_and_decision(self):
+        self.data["closing"] = dict(kind="targeted", reason="The remaining gap was 1 s.",
+                                    prompt="3 hosted traces would settle this. Compare them after rollout.")
+        self.assertNotIn("Why this threshold", self.cli())
+        self.data["closing"]["prompt"] = "Check whether parsing stays above 4 s after rollout."
+        self.assertIn("threshold", self.cli(invalid=True))
+        threshold = dict(condition="parsing stays above 4 s", decision="Profile streaming if exceeded.")
+        self.data["thresholds"].append(threshold)
+        self.assertIn("basis", self.cli(invalid=True))
+        threshold["basis"] = "Of the 9 s budget, other steps take about 5 s in ten matched runs."
+        preview = self.cli("--write")
+        self.assertIn(threshold["basis"], preview)
+        self.assertIn(threshold["decision"], self.report.read_text())
+        self.data["closing"]["prompt"] += " Also check if loading stays above 4 s."
+        self.assertIn("threshold", self.cli(invalid=True))
+        self.data["closing"]["prompt"] = "Check whether parsing stays above 4 s after rollout."
+        self.data["reopen"] = "If retries exceed 10% of requests."
+        self.assertIn("threshold", self.cli(invalid=True))
+        self.data["reopen"] = "When the next trace arrives."
+        threshold["condition"] = "over 1 s"
+        self.assertIn("quote", self.cli(invalid=True))
+
+    def test_version_nine_remains_checkable_with_original_sharing_and_link_rules(self):
+        self.data.update(version=9)
+        del self.data["thresholds"], self.data["brief"]["validation"], self.data["brief"]["review"]
+        self.data["inventory"].append(dict(workflow="Preview", coverage="shared", source="Replay",
+                                           objective="Export", reason="Same replay."))
+        archived = runpy.run_path(str(SCRIPT))["render"](self.data, check_archive=True)
+        for name, body in archived.items():
+            (self.folder / name).write_text(body)
+        self.cli("--check")
+        draft = self.folder / "draft.md"
+        draft.write_text(archived["chat.md"].replace("(final-report.md)", "(/project/final-report.md)"))
+        self.cli("--check-reply", str(draft))
+        self.assertIn("version 10", self.cli("--write", invalid=True))
+
+    def test_checked_reply_includes_every_section_and_only_verified_links(self):
+        self.folder = self.folder / "Run (local)"
+        self.folder.mkdir()
+        (self.folder / "index.md").touch()
+        (self.folder / "state.md").touch()
+        chat = self.cli("--write")
+        args = ("--check", "--links", "index.md", "--reply")
+        reply = self.cli(*args, cwd=self.folder)
+        self.assertIn("Run%20%28local%29/final-report.md", reply)
+        self.assertNotIn(str(self.folder), chat)
+        draft = self.folder / "reply.md"
+        for text in (chat, reply, reply.rstrip()):
+            draft.write_text(text)
+            self.cli("--check-reply", str(draft))
+        for section in ("progress", "validation", "review", "proof"):
+            value = self.data["brief"][section]
+            self.assertIn(value, reply)
+            draft.write_text(reply.replace(value, ""))
+            self.assertIn("entire checked reply", self.cli("--check-reply", str(draft), invalid=True))
+        for text in (reply.replace("final-report.md", "other.md"),
+                     reply.replace(self.data["rounds"][0]["takeaway"], "Done."),
+                     reply.replace("### Codebase health", "Added advice.\n### Codebase health")):
+            draft.write_text(text)
+            self.cli("--check-reply", str(draft), invalid=True)
+        (self.folder / "chat.md").write_text("A short recap.")
+        self.assertIn("stale chat.md", self.cli(*args, cwd=self.folder, invalid=True))
+
     def test_link_check_rejects_escapes_and_never_follows_symlinks(self):
-        self.folder = self.folder.resolve()
         (self.folder / "index.md").touch()
         (self.folder / "alias").symlink_to(self.folder.parent, target_is_directory=True)
         self.cli("--write")
@@ -115,7 +189,6 @@ class ReportTests(unittest.TestCase):
         self.assertIn("requires --check", self.cli("--write", "--links", "index.md", invalid=True))
 
     def test_link_check_rejects_untrusted_record_paths(self):
-        self.folder = self.folder.resolve()
         self.cli("--write")
         args = ("--check", "--links", "index.md")
         (self.folder / "index.md").touch()
@@ -126,7 +199,6 @@ class ReportTests(unittest.TestCase):
         self.assertIn("report.json", self.cli(*args, cwd=nested, invalid=True))
 
     def test_prose_cannot_hide_a_broken_link_behind_history(self):
-        self.folder = self.folder.resolve()
         self.cli("--write")
         (self.folder / "state.md").touch()
         index = self.folder / "index.md"
@@ -438,7 +510,7 @@ class ReportTests(unittest.TestCase):
         self.data["goals"][1].update(change="unknown", observed="worse", result="9 s (one trial)")
         preview = self.cli("--write")
         draft = self.folder / "reply.md"
-        draft.write_text(preview.replace("(final-report.md)", "(/project/final-report.md)"))
+        draft.write_text(preview)
         self.assertEqual(self.cli("--check-reply", str(draft)), "")
         for altered in (preview.replace("Maintained · improved", "Passed"),
                         preview.replace(" · worse sample, inconclusive", ""),
@@ -745,7 +817,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn(self.data["closing"]["prompt"], closing)
         self.assertGreater(preview.index(closing), preview.index(self.data["brief"]["proof"]))
         draft = self.folder / "draft.md"
-        draft.write_text(preview.replace("(modernization.md)", "(/workspace/modernization.md)"))
+        draft.write_text(preview)
         self.cli("--check-reply", str(draft))
         for altered in (preview.replace(closing, ""), preview.replace(self.data["decision"], ""),
                         preview.replace("without changing", "and update"),

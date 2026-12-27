@@ -22,11 +22,12 @@ python3 "$skill/scripts/report.py" "$run/report.json"
 
 Generate and check the exact Markdown before delivery using the current
 status. After the final decision, including after deployment, update the
-evidence and repeat both commands.
+evidence and repeat both commands. Use the second command's output as
+the final response with local report links ready to open.
 
 ```sh
-python3 "$skill/scripts/report.py" "$run/report.json" --write
-python3 "$skill/scripts/report.py" "$run/report.json" --check --links "$index"
+python3 "$skill/scripts/report.py" "$run/report.json" --write >/dev/null &&
+python3 "$skill/scripts/report.py" "$run/report.json" --check --links "$index" --reply
 ```
 
 For current handoffs verify the working directory is the project root.
@@ -35,7 +36,9 @@ its current section (before `## History`), `state.md` and all generated
 outputs. Encode spaces and parentheses in destinations. Keep files
 inside the project without symlinks. Use code spans for literal examples.
 Verify anchors, reference-style links and the meaning of each link yourself.
-No remote requests. Adapt absolute paths and editor links only in chat.
+No remote requests. The saved reports keep relative links. `--reply`
+expands only the generated footer destinations for the local recipient.
+Use relative links when absolute paths must stay private.
 Use plain `--check` for archives. If permissions, record layout or Markdown
 syntax preclude the scan, pair that check with manual verification of
 permitted links. Disclose gaps. Repair broken current links before handoff.
@@ -44,18 +47,23 @@ permitted links. Disclose gaps. Repair broken current links before handoff.
 `modernization.md` beside the input. Preserve existing hand-written records.
 Preview and write print the chat summary. Check exits nonzero for incomplete
 data or missing or stale outputs. Correct the source record and regenerate
-before completion. Do not edit the output by hand. If a prior proposal is
+before completion. Preserve the original measurement and goal. Never invent
+a cutoff or relabel a miss to make validation pass. Keep a verified
+pass in the goal and record any limit on further gains separately in
+the investigation. Do not edit the output by hand. If a prior proposal is
 superseded, preserve that decision in history and move its old generated
 file out of the current outputs before checking.
 
-For the default reply copy the opening explanation, Markdown tables,
-estimate and investigation notes, shared timing note, stopping reason
-and closing recommendation verbatim.
-Keep links outside the tables so adapting their destinations is safe.
-When preparing a separate draft, check those elements against the
-generated summary before sending. Pass a draft path or `-` for
-standard input. This check also accepts earlier reports. It compares
-the supplied draft and cannot inspect a message after it is sent.
+Copy the entire verified response verbatim, from the headline to the
+links. Do not condense it or add a second conclusion. Any separate draft
+or difference requires this additional check on the exact outgoing text.
+Pass a draft path or `-` for standard input. Version 10 accepts only the
+generated text with either the original relative footer or the generated
+absolute footer. Earlier reports retain their original validation rules.
+Fix the source and repeat generation and checks on failure. The script
+cannot inspect a message once sent. When a user explicitly requests an
+incompatible format, check the generated report, compare the requested
+format manually against it and disclose that the final format differs.
 
 ```sh
 python3 "$skill/scripts/report.py" "$run/report.json" --check-reply "$run/draft.md"
@@ -77,7 +85,8 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":9,
+  "version":10,
+  "thresholds":[],
   "closing":{
     "kind":"none",
     "reason":"The remaining one-second gap does not justify upgrading every installed app without a demonstrated benefit."
@@ -102,7 +111,9 @@ change. Use an empty `modernization` array when none qualifies.
     "scope":"broad",
     "impact":"A layout fix now applies to both, and local exports finished a second sooner.",
     "progress":"100 pages took 12 s originally, 8 s at entry and 7 s now. Live speed is unverified.",
-    "proof":"Local commit C passed 28 tests and independent review. Nothing shipped. Release needs a separate request."
+    "validation":"Interrupted exports resumed without skipping or repeating a page.",
+    "review":"Reviewers asked for an older client check. Every original link opened on the final build.",
+    "proof":"Local commit C passed 28 tests. Nothing shipped. Release needs a separate request."
   },
   "since": "Prior B was the clean entry revision. No intervening changes.",
   "history": [
@@ -168,7 +179,7 @@ change. Use an empty `modernization` array when none qualifies.
   "challenge":"Direct reuse could avoid a rollout, but broke old links.",
   "decision":"The compatible alternative showed no reliable gain in ten local trials. Testing adoption would require updating installed apps.",
   "reopen":"When older apps support both formats, retest skipping the catalog rewrite.",
-  "verification":"All 100 page comparisons and 28 tests passed. Independent code review clear.",
+  "verification":"All 100 page comparisons and 28 tests passed, including resuming after interruption. The older client opened all original links on the final build. Independent code review clear.",
   "delivery":"local",
   "release":"I accepted local commit C. No push or deployment. Publishing requires review of the release payload.",
   "links":"[Run record](state.md) · [Proposal](modernization.md)"
@@ -228,8 +239,15 @@ in the full report.
   recovery. More tests, more reviewers and unchanged outputs alone do
   not demonstrate improved reliability.
 - `decision` explains why work stopped or continues, including the key
-  experiment or tradeoff. `brief.proof` summarizes verification, the independent
-  verdict, delivery, revision, residual risks and unverified behavior. Name any
+  experiment or tradeoff. Use `brief.validation` for the strongest direct
+  comparison or adversarial check. Name what could have gone wrong and
+  what passed or failed. Favor randomized cases, error paths or recovery
+  when material. Keep distinct results separate and avoid double counting.
+  In `brief.review` say what reviewers caught and how the correction was
+  rechecked, or state the actual verdict and limits. Use one short sentence
+  each where possible. If no checks or review ran, explain why. Keep the
+  detailed evidence in `verification`. Use `brief.proof` for the remaining
+  checks, delivery, revision, residual risks and unverified behavior. Name any
   blocker or rollback. Retain required disclosures from the delivery mode.
 - Rank proposals in the detailed record. Each `recommendation` explains
   the problem, likely benefit, main risk and whether it is worthwhile.
@@ -277,9 +295,23 @@ remain, name what the strongest competing approach showed, which limit
 intervened or which safeguard would be compromised. Count experiments
 separately. Reviewer agreement or a round count alone cannot justify a stop.
 
+Record numeric investigation triggers in `thresholds`, empty when none
+apply. For each quote the exact `condition` from the closing advice,
+`reopen` or an optimized investigation's reopening rule. Include the
+metric and cutoff. Give a short `basis` with a named requirement or
+derivation, workload and uncertainty, and the `decision` crossing it
+changes. The basis appears in chat for visible triggers. For example,
+“median parsing exceeds 2 s” could justify investigating streaming if a
+5 s budget has 3 s of measured fixed costs on comparable files. Account
+for variation and repeat samples before acting. A trigger grants no
+authority and never changes a release requirement. If unsupported, ask
+for the observation that would settle the decision without inventing
+a number. Check prose manually too. The script recognizes common numeric
+comparisons such as “above 4 s”. Keep background measurements in the scorecard.
+
 ## Attribute progress
 
-Use `version: 9`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 10`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -524,9 +556,12 @@ benchmarks. Record `workflow` (stable goal or benchmark name), `source`
 
 - `objective` requires an engineering goal of the same name. Use it even
   for a passing workflow or a material unknown that still needs investigation.
-- `shared` adds `objective` naming another engineering goal and `reason`
-  showing why that same test and evidence settle both. Preserve distinct
-  measurements, requirements and aspirations.
+- `shared` adds `objective` naming another engineering goal. Give three
+  separate statements, `bottleneck` citing the same measured constraint,
+  `conditions` showing comparable workloads, clocks and state, and
+  `decision` explaining why the same test leads to the same action for
+  both. Preserve distinct measurements, requirements and aspirations.
+  Split workflows when any of these claims lacks evidence.
 - Exclusions require `reason` with evidence. Use `retired` for removed
   workflows, `immaterial` for demonstrated low impact, `check only` for a
   binding safeguard with no independent workflow, or `outside scope` only

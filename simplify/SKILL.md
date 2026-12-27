@@ -12,8 +12,8 @@ Give a redesign the same consideration as a local improvement. Preserve
 behavior, appearance, data integrity, security, reliability and performance.
 Make the system easier to understand, change and operate. Treat line
 reduction as evidence, never a quota.
-Use the [visual report](#final-reply) for the final answer in every mode,
-including after deployment. Keep the user's requested format if specified.
+Use the [verified visual reply](#final-reply) in every mode, including
+after deployment. An explicit user format takes precedence.
 
 ## Choose scope and authority first
 
@@ -57,7 +57,9 @@ Send the same investigative depth as Full Stop.
    [derive engineering objectives](references/benchmarks.md#set-objectives)
    independently of existing aspirations, even for passing workflows.
    Reconcile every in-scope workflow with an objective or evidenced
-   exclusion. Choosing a priority never narrows a broad request.
+   exclusion. [Share objectives](references/benchmarks.md#check-coverage)
+   only when the same measured bottleneck, conditions and decision apply.
+   Choosing a priority never narrows a broad request.
    [Budget feasible gains](references/measurement.md#judge-feasibility)
    and reassess open goals. Keep binding requirements separate.
    [Trace duplication](references/measurement.md#measure-meaningful-duplication)
@@ -131,15 +133,15 @@ the selected boundary and reopen affected checks after changes.
 
 ## Final reply
 
-After the last review, decision or deployment, reconcile the index,
-latest verified run, scorecard, findings and stopping decision. Update
-`report.json`, [generate and validate](references/reporting.md#commands)
-all outputs. Give the [visual chat summary](references/record.md#chat-report)
-with working links, including after deployment. [Check the actual reply](references/record.md#check-the-reply)
-against the completed checklist. Explain [what changed and why it matters](references/reporting.md#writing-for-chat)
-in two or three plain sentences before the supporting numbers.
-Distinguish verified architectural changes from experiments.
-Keep tables and warnings verbatim. Show the strongest unresolved
-investigation and why work stopped even with rounds left. Recommend
-one next step before the links. Reserve no action for a justified stop
-with no worthwhile follow-up.
+After the final decision or deployment, reconcile the index and records.
+Write the [plain-language opening](references/reporting.md#writing-for-chat)
+in `report.json`. Highlight what changed, the strongest behavioral tests,
+what reviewers caught, what remains uncertain and why work stopped.
+Justify numerical follow-up thresholds and give one recommendation.
+
+As the last step [generate and check](references/reporting.md#commands)
+the complete reply with `--check --links "$index" --reply`. Send its output
+verbatim. Do not write a second summary. If anything changes, even a link,
+[validate the actual draft](references/record.md#check-the-reply) before
+sending. Fix errors in the source record and regenerate. Preserve explicit
+user format requests and disclose any check that could not run.

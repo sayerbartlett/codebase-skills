@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 
 STATUS = {
@@ -211,6 +211,32 @@ def next_step(item, delivery, blocked, plans, unfinished, version):
     return "\n\n".join(parts)
 
 
+def decision_thresholds(data, closing, reopen):
+    """Check common numeric triggers. Reviewers also check thresholds expressed in prose."""
+    items = rows(data, "thresholds", ["condition", "basis", "decision"], optional=True)
+    advice = [line(value, key) for key, value in data["closing"].items() if key != "kind"]
+    advice.append(reopen)
+    advice.extend(line(t["reopen"], "reopen") for t in data["investigations"] if "reopen" in t)
+    seen = set()
+    for item in items:
+        condition = item["condition"]
+        if condition in seen or not any(condition in text for text in advice):
+            raise ValueError("use each threshold condition once and quote it from the advice or reopening rule")
+        seen.add(condition)
+    comparison = re.compile(
+        r"(?:[<>]=?|[≤≥]|\b(?:under|over|below|above|exceeds?|reach(?:es)?|at least|at most|"
+        r"more than|less than|fewer than|greater than)\s+)\s*[$€£]?\d+(?:[.,]\d+)*", re.I)
+    for text in advice:
+        spans = [span for condition in seen for span in re.finditer(re.escape(condition), text)]
+        for match in comparison.finditer(text):
+            if not any(span.start() <= match.start() and match.end() <= span.end() for span in spans):
+                raise ValueError(f"explain the threshold in advice or reopening rule: {match[0]}")
+    visible = [t["basis"] for t in items if t["condition"] in closing]
+    if visible:
+        closing += "\n\n**Why this threshold matters** — " + " ".join(visible)
+    return closing, items
+
+
 def decision_label(data, delivery):
     if data.get("version", 0) < 6 or delivery == "pending":
         return "Decision"
@@ -243,7 +269,10 @@ def chat_report(info, brief, health, highlights, headline, activity, plans, with
             parts.append(f"**Recommendation** — {top['recommendation']} {proposal_decision(top)}")
         links.append("[Proposal details](modernization.md)")
     if takeaways:
-        parts.extend(["### Codebase health", health_table(health), brief["proof"]])
+        parts.extend(["### Codebase health", health_table(health)])
+        if "validation" in brief:
+            parts.append(f"**Verification** — {brief['validation']} {brief['review']}")
+        parts.append(brief["proof"])
     else:
         parts.extend([brief["proof"], "### Codebase health", health_table(health)])
     if closing:
@@ -519,8 +548,10 @@ def recovery_details(items, delivery, failed):
 def workflow_coverage(data, goals):
     """Reconcile both directions, including benchmarks absent from the chosen priorities."""
     exclusions = ("retired", "immaterial", "check only", "outside scope")
+    shared = ("objective", "reason") if data["version"] < 10 else (
+        "objective", "bottleneck", "conditions", "decision")
     inventory = rows(data, "inventory", ["workflow", "source", "coverage"], extra_fields=[
-        ("coverage", exclusions, "reason"), ("coverage", ("shared",), "objective", "reason")])
+        ("coverage", exclusions, "reason"), ("coverage", ("shared",), *shared)])
     objectives = {g["name"] for g in goals if g["kind"] == "engineering"}
     required = {g["name"] for g in goals if g["kind"] == "required"}
     aspirations = {g["name"] for g in goals if g["kind"] == "stretch"}
@@ -535,14 +566,19 @@ def workflow_coverage(data, goals):
             raise ValueError(f"{name}: unknown inventory coverage")
         if (coverage == "objective") != (name in objectives):
             raise ValueError(f"{name}: reconcile inventory with engineering objective")
-        if coverage == "shared" and item["objective"] not in objectives:
-            raise ValueError(f"{name}: name the shared engineering objective")
         if coverage == "outside scope" and data["brief"]["scope"] == "broad":
             raise ValueError(f"{name}: broad inventory cannot exclude by scope")
         if coverage == "check only" and (name not in required or name in aspirations):
             raise ValueError(f"{name}: check only needs a standalone requirement")
         detail = item.get("reason", "")
         if coverage == "shared":
+            if item["objective"] not in objectives:
+                raise ValueError(f"{name}: name the shared engineering objective")
+            if data["version"] >= 10:
+                proof = [item[k] for k in ("bottleneck", "conditions", "decision")]
+                if len({part.casefold() for part in proof}) != len(proof):
+                    raise ValueError(f"{name}: distinguish bottleneck, conditions and decision")
+                detail = " ".join(proof)
             detail = f"{item['objective']} — {detail}"
         records.append([name, item["source"], coverage, detail])
     missing = {g["name"] for g in goals} - seen
@@ -625,6 +661,8 @@ def render(data, with_links=True, check_archive=False):
     version = data.get("version", 0) if isinstance(data, dict) else 0
     if type(version) is not int:
         raise ValueError("version must be an integer")
+    if version >= 10:
+        keys.append("thresholds")
     if version >= 9:
         keys.append("inventory")
     if version >= 8:
@@ -634,8 +672,8 @@ def render(data, with_links=True, check_archive=False):
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 9 and not (check_archive and (archived or 2 <= version <= 8)):
-        raise ValueError("use report version 9 for new results")
+    if version != 10 and not (check_archive and (archived or 2 <= version <= 9)):
+        raise ValueError("use report version 10 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
@@ -652,6 +690,8 @@ def render(data, with_links=True, check_archive=False):
     goals = rows(data, "goals", goal_keys, extra_fields=estimate if version >= 7 else None)
     if version >= 7:
         brief_keys += ("impact",)
+    if version >= 10:
+        brief_keys += ("validation", "review")
     grouped = [g for g in goals if g["display"] == "timing"]
     if version >= 6 and grouped:
         if len(grouped) < 2:
@@ -767,6 +807,9 @@ def render(data, with_links=True, check_archive=False):
     if version >= 7 and data["closing"]["kind"] == "none":
         closing += f"\n\n{revisit}"
         revisit = ""
+    thresholds = []
+    if version >= 10:
+        closing, thresholds = decision_thresholds(data, closing, info["reopen"])
     decision = f"**{decision_label(data, delivery)}** — {info['decision']}"
     labels = [DELIVERY[delivery]]
     if blocked and delivery not in ("held", "rolled-back"):
@@ -840,6 +883,10 @@ def render(data, with_links=True, check_archive=False):
                 if key == "research" and current:
                     detail.append(plan["checks"])
         files["modernization.md"] = "\n\n".join(detail) + "\n"
+    if thresholds:
+        parts.extend(["### When to investigate again",
+                      table(["Condition", "Evidence for the threshold", "Decision it changes"],
+                            (item.values() for item in thresholds))])
     parts.extend([
         *recovery, "### Stopping decision",
         f"**Independent review · {info['verdict']}** — {info['coverage']}",
@@ -856,7 +903,16 @@ def render(data, with_links=True, check_archive=False):
     return files
 
 
-def check_reply(chat, draft):
+def linked_reply(chat, run):
+    """Convert only the generated footer links. Keep all local paths out of saved reports."""
+    body, footer = chat.rstrip("\n").rsplit("\n", 1)
+    def absolute(match):
+        return "](" + quote((run.resolve() / match[1]).as_posix(), safe="/:") + ")"
+    footer = re.sub(r"\]\((final-report\.md|modernization\.md)\)", absolute, footer)
+    return f"{body}\n{footer}\n"
+
+
+def check_reply(chat, draft, run=None):
     """Preserve tables and decision context while allowing host-specific footer links."""
     def tables(text):
         blocks = []
@@ -892,6 +948,10 @@ def check_reply(chat, draft):
                 raise ValueError("reply omits or changes the timing note or stopping reason")
         if conclusion(chat) != conclusion(draft):
             raise ValueError("reply must end with the generated next step before links")
+    if run is not None:
+        message = draft if draft.endswith("\n") else draft + "\n"
+        if message not in (chat, linked_reply(chat, run)):
+            raise ValueError("reply differs from chat.md: send the entire checked reply with its report links")
 
 
 def project_path(base, name, *, record=False):
@@ -970,10 +1030,14 @@ def main():
     mode.add_argument("--check", action="store_true", help="check saved files against report.json")
     parser.add_argument("--links", type=Path, metavar="INDEX",
                         help="with --check, check current local file links from the project root")
-    mode.add_argument("--check-reply", metavar="DRAFT", help="check reply tables and advice in a draft path or -")
+    parser.add_argument("--reply", action="store_true",
+                        help="with --check --links, print the verified reply with absolute report links")
+    mode.add_argument("--check-reply", metavar="DRAFT", help="validate the complete reply in a draft path or -")
     args = parser.parse_args()
     if args.links and not args.check:
         parser.error("--links requires --check")
+    if args.reply and not args.links:
+        parser.error("--reply requires --check --links")
     path = Path(args.input)
     if args.input == "-" and (args.write or args.check or args.check_reply):
         parser.error("file operations require report.json")
@@ -982,11 +1046,12 @@ def main():
             path = record_path(path)
         raw = sys.stdin.read() if args.input == "-" else path.read_text(encoding="utf-8")
         data = json.loads(raw, object_pairs_hook=unique_object)
-        files = render(data, with_links=args.input != "-", check_archive=args.check or bool(args.check_reply))
+        files = render(data, with_links=args.input != "-",
+                       check_archive=(args.check and not args.reply) or bool(args.check_reply))
         if args.check_reply:
             draft = (sys.stdin.read() if args.check_reply == "-"
                      else Path(args.check_reply).read_text(encoding="utf-8"))
-            check_reply(files["chat.md"], draft)
+            check_reply(files["chat.md"], draft, path.parent if data.get("version", 0) >= 10 else None)
             return
         if args.write or args.check:
             if path.name != "report.json":
@@ -1005,7 +1070,11 @@ def main():
                         draft = Path(tmp) / name
                         draft.write_bytes(contents.encode("utf-8"))
                         os.replace(draft, output)
-        if not args.check:
+        if args.reply:
+            reply = linked_reply(files["chat.md"], path.parent)
+            check_reply(files["chat.md"], reply, path.parent)
+            sys.stdout.write(reply)
+        elif not args.check:
             sys.stdout.write(files["chat.md"])
             if args.input == "-":
                 sys.stdout.write("\n" + files["final-report.md"])

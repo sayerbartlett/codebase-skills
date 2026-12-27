@@ -245,17 +245,14 @@ run, whether it matters, what is still uncertain, why work stopped and
 what needs approval without knowing the implementation? Check that every
 claim has support, every material finding and reviewer condition has a
 disposition in the full report, and no summary omits an important risk.
-Use `chat.md` as the default reply. Preserve its tables verbatim, including
-headers, icons, status descriptions, sample counts, uncertainty and every
-**Why** cell. Keep the activity line, round takeaways, architectural changes, prototype findings,
-maintenance, estimate check, leading open question, shared timing warning,
-stopping reason and final recommendation.
-Confirm the proposed next step fits the evidence and current authority.
-A maintained pass and a newly achieved goal
-must remain distinguishable. Adapt links outside tables as needed.
+Check that the strongest comparisons and any material reviewer corrections
+are visible, and that every follow-up threshold has a defensible basis.
+Confirm the next step fits the evidence and current authority.
 
-[Check the draft](reporting.md#commands) if composing it separately.
-A passing file check cannot verify the message sent. Compare the actual
-reply one last time. Fix the source and regenerate if it needs shortening.
-Honor explicit user format requests while keeping material warnings and
-the meaning of each status intact.
+Send the complete [checked reply](reporting.md#commands) unchanged. Never
+substitute a release recap. For a separate draft or any difference, run
+`--check-reply` on the exact intended message, including links. Checking
+`chat.md` against itself cannot validate a rewrite. On failure correct
+`report.json`, regenerate, check again and use the passing output. Compare
+the outgoing text one last time. Only an explicit user format overrides
+the default. Preserve warnings and decisions and disclose any manual check.

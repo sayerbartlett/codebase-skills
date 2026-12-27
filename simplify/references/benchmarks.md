@@ -164,8 +164,16 @@ including untouched ones. For each show the representative workflow,
 evidence inspected this run, goal and source, result, gap and next decision.
 Label evidence measured now, inspected now, reused or missing. For reused
 results check the relevant paths, workload and environment and cite the
-original measurement. Share one end-to-end measure across contributing
-components where appropriate. Keep deployment and user outcomes distinct.
+original measurement. Keep deployment and user outcomes distinct.
+
+Reuse a trace freely. Share an engineering objective only if evidence for
+both workflows identifies the same limiting work, equivalent measurement
+conditions and the same decision under either outcome. Compare input scale,
+state, environment, start and end events and work outside the shared path.
+Could one pass while the other stalls, or would you optimize different
+steps? If so, split them. A common worker alone cannot cover first use,
+steady use and a full rebuild. Preserve separate results and give an
+unmeasured workflow its own investigation when equivalence is uncertain.
 
 For each major workflow [set an objective](#set-objectives). For a healthy
 area specify the outcome and check to preserve. If evidence is thin, keep the
@@ -292,6 +300,10 @@ Challenge exclusions, especially checks standing in for major workflows,
 and demand the strongest counterexample to each claim of negligible gains.
 Check the substance of qualitative tradeoffs, numeric bounds and claims
 of immaterial impact under research exhausted. A filled field proves none of these.
+Challenge each shared objective with a case where the workflows diverge.
+For each numerical follow-up trigger check the source, uncertainty and
+what crossing it would change. Drop arbitrary cutoffs. Use a qualitative
+trigger or collect the missing evidence instead.
 Check whether a suggested follow-up was feasible during this run.
 Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
