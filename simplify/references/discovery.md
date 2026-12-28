@@ -1,8 +1,9 @@
 # Independent discovery
 
 Use the initial comparison below for substantial performance goals, such as halving wait time
-across workflows or redesigning a slow pipeline, and for requested plan
-comparisons. Scale to the question. A local cleanup, incidental timing
+across workflows or redesigning a slow pipeline, for requested plan
+comparisons and for explicit or automatically triggered architecture
+investigations. Scale to the question. A local cleanup, incidental timing
 check or routine resume needs no extra model. Reuse valid discovery on
 the same problem. For comparisons outside performance, substitute the
 requested measures of success. See [fresh search](#fresh-search) for later rounds.
@@ -30,8 +31,12 @@ requested measures of success. See [fresh search](#fresh-search) for later round
 
 ## Run independent investigations
 
-The driver investigates directly. For substantial performance work invite
-Gemini Neon in parallel when permitted and available. This is a separate
+The driver investigates directly. For architecture outside substantial
+performance work request one independent read-only design investigation
+under the [reviewer guidance](../../council/references/reviewers.md)
+when permitted and available. For substantial performance work invite
+Gemini Neon in parallel when permitted and available. Count an overlapping
+design and speed investigation once. This is a separate
 planning assignment. Keep Council and Review selection unchanged. Respect
 explicit model choices, restrictions and budget. Skip optional discovery
 partners when unavailable and disclose the gap. If a requested

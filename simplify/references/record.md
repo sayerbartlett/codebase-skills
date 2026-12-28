@@ -95,6 +95,9 @@ Mark later steps pending until due. Recheck affected items after changes.
   a concrete example and maintenance consequence. Each performance
   objective has a supported estimate, decisive investigation or proven
   limit. Any unresolved opportunity is reflected in the closing decision.
+- [ ] [Predictions](reporting.md#check-predictions) reconciled with results
+  and workload frequency. Relevant [failure tests](implementation.md#exercise-recovery),
+  matched controls and review of corrections cover the final change.
 - [ ] [Rounds and opportunities](reporting.md#rounds-and-opportunities)
   reflect the latest evidence, resource use, fresh searches or limitations,
   disposition of new leads and any pause. Check [counts and secondary results](reporting.md#show-what-the-run-covered)

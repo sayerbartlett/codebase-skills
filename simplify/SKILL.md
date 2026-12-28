@@ -29,6 +29,11 @@ after deployment. An explicit user format takes precedence.
   without committing permit only the requested edits and verification.
   If modes conflict, do not exceed the narrower scope. Resolve ambiguous
   delivery instructions before proceeding with any disputed action.
+- `$simplify --architecture` investigates the design of the application or
+  a named workflow in depth. Honor plain-language requests for the same
+  analysis. Compare alternatives independently and recommend a decision.
+  The flag changes depth only. Assessment stays read-only apart from the
+  ignored record. Full Stop and Full Send retain their usual boundaries.
 - `$simplify --resume` reopens the specified or uniquely matching run. Check
   [project memory](../council/references/memory.md) first. Resume under the
   current request's authority. A saved release mode cannot authorize delivery.
@@ -77,7 +82,7 @@ or `stash clear`. A failed, ambiguous or empty save must never trigger a restore
    Fix pre-existing bugs only when separately requested, after comparison,
    with distinct changes and regression tests, even under Full Send.
    Repair or undo regressions introduced by this run.
-4. For substantial speed work or a requested comparison use [independent
+4. For architecture investigations, substantial speed work or a requested comparison use [independent
    discovery](references/discovery.md) **before sharing proposed fixes**.
    Rank your own options first. [Test disputed assumptions](references/discovery.md#reconcile-before-implementation)
    and reconcile what remains achievable for each workflow into one roadmap.
@@ -105,8 +110,10 @@ skills. Preserve [retry and rollback limits](references/implementation.md#when-p
 
 ### Load detailed methods only when triggered
 
-- Use the [structural comparison](references/architecture.md) only for a material,
-  unsettled design decision. Skip it for settled or trivial work.
+- Use the [structural comparison](references/architecture.md) for
+  `--architecture` and automatically when a material design constraint
+  recurs or limits the best local fix. Check at entry and after each round.
+  Investigate within this run's authority and limits before proposing more work.
 - For a material change needing a separate rollout, migration or different
   guarantees, [prepare a proposal](references/modernization.md). Have the
   depth reviewer independently derive criteria before seeing recorded
@@ -147,6 +154,8 @@ recovery. Reconcile the [investigation counts and secondary results](references/
 with the roadmap and measurements. Highlight structural changes, the strongest behavioral tests,
 what reviewers caught, what remains uncertain and why work stopped.
 Justify numerical follow-up thresholds and give one recommendation.
+When a separate design investigation is the best next step, explain what it
+could decide and [offer a copyable command](references/reporting.md#recommend-architecture-mode).
 
 As the last step [generate and check](references/reporting.md#commands)
 the complete reply with `--check --links "$index" --reply`. Send its output

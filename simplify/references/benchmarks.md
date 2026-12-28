@@ -247,6 +247,17 @@ Rank by impact, frequency, risk and effort, using current evidence and
 returns from prior passes. One owner, fewer coordinated edits or safer
 retries can win without speed or line savings. Name the priority and why.
 
+When workloads differ, rank by expected benefit across actual use. Separate
+common and rare paths, sizes and user groups. Record the frequency source,
+window, eligible share and sample sizes. For each disjoint group multiply
+event count by eligible share and mean time saved per eligible event.
+Subtract extra work on other paths once. Use totals where available.
+Keep user wait, resource cost and tail risk separate. Never sum medians,
+percentiles or overlapping savings. Distinguish representative usage from
+background jobs and synthetic cases. With unknown frequencies show a
+break-even share or conditional ranking. Do not invent traffic or assume
+permission to collect it. Rare correctness risks can outweigh volume.
+
 - **Investigate structure now** when a material goal stays out of reach,
   local gains shrink against a significant gap, repeated attempts hit the
   same constraint, or redundant work, disproportionate coordination or an
@@ -313,6 +324,11 @@ For each numerical follow-up trigger check the source, uncertainty and
 what crossing it would change. Drop arbitrary cutoffs. Use a qualitative
 trigger or collect the missing evidence instead.
 Check whether a suggested follow-up was feasible during this run.
+Check the frequency assumptions behind priorities and reconcile material
+forecasts against measured outcomes, including losses and missing evidence.
+Challenge a generic rerun or no-action recommendation when a recurring
+constraint merits a [focused design decision](reporting.md#recommend-architecture-mode).
+Reject an architecture referral that just repeats settled work.
 Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
 correctness and release advice. For proposals, first [derive the criteria
@@ -337,6 +353,12 @@ alone does not invalidate it. For unavailable review follow the
 [reviewer rules](../../council/references/reviewers.md#selection).
 
 ## Learn from each pass
+
+Before trials freeze the prediction, revision, workload, unit, assumptions
+and uncertainty in the benchmark record. [Compare with observed results](reporting.md#check-predictions)
+on the same basis, including discarded trials. Preserve misses and unknowns.
+Carry the original prediction, outcome and revised assumption forward by
+workflow. On the next pass check for changed conditions before reusing it.
 
 Compare the gap with the last comparable run. Show movement in the original
 units, accounting for whether higher or lower is better. If variation can

@@ -77,6 +77,19 @@ and whether retries still recover. Moving validation past success, omitting
 a capacity check or returning stale data changes the contract. Keep designs
 that require a different contract as explicit alternatives for the owner.
 
+## Exercise recovery
+
+For changes to publication, acknowledgement, retries or recovery, exercise
+the affected boundaries in an authorized disposable environment. Inject
+transient and persistent failures before and after durable writes and
+visible success where applicable. Drive real orchestration with external
+effects disabled. Interrupt the dependency while preserving the state
+transitions under test. Check what users see, what survives restart, lost
+responses, repeated retries through exhaustion, superseding requests and
+eventual repair. Prove no duplicate or lost effects. Cover mixed versions
+and rollback for in-flight work. Reuse applicable tests. Name any untested
+boundary and hold the affected step if required proof is unavailable.
+
 ## Work in reversible waves
 
 Choose by value, dependency and risk. Batch related low-risk cleanup.
@@ -214,6 +227,15 @@ would be unsafe or the missing event cannot be observed locally.
   unverified edits and state exactly what evidence would reopen it.
 
 ## Final comparison
+
+Trace each finding through attempted fixes, including failed or reverted
+ones, to its final disposition. Reproduce the trigger against a
+[matched control](measurement.md#reconcile-failed-checks). Have independent
+review cover material corrections themselves, including changed tests,
+diagnostics or expected output. Check that the fix preserves the original
+guarantee. Reconcile the reviewed range with the exact final diff including
+merge resolutions. Reopen affected checks and review for uncovered changes
+under the existing limits. Never restart the review budget to clear a finding.
 
 Compare the complete scoped change from the original state, including tests,
 new files, deleted behavior and interactions across commits. Cover the full

@@ -198,8 +198,22 @@ class ReportTests(unittest.TestCase):
         threshold["condition"] = "over 1 s"
         self.assertIn("quote", self.cli(invalid=True))
 
+    def test_version_twelve_retains_plain_architecture_advice(self):
+        self.data.update(version=12, closing=dict(kind="architecture", reason="Two clients differ.",
+                                                prompt="Compare the two readers."))
+        del self.data["forecasts"]
+        archived = runpy.run_path(str(SCRIPT))["render"](self.data, check_archive=True)
+        for name, body in archived.items():
+            (self.folder / name).write_text(body)
+        self.cli("--check")
+        self.cli("--check-reply", str(self.chat))
+        self.assertIn("> Compare the two readers.", self.chat.read_text())
+        self.assertNotIn("Predictions and results", self.report.read_text())
+        self.assertIn("version 13", self.cli("--write", invalid=True))
+
     def test_version_eleven_preserves_the_original_reports(self):
         self.data.update(version=11)
+        del self.data["forecasts"]
         for row in self.data["investigations"]:
             del row["workflow"]
         del self.data["secondary"]
@@ -209,10 +223,11 @@ class ReportTests(unittest.TestCase):
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
         self.assertNotIn("**Investigations**", self.chat.read_text())
-        self.assertIn("version 12", self.cli("--write", invalid=True))
+        self.assertIn("version 13", self.cli("--write", invalid=True))
 
     def test_version_ten_keeps_its_original_evidence_and_field_set(self):
         self.data.update(version=10)
+        del self.data["forecasts"]
         for row in self.data["investigations"]:
             del row["workflow"]
         del self.data["secondary"]
@@ -225,10 +240,11 @@ class ReportTests(unittest.TestCase):
             (self.folder / name).write_text(body)
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
-        self.assertIn("version 12", self.cli("--write", invalid=True))
+        self.assertIn("version 13", self.cli("--write", invalid=True))
 
     def test_version_nine_remains_checkable_with_original_sharing_and_link_rules(self):
         self.data.update(version=9)
+        del self.data["forecasts"]
         for row in self.data["investigations"]:
             del row["workflow"]
         del self.data["secondary"]
@@ -243,7 +259,7 @@ class ReportTests(unittest.TestCase):
         draft = self.folder / "draft.md"
         draft.write_text(archived["chat.md"].replace("(final-report.md)", "(/project/final-report.md)"))
         self.cli("--check-reply", str(draft))
-        self.assertIn("version 12", self.cli("--write", invalid=True))
+        self.assertIn("version 13", self.cli("--write", invalid=True))
 
     def test_checked_reply_includes_every_section_and_only_verified_links(self):
         self.folder = self.folder / "Run (local)"
@@ -569,6 +585,27 @@ class ReportTests(unittest.TestCase):
         preview = self.cli()
         self.assertIn("Investigation open", preview)
         self.assertIn(trial["question"], preview)
+
+    def test_predictions_are_checked_separately_from_goals(self):
+        forecast = self.data["forecasts"].pop()
+        self.assertIn("check the forecast for Export", self.cli(invalid=True))
+        self.data["forecasts"].append(forecast)
+        forecast.update(workflow="Another export")
+        self.assertIn("link each forecast", self.cli(invalid=True))
+        forecast.update(workflow="Export", evidence="No samples yet.")
+        self.assertIn("measured result", self.cli(invalid=True))
+        forecast.update(outcome="pending", adjustment="Wait for ordinary hosted exports.")
+        self.cli("--write")
+        self.assertIn("No samples yet.", self.report.read_text())
+        forecast.update(prediction="6.2 s at entry", outcome="worse", evidence="Ten exports took 7 s each.",
+                        adjustment="Include the catalog rewrite next time.")
+        preview = self.cli("--write")
+        self.assertEqual(preview.count("**Forecast check**"), 1)
+        self.assertNotIn("**Estimate check**", preview)
+        self.assertIn("Expected 6.2 s at entry.", preview)
+        self.assertIn(forecast["adjustment"], preview)
+        self.assertIn("Competing estimates", self.report.read_text())
+        self.cli("--check-reply", str(self.chat))
 
     def test_independent_estimates_survive_the_summary(self):
         comparison = self.data["comparisons"][0]
@@ -954,6 +991,19 @@ class ReportTests(unittest.TestCase):
         self.data["goals"][1] = dict(stretch, display="chat")
         self.assertIn("multiple", self.cli(invalid=True))
 
+    def test_design_followup_offers_a_read_only_command_without_a_rollout_plan(self):
+        question = "Compare keeping the queue with generating pages on demand for older readers."
+        self.data.update(modernization=[], closing=dict(kind="design", reason="The workload changed.",
+                                                       prompt=question))
+        preview = self.cli("--write")
+        command = "> $simplify --architecture " + question
+        self.assertEqual(preview.count(command), 1)
+        self.assertIn(command, self.report.read_text())
+        self.cli("--check-reply", str(self.chat))
+        for prefix in ("$simplify --architecture ", "$full-send ", "$full-stop ", "Full Send "):
+            self.data["closing"]["prompt"] = prefix + question
+            self.assertIn("question only", self.cli(invalid=True))
+
     def test_advice_is_independent_of_proposals_and_survives_link_changes(self):
         self.data.update(rounds=self.data["rounds"][:1])
         preview = self.cli()
@@ -969,6 +1019,7 @@ class ReportTests(unittest.TestCase):
         closing = preview.split("### What I’d do next")[1].split("[Full report]")[0]
         self.assertIn(closing, self.report.read_text())
         self.assertIn(self.data["closing"]["prompt"], closing)
+        self.assertNotIn("$simplify --architecture", closing)
         self.assertGreater(preview.index(closing), preview.index(self.data["brief"]["proof"]))
         draft = self.folder / "draft.md"
         draft.write_text(preview)
@@ -986,7 +1037,7 @@ class ReportTests(unittest.TestCase):
     def test_blocker_precedes_optional_advice(self):
         self.data.update(delivery="held")
         case = self.recovery_example()
-        for kind in ("none", "rerun", "targeted", "architecture"):
+        for kind in ("none", "rerun", "targeted", "design", "architecture"):
             self.data["closing"]["kind"] = kind
             self.assertIn("blocker first", self.cli(invalid=True))
         self.data["closing"]["kind"] = "blocker"

@@ -22,6 +22,17 @@ hold the affected step and seek the missing decision.
 
 ## Reconcile failed checks
 
+For a suspected material regression or a claim that a failure predates
+the work, seek a matched control within this run's authority. Reuse valid
+evidence in assessment. In execution run the failing check on the untouched
+entry revision and candidate with equivalent data, runner, dependencies,
+startup state and clocks. If upstream changes landed, also compare the
+integrated candidate with that same upstream revision excluding this work.
+Keep the original result. Isolate merge interactions. If a matched control
+is unavailable, report attribution as unresolved. A shared failure still
+counts against the applicable gate. Before updating expected results,
+prove and independently review each intentional difference.
+
 For every failure keep the original result, conditions, cause or uncertainty,
 subsequent evidence and final disposition in the verification record. Check
 the final revision against the original rule. A passing retry counts only

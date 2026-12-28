@@ -22,6 +22,7 @@ NEXT_STEPS = {
     "none": "🟢 No further action",
     "rerun": "🔵 Run Simplify again",
     "targeted": "🟣 Pursue targeted optimization",
+    "design": "🟣 Run Simplify in architecture mode",
     "architecture": "🟡 Consider architectural modernization",
     "blocker": "🔴 Resolve a blocker first",
 }
@@ -30,6 +31,7 @@ OPENING = "**This run** — "
 INVESTIGATION = "**Further investigation** — "
 ARCHITECTURE = "**Architecture** — "
 COMPARISON = "**Estimate check** — "
+FORECAST = "**Forecast check** — "
 TIMING_WARNING = "🟠 **Timing uncertainty**"
 CEILINGS = {"standard": 1, "deep": 3, "autonomous": 6}
 OUTCOMES = {"achieved", "optimized", "improving", "approval needed", "research exhausted", "blocked"}
@@ -192,7 +194,7 @@ def next_step(item, delivery, blocked, plans, unfinished, version):
     if not isinstance(item, dict):
         raise ValueError("closing must be an object")
     kind = line(item.get("kind"), "closing.kind")
-    if kind not in NEXT_STEPS:
+    if kind not in NEXT_STEPS or (kind == "design" and version < 13):
         raise ValueError("closing needs one known kind")
     if blocked and kind != "blocker":
         raise ValueError("closing must address the blocker first")
@@ -209,7 +211,12 @@ def next_step(item, delivery, blocked, plans, unfinished, version):
     label = "🟣 Focused investigation warranted" if version >= 8 and kind == "targeted" else NEXT_STEPS[kind]
     parts = [NEXT_HEADING, f"**{label}** — {reason}"]
     if "prompt" in item:
-        parts.append(f"> {line(item['prompt'], 'closing.prompt')}")
+        prompt = line(item["prompt"], "closing.prompt")
+        if kind == "design":
+            if re.search(r"\$simplify\b|\bfull[- ](?:stop|send)\b|--architecture\b", prompt, re.I):
+                raise ValueError("write the design question only, the report supplies the command")
+            prompt = f"$simplify --architecture {prompt}"
+        parts.append(f"> {prompt}")
     if "prerequisite" in item:
         parts.append(f"**Needed first** — {line(item['prerequisite'], 'closing.prerequisite')}")
     return "\n\n".join(parts)
@@ -724,6 +731,40 @@ def workflow_coverage(data, goals):
     return table(["Workflow", "Source", "Coverage", "Reason or shared objective"], records)
 
 
+def forecast_evidence(data, objectives, detail, notes):
+    """Compare prior predictions without turning them into release criteria."""
+    forecasts = rows(data, "forecasts", "workflow prediction outcome evidence adjustment".split(),
+                     optional=True)
+    workflows = {g["name"] for g in objectives}
+    missing = {g["name"] for g in objectives if g["method"] == "estimate"}
+    seen = set()
+    for f in forecasts:
+        name, prediction, outcome = f["workflow"], f["prediction"], f["outcome"]
+        if name not in workflows:
+            raise ValueError("link each forecast to an engineering objective by workflow")
+        if (name, prediction) in seen:
+            raise ValueError(f"{name}: duplicate forecast")
+        seen.add((name, prediction))
+        missing.discard(name)
+        if outcome not in ("within", "better", "worse", "pending", "inconclusive"):
+            raise ValueError(f"{name}: unknown forecast outcome")
+        if not re.search(r"\d", prediction):
+            raise ValueError(f"{name}: include the numerical prediction")
+        if outcome in ("within", "better", "worse") and not re.search(r"\d", f["evidence"]):
+            raise ValueError(f"{name}: include the measured result for this forecast")
+    if missing:
+        raise ValueError("check the forecast for " + ", ".join(sorted(missing)))
+    if forecasts:
+        detail.extend(["### Predictions and results",
+                       table(["Workflow", "Predicted", "Outcome", "Evidence", "Next estimate"],
+                             (f.values() for f in forecasts))])
+    for f in forecasts:
+        if f["outcome"] in ("better", "worse"):
+            notes.append(f"{FORECAST}{f['workflow']} — Expected {f['prediction']}. "
+                         f"{f['evidence']} {f['adjustment']}")
+            break
+
+
 def engineering_evidence(data, goals, notes):
     """Keep uncertain estimates linked to the work that could resolve them."""
     objectives = [g for g in goals if g["kind"] == "engineering"]
@@ -788,13 +829,16 @@ def engineering_evidence(data, goals, notes):
     comparisons = rows(data, "comparisons", "workflow estimates assumption evidence conclusion".split(),
                        optional=True)
     workflows = {g["name"] for g in objectives}
+    if data["version"] >= 13:
+        forecast_evidence(data, objectives, detail, notes)
     for c in comparisons:
         if c["workflow"] not in workflows:
             raise ValueError("link each comparison to an engineering objective by workflow")
     if comparisons:
         first = comparisons[0]
         context = f"{first['assumption']} {first['evidence']} " if data["version"] >= 9 else ""
-        notes.append(f"{COMPARISON}{first['workflow']} — {context}{first['conclusion']}")
+        if not any(note.startswith(FORECAST) for note in notes):
+            notes.append(f"{COMPARISON}{first['workflow']} — {context}{first['conclusion']}")
         detail.extend(["### Competing estimates",
                        table(["Workflow", "Estimates", "Disputed assumption", "Evidence", "Conclusion"],
                              (c.values() for c in comparisons))])
@@ -814,6 +858,8 @@ def render(data, with_links=True, check_archive=False):
     version = data.get("version", 0) if isinstance(data, dict) else 0
     if type(version) is not int:
         raise ValueError("version must be an integer")
+    if version >= 13:
+        keys.append("forecasts")
     if version >= 12:
         keys.append("secondary")
     if version >= 11:
@@ -829,8 +875,8 @@ def render(data, with_links=True, check_archive=False):
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 12 and not (check_archive and (archived or 2 <= version <= 11)):
-        raise ValueError("use report version 12 for new results")
+    if version != 13 and not (check_archive and (archived or 2 <= version <= 12)):
+        raise ValueError("use report version 13 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
@@ -1124,7 +1170,7 @@ def check_reply(chat, draft, run=None):
             return lines[lines.index(NEXT_HEADING):]
 
         for row in chat.splitlines():
-            if row.startswith((INVESTIGATION, COMPARISON, ARCHITECTURE)) and row not in draft.splitlines():
+            if row.startswith((INVESTIGATION, COMPARISON, FORECAST, ARCHITECTURE)) and row not in draft.splitlines():
                 raise ValueError("reply omits the investigation or estimate check or architecture change")
             if row.startswith((TIMING_WARNING, "**Why I ", "**Decision**")) and row not in draft.splitlines():
                 raise ValueError("reply omits or changes the timing note or stopping reason")

@@ -1,8 +1,21 @@
 # Test a structural alternative
 
-Use only for the [material decisions](benchmarks.md#choose-where-to-focus)
-that could change the plan. Scale the comparison to the risk. In assessment
-give the ranked proof plan only.
+Enter on `--architecture` or a [material decision](benchmarks.md#choose-where-to-focus)
+that could change the plan. Check prior runs for recurring constraints,
+including different symptoms of the same design choice. If local gains
+keep stalling there, investigate it now before more cleanup. Reuse settled
+evidence after checking its assumptions. Work inside this run's limits.
+
+Give the driver and any permitted independent investigator the same
+[neutral brief](discovery.md). Have each rank designs before sharing
+solutions. Challenge the requested mechanism itself. For example, would
+avoiding the work dominate making each step faster? Reconcile competing
+assumptions with evidence. Disclose any missing independent perspective.
+Keep discovery distinct from the design challenge and final review.
+
+In assessment use available evidence for a recommendation and rank the
+tests that could reverse it. Reserve prototypes, fault injection and
+application changes for authorized execution.
 
 1. Start from the result and guarantees a fresh design must deliver. Trace
    the dominant work across producers, readers and failure paths. Separate
@@ -37,3 +50,11 @@ give the ranked proof plan only.
    Safely remove failed or inconclusive trials. Re-rank remaining designs.
    A prototype cannot qualify a release. For a material transition outside
    scope, [finish safe research and prepare the decision](modernization.md#finish-local-research).
+
+In the run's architecture record compare keeping the design, the best local
+change and the strongest structurally different alternative. Show affected
+users, expected net benefit, uncertainty, failure modes, compatibility,
+rollback and the decisive observation for each. Explain the choice and
+the strongest objection. If new scope or evidence warrants another design
+pass, [recommend it explicitly](reporting.md#recommend-architecture-mode).
+Never send the user back to repeat this comparison on unchanged evidence.

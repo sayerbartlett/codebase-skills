@@ -85,7 +85,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":12,
+  "version":13,
   "incidents":[],
   "thresholds":[],
   "closing":{
@@ -129,6 +129,9 @@ change. Use an empty `modernization` array when none qualifies.
     {"kind":"required","name":"Export","before":"8 s","observed":"better","entry":"met","change":"improved","result":"7 s","target":"≤9 s","gap":"2 s spare","status":"achieved","display":"detail"},
     {"kind":"stretch","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤6 s","gap":"Cut 1 s (14.3%)","status":"constrained","display":"chat"},
     {"kind":"engineering","name":"Export","before":"8 s","observed":"better","entry":"missed","change":"improved","result":"7 s","target":"≤7.2 s","gap":"0.2 s spare","status":"achieved","display":"chat","method":"estimate","basis":"Set before edits at revision B. Repeated layout took 1.1 s. Allowing 0.3 s for reuse gives 7.2 s.","confidence":"Moderate, based on local traces only.","test":"Time matched exports with shared layout and compare every page.","potential":"Further savings require old apps to read the updated catalog."}
+  ],
+  "forecasts":[
+    {"workflow":"Export","prediction":"7.0–7.4 s per 100 pages locally, frozen at B","outcome":"within","evidence":"7.0 s median in ten matched local exports.","adjustment":"Keep the local range. Hosted latency remains unknown."}
   ],
   "comparisons":[
     {"workflow":"Export","estimates":"Independent estimate 5.2 s, initial plan 7.2 s","assumption":"Can unchanged catalog pages skip a 2 s rewrite?","evidence":"Two older links broke when the rewrite was skipped.","conclusion":"Keeping the rewrite put the estimate at 7.2 s."}
@@ -290,6 +293,7 @@ Rank competing options in the detailed record. Avoid a second backlog in chat.
 | `none` | The requested work is complete. Explain why another pass has little value, including the largest remaining gap. Put the concrete trigger for revisiting it in `reopen`. Deployment housekeeping alone is insufficient. Omit any prompt. |
 | `rerun` | Run Simplify again. A broad, actionable opportunity remains after a real limit or scope boundary. Identify the new input or budget needed. Resume a paused record with its existing evidence and limits. |
 | `targeted` | Recommend a focused investigation when a worthwhile question remains beyond this run. Name the measured bottleneck, decisive test, missing input or scope boundary and what result would justify further work. |
+| `design` | Recommend [architecture mode](#recommend-architecture-mode) for an unresolved structural choice worth a separate investigation. A rollout proposal can come later. |
 | `architecture` | Consider architectural modernization. Cite a material tradeoff in a documented proposal. Explain why a smaller change falls short and what decision is due. |
 
 For a worthwhile follow-up include `closing.prompt`, one ready-to-copy
@@ -321,6 +325,30 @@ authority and never changes a release requirement. If unsupported, ask
 for the observation that would settle the decision without inventing
 a number. Check prose manually too. The script recognizes common numeric
 comparisons such as “above 4 s”. Keep background measurements in the scorecard.
+
+## Recommend architecture mode
+
+At every close ask whether an unresolved design decision now offers the
+highest return. Examples include repeated limits across runs, conflicting
+ownership or an expensive step whose necessity is unclear. Finish feasible
+analysis now. If a separate assessment is justified, choose `design` over
+a generic rerun or targeted prompt. Explain the evidence, why local changes
+fall short, what changed or prevented completion and what the answer would
+unlock. Use `design` even with an existing proposal when new evidence
+justifies reopening the comparison. Use `architecture` for a decision on
+an already assessed modernization proposal. Blockers
+still come first. If only approval or missing access is needed, name the
+prerequisite. Skip another design pass for a settled decision.
+
+For `design`, write **only the question
+or task** in `closing.prompt`. Name the workflow, alternatives, constraint
+and decision criterion. The report supplies the command in both replies.
+For example, after new evidence makes a previously excluded path relevant,
+
+> $simplify --architecture Compare keeping the export queue with generating pages on demand using the new traffic mix. Recommend a design only if older clients can still resume interrupted exports.
+
+This starts an assessment. Never append a delivery mode or imply that
+prototypes, migration or rollout have already been authorized.
 
 ## Show what the run covered
 
@@ -394,7 +422,7 @@ medians without raw data as context and mark the current result unverified.
 
 ## Attribute progress
 
-Use `version: 12`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 13`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -635,10 +663,29 @@ Use an empty array when there are none. Match `workflow` to an engineering
 goal name. Preserve the competing `estimates`, disputed `assumption`,
 decisive `evidence` or specific constraint and revised `conclusion`.
 State the surviving potential or what remains unknown. Chat includes
-the leading assumption, evidence and conclusion. Keep each short, name
+the leading assumption, evidence and conclusion unless a measured forecast
+surprise takes precedence. Keep each short, name
 the work being removed and give the observed effect or uncertainty.
 The reviewer checks
 completeness, arithmetic and whether the evidence supports the decision.
+
+## Check predictions
+
+Include `forecasts` for every engineering workflow using `estimate` and
+any material earlier prediction being revisited. Use an empty array when
+there are none. Order by impact. Match `workflow` to the engineering name.
+Copy the frozen numerical `prediction` with units, workload and revision.
+Keep different populations and clocks separate. Compare actuals with the
+prediction, independently of whether a goal was met.
+
+Use `outcome` of `within`, `better` or `worse` only with comparable measured
+`evidence` including the value, sample and variation. Use `pending` for
+missing results and `inconclusive` for noise or incomparable conditions.
+Explain the remaining proof. In `adjustment` give the changed assumption,
+future estimate or reason to keep it unresolved. Never rewrite an earlier
+forecast or use it as a release requirement. Record the learning in the
+[benchmark history](benchmarks.md#learn-from-each-pass). The detailed
+report shows every row. Chat highlights the leading better or worse result.
 
 ## Workflow inventory
 
