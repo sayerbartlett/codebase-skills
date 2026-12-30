@@ -41,6 +41,8 @@ Check for duplicate skills in any other locations your host reads.
 **Upgrading?** Streamline was called Simplify until December 2026. The new
 name avoids Claude Code's built-in `/simplify`. After pulling, run the installer
 with `--apply` again and delete the old `simplify` link from your skills folders.
+In projects with saved runs, rename `.simplify/` to `.streamline/` and update any
+ignore rules that name it.
 
 Open a new session in the project you want to work on. Use the skill picker
 to confirm you see this suite's description. Examples below use Codex's
