@@ -1,9 +1,9 @@
 # Project record
 
 Use one record per substantial task across all skills. Reuse the caller's
-location. Keep Streamline runs under `docs/simplification/<run>/` when project
+location. Keep Streamline runs under `docs/streamline/<run>/` when project
 documentation is appropriate, otherwise in a persistent gitignored
-`tmp/simplification/<run>/`. For other tasks prefer the repo's existing
+`tmp/streamline/<run>/`. For other tasks prefer the repo's existing
 `docs/plans/` convention or a gitignored `tmp/` directory. Use a unique
 date and scope for the run. Keep raw output, screenshots and private
 evidence in ignored project scratch only. Redact sensitive data.
