@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-SKILLS = ("brainstorm", "council", "full-send", "full-stop", "review", "simplify")
+SKILLS = ("brainstorm", "council", "full-send", "full-stop", "review", "streamline")
 
 
 def main():

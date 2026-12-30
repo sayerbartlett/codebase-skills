@@ -75,7 +75,7 @@ python3 codebase-skills/install.py --codex --claude --check
 For a cross-project question, start the agent in `fleet` and let it read the
 index. For example, ask “Which parts of the web app depend on the API's date
 format?” Give the agent access to the relevant checkouts. For work on one
-application, start in that application and run `$simplify`. If the session
+application, start in that application and run `$streamline`. If the session
 needs your home instructions, point it to the private `AGENTS.md` explicitly.
 Symlinking skills does not make those instructions global.
 

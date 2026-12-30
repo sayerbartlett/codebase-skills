@@ -38,11 +38,15 @@ The installer links the six folders under [Codex](https://developers.openai.com/
 files or links from another installation. Keep this checkout in place.
 Check for duplicate skills in any other locations your host reads.
 
+**Upgrading?** Streamline was called Simplify until December 2026. The new
+name avoids Claude Code's built-in `/simplify`. After pulling, run the installer
+with `--apply` again and delete the old `simplify` link from your skills folders.
+
 Open a new session in the project you want to work on. Use the skill picker
 to confirm you see this suite's description. Examples below use Codex's
-`$skill` syntax. In Claude Code start with `/simplify` and describe any
+`$skill` syntax. In Claude Code start with `/streamline` and describe any
 additional skill by name in the prompt, for example
-`/simplify --resume and use the full-stop skill to commit locally`.
+`/streamline --resume and use the full-stop skill to commit locally`.
 Check the selected skill if your host also has a command with that name.
 For other hosts see [the portable layout](#use-the-suite-in-another-environment).
 
@@ -52,7 +56,7 @@ Start a thread in the project you want to understand. Pick your preferred
 model and send this first.
 
 ```text
-$simplify
+$streamline
 ```
 
 You get a map of the application, a baseline scorecard, a ranked plan and
@@ -63,7 +67,7 @@ When you're ready to implement the plan, send this in the same thread or
 a new one in the same checkout.
 
 ```text
-$simplify --resume $full-stop
+$streamline --resume $full-stop
 ```
 
 The driver reads the saved state, checks what changed since the assessment,
@@ -71,7 +75,7 @@ and refreshes any affected evidence. It protects existing behavior with
 tests, simplifies in small steps, compares results against the original and
 commits verified changes locally. **Nothing is pushed or deployed.**
 
-To do both steps in a single run, start with `$simplify $full-stop`.
+To do both steps in a single run, start with `$streamline $full-stop`.
 
 ## Combine the skills
 
@@ -80,11 +84,11 @@ then choose where to stop. These are chat prompts for a skill-aware agent.
 
 | Send this | What happens |
 |---|---|
-| `$simplify the sync pipeline` | Trace one subsystem, measure wasted work and rank improvements. |
-| `$simplify --resume` | Reopen the saved assessment. A previous request to deploy stays in the past. |
-| `$simplify --resume $full-stop` | Continue from the saved record through verified local commits. |
-| `$simplify $full-stop` | Start fresh and go from assessment to local commits in one run. |
-| `$simplify $full-send` | Run the full process, then push, follow the project's deployment steps and verify the result. |
+| `$streamline the sync pipeline` | Trace one subsystem, measure wasted work and rank improvements. |
+| `$streamline --resume` | Reopen the saved assessment. A previous request to deploy stays in the past. |
+| `$streamline --resume $full-stop` | Continue from the saved record through verified local commits. |
+| `$streamline $full-stop` | Start fresh and go from assessment to local commits in one run. |
+| `$streamline $full-send` | Run the full process, then push, follow the project's deployment steps and verify the result. |
 | `$brainstorm Why does saving take 30 seconds?` | Measure the delay, compare approaches and recommend a plan. |
 | `$brainstorm Reduce the delay after saving. $full-stop` | Investigate the bottleneck, implement the chosen fix and commit locally. |
 | `$council Challenge this plan for offline sync.` | Ask for independent criticism before implementing anything. |
@@ -105,7 +109,7 @@ The model you start with is the **driver**. You choose where it stops.
                      │
                   Driver
         ┌────────────┴────────────┐
-    Simplify                 Brainstorm
+    Streamline               Brainstorm
         └────────────┬────────────┘
                      │
                    Plan        ←── Council
@@ -125,16 +129,16 @@ The model you start with is the **driver**. You choose where it stops.
 **Council** challenges the plan. **Review** checks the actual changes.
 The driver tests their claims and decides what to change. If a check fails,
 the driver fixes the issue and verifies it again before committing.
-Simplify requires an independent review of the combined changes before
+Streamline requires an independent review of the combined changes before
 implementation is complete.
 
-Simplify and Brainstorm stop at a report by default. Add Full Stop or
+Streamline and Brainstorm stop at a report by default. Add Full Stop or
 Full Send to implement the plan. If you already know what to build, you
 can use either delivery mode directly.
 
 ## What changes when you switch models?
 
-Try the same `$simplify $full-stop` request with different starting models.
+Try the same `$streamline $full-stop` request with different starting models.
 The launch choice changes who does the work and which outside perspective
 is useful. The verification requirements and local stopping point stay the same.
 
@@ -166,7 +170,7 @@ notes stay on that machine unless you transfer them separately.
 
 The scorecard separates production code from tests and records relevant
 costs, speed, complexity and behavioral checks. There is no deletion quota.
-Simplify stops when further changes lack enough demonstrated benefit to
+Streamline stops when further changes lack enough demonstrated benefit to
 justify their risk. It records confirmed existing bugs separately from
 suspicions. Fixing them takes a separate request. Any regression introduced
 by the run must be resolved.
@@ -178,18 +182,18 @@ loads. Preserve their names and contents so relative links resolve.
 
 | Skill | Role |
 |---|---|
-| [Simplify](simplify/SKILL.md) | Assess complexity and costs, protect behavior and simplify in waves. |
+| [Streamline](streamline/SKILL.md) | Assess complexity and costs, protect behavior and simplify in waves. |
 | [Brainstorm](brainstorm/SKILL.md) | Investigate a specific problem and compare solutions. |
 | [Council](council/SKILL.md) | Challenge a plan and select independent advisors. |
 | [Review](review/SKILL.md) | Check a diff, reproduce findings and challenge fixes. |
 | [Full Stop](full-stop/SKILL.md) | Verify and commit locally. |
 | [Full Send](full-send/SKILL.md) | Extend verified work through release and live checks. |
 
-The suite consists of instructions plus a [source inventory helper](simplify/scripts/scorecard.py)
+The suite consists of instructions plus a [source inventory helper](streamline/scripts/scorecard.py)
 that uses Git and Python 3. T3 Code can use its model catalog and delegation
 tools. Other hosts use their own supported reviewer tools. Access depends
 on the host, enabled providers and permissions. Copying the skills grants
-no model access or deployment credentials. Start with `$simplify` to check
+no model access or deployment credentials. Start with `$streamline` to check
 the setup before choosing an execution mode.
 
 ## Updating and removing the direct installation
