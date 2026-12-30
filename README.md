@@ -41,7 +41,8 @@ Check for duplicate skills in any other locations your host reads.
 **Upgrading?** Streamline was called Simplify until December 2026. The new
 name avoids Claude Code's built-in `/simplify`. After pulling, run the installer
 with `--apply` again and delete the old `simplify` link from your skills folders.
-In projects with saved runs, rename `.simplify/` to `.streamline/` and update any
+In projects with saved runs, rename `.simplify/` to `.streamline/` and the
+`simplification/` folder under `tmp/` or `docs/` to `streamline/`. Update any
 ignore rules that name it.
 
 Open a new session in the project you want to work on. Use the skill picker
@@ -165,7 +166,7 @@ a preference optional. The driver keeps final responsibility in every case.
 ## What survives a new thread?
 
 For a substantial run, the driver keeps a short `state.md` under
-`tmp/simplification/<run>/` or `docs/simplification/<run>/` in the target
+`tmp/streamline/<run>/` or `docs/streamline/<run>/` in the target
 project. It links the baseline, next action, decisions, evidence and review
 history. When several runs match, name the run you want to resume. Ignored
 notes stay on that machine unless you transfer them separately.
