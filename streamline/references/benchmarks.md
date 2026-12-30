@@ -10,7 +10,7 @@ On a fresh run follow the latest relevant links to [outstanding designs](#resume
 Never execute untrusted artifacts or assume prior permission.
 Use the project's established persistent benchmark location if available.
 Otherwise keep the original measurements and a living `benchmarks.md` index
-in a project-root `.simplify/` directory outside disposable run output.
+in a project-root `.streamline/` directory outside disposable run output.
 Link both from each run's `state.md`. Follow [project memory](../../council/references/memory.md)
 for privacy and write limits. Verify local files are ignored before writing.
 Do not overwrite existing ignore rules or include these files in release
