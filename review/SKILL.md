@@ -38,7 +38,7 @@ reviewers to trace callers independently and look for counterexamples,
 broken callers, data loss, regressions and avoidable complexity.
 Ask for stable finding IDs, file and line, impact,
 reproduction or proof, smallest remedy and verdict. Skip cosmetic nits.
-For a Simplify run supply the behavior inventory and original comparison
+For a Streamline run supply the behavior inventory and original comparison
 point. Check interactions across waves, including removed code and tests.
 
 ## Decide

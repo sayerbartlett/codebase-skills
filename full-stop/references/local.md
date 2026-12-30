@@ -2,7 +2,7 @@
 
 Use once under an explicit execution mode. The launching model owns
 investigation, implementation and decisions. The caller supplies the task
-method and scope. Keep its stronger testing requirements. For Simplify,
+method and scope. Keep its stronger testing requirements. For Streamline,
 apply the following checks within its waves and final pass, without starting
 a second planning or review cycle.
 
@@ -36,17 +36,17 @@ Reversible code removal and isolated rehearsals can stay in scope.
    inspect desktop and phone screenshots (about 1440 and 390 pixels) and
    exercise the interaction. For other work use direct observable evidence.
 3. Add focused regression tests for changed logic where useful. Copy or
-   layout may only need direct proof. Simplify requires baseline behavior
+   layout may only need direct proof. Streamline requires baseline behavior
    protection and comparative tests, with no test-count cap. Never weaken
    assertions or silently accept changed snapshots.
 4. Use [Review](../../review/SKILL.md) before consequential checkpoints
    (shared logic, data, permissions, synchronization, migrations or public
    interfaces). Batch low-risk work. Require an independent cumulative
-   review before completing any Simplify implementation or other substantial
+   review before completing any Streamline implementation or other substantial
    change. Routine isolated changes with direct proof can skip outside review.
    Record why. Reuse review covering the exact final scope and behavior.
    Re-prove fixes and resolve material issues before proceeding.
-5. Never make an empty commit or ship an intermediate wave. For Simplify,
+5. Never make an empty commit or ship an intermediate wave. For Streamline,
    checkpoint each proven wave locally, with cumulative review before the
    final checkpoint.
 

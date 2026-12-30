@@ -7,7 +7,7 @@ description: Use only when the user explicitly requests full send or $full-send 
 
 Require an affirmative instruction for this task. Discussion, examples,
 negation, saved state and ambiguous or conflicting modes never authorize
-release. If paired with a methodology like Simplify or Brainstorm, follow
+release. If paired with a methodology like Streamline or Brainstorm, follow
 that method once. Execute [local work](../full-stop/references/local.md)
 through its final verification. Honor reviewer preferences such as
 `$full-send with Sol`. Reuse existing task commits after checking scope,

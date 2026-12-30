@@ -1,0 +1,4 @@
+interface:
+  display_name: "Streamline"
+  short_description: "Rethink complex designs and find safe performance gains"
+  default_prompt: "Use $streamline to assess this application, challenge its design and rank safe improvements."

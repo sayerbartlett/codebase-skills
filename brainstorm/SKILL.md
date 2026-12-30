@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Develop and challenge a plan for a known problem or design decision. Use simplify to find unnecessary complexity or operating costs across a system.
+description: Develop and challenge a plan for a known problem or design decision. Use streamline to find unnecessary complexity or operating costs across a system.
 ---
 
 # Brainstorm

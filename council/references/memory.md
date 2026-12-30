@@ -1,7 +1,7 @@
 # Project record
 
 Use one record per substantial task across all skills. Reuse the caller's
-location. Keep Simplify runs under `docs/simplification/<run>/` when project
+location. Keep Streamline runs under `docs/simplification/<run>/` when project
 documentation is appropriate, otherwise in a persistent gitignored
 `tmp/simplification/<run>/`. For other tasks prefer the repo's existing
 `docs/plans/` convention or a gitignored `tmp/` directory. Use a unique
