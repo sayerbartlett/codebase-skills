@@ -2,7 +2,10 @@
 
 Follow [project memory](../../council/references/memory.md). Link the shared
 [project benchmarks](benchmarks.md) from the persistent run directory.
-For a small scope combine sections in one report
+Start `report.json` alongside `state.md`. Keep it current during the work.
+Every persisted run requires both plus generated `chat.md` and
+`final-report.md`, and `modernization.md` when proposals exist. Supporting
+notes cannot substitute for those files. For a small scope combine sections in one report
 with a short `state.md` entry point. For an application-wide effort use
 the following files as they become useful.
 
@@ -123,6 +126,9 @@ Mark later steps pending until due. Recheck affected items after changes.
   named alternatives for compatibility failures. Reconcile every exhausted
   diagnostic and show adverse observations in chat. Save the next test or
   reopening trigger in the [project record](benchmarks.md#resume-a-design).
+- [ ] Match every material deferred option in the roadmap, searches and
+  reviewer findings to the [design decisions](reporting.md#account-for-deferred-designs).
+  Include options that have no proposal yet. Resolve unexplained omissions.
 - [ ] Index, latest verified link and scorecard agree at handoff.
   [Generate and validate](reporting.md#commands) the report and any proposals. The
   [actual chat reply](#check-the-reply) conveys the decisions and evidence.
@@ -260,5 +266,7 @@ substitute a release recap. For a separate draft or any difference, run
 `--check-reply` on the exact intended message, including links. Checking
 `chat.md` against itself cannot validate a rewrite. On failure correct
 `report.json`, regenerate, check again and use the passing output. Compare
-the outgoing text one last time. Only an explicit user format overrides
-the default. Preserve warnings and decisions and disclose any manual check.
+the outgoing text one last time. Only an explicit format request for this
+run changes presentation. A saved preference never waives validation.
+For an incompatible requested format follow the [manual comparison](reporting.md#commands)
+after generating the complete report. Disclose missing evidence or checks.

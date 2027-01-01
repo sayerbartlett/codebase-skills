@@ -144,7 +144,10 @@ unprofitable or what actual boundary prevents it. No need to fill rounds.
 Use focused proof at intermediate checkpoints, including every required
 project check and review at its prescribed point. Reserve the full
 [cumulative comparison](implementation.md#final-comparison) and release
-preparation for the end. Reuse exact valid evidence. If the final review
+preparation for the end. Require the [report check](reporting.md#commands)
+before Full Send and again after the actual outcome. Record the command,
+revision, outcome and any remedy in the run record. Pre-release evidence
+cannot certify delivery. Reuse exact valid evidence. If the final review
 uncovers worthwhile work, return to the loop, recheck affected evidence
 and obtain the final verdict on the updated scope. Never ship per round.
 After a justified stop Full Send may ship complete verified improvements

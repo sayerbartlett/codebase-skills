@@ -845,6 +845,26 @@ def engineering_evidence(data, goals, notes):
     return detail, bool(pending)
 
 
+def deferred_designs(data, plans):
+    """Account for unresolved design choices even before they have a rollout plan."""
+    items = rows(data, "deferred", ["opportunity", "route", "evidence", "next"], optional=True)
+    proposals = {p["opportunity"] for p in plans}
+    routes = {}
+    for item in items:
+        name, route = item["opportunity"], item["route"]
+        if name in routes:
+            raise ValueError(f"duplicate deferred design: {name}")
+        if route not in ("study", "decision", "blocked", "settled"):
+            raise ValueError(f"{name}: unknown design route")
+        if route == "decision" and name not in proposals:
+            raise ValueError(f"{name}: a rollout decision needs a matching proposal")
+        routes[name] = route
+    missing = proposals - routes.keys()
+    if missing:
+        raise ValueError("record the design disposition for " + ", ".join(sorted(missing)))
+    return items, set(routes.values())
+
+
 def render(data, with_links=True, check_archive=False):
     text = ("summary since conditions verdict coverage challenge decision reopen "
             "verification delivery release links").split()
@@ -858,6 +878,8 @@ def render(data, with_links=True, check_archive=False):
     version = data.get("version", 0) if isinstance(data, dict) else 0
     if type(version) is not int:
         raise ValueError("version must be an integer")
+    if version >= 14:
+        keys.append("deferred")
     if version >= 13:
         keys.append("forecasts")
     if version >= 12:
@@ -875,8 +897,8 @@ def render(data, with_links=True, check_archive=False):
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 13 and not (check_archive and (archived or 2 <= version <= 12)):
-        raise ValueError("use report version 13 for new results")
+    if version != 14 and not (check_archive and (archived or 2 <= version <= 13)):
+        raise ValueError("use report version 14 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
@@ -899,6 +921,8 @@ def render(data, with_links=True, check_archive=False):
         brief_keys += ("validation", "review")
     if version >= 11:
         brief_keys += ("scale",)
+    if version >= 14:
+        brief_keys += ("discovery",)
     grouped = [g for g in goals if g["display"] == "timing"]
     if version >= 6 and grouped:
         if len(grouped) < 2:
@@ -908,6 +932,8 @@ def render(data, with_links=True, check_archive=False):
     brief = {k: line(data["brief"][k], f"brief.{k}") for k in brief_keys}
     if version >= 11:
         brief["progress"] += " " + brief["scale"]
+    if version >= 14:
+        brief["progress"] += "\n\n**What we learned** — " + brief["discovery"]
     if version >= 7:
         if info["summary"] == brief["impact"]:
             raise ValueError("brief.impact must explain the effect of the work")
@@ -933,6 +959,7 @@ def render(data, with_links=True, check_archive=False):
     if current:
         plan_fields["continuation"] = "Where to resume"
     plans = proposal_rows(data, plan_fields, current)
+    deferred, routes = deferred_designs(data, plans) if version >= 14 else ([], set())
     delivery = info["delivery"]
     if delivery not in DELIVERY or info["verdict"] not in ("stop", "continue", "pending"):
         raise ValueError("unknown delivery or review verdict")
@@ -1028,7 +1055,12 @@ def render(data, with_links=True, check_archive=False):
         unfinished = pending or "open" in research or "improving" in outcomes or info["verdict"] != "stop"
         if version >= 8 and "blocked" in research:
             unfinished = True
-        closing = next_step(data["closing"], delivery, held, plans, unfinished, version)
+        closing = next_step(data["closing"], delivery, held, plans,
+                            unfinished or bool(routes - {"settled"}), version)
+        if version >= 14:
+            needed = {"design": "study", "architecture": "decision"}.get(data["closing"]["kind"])
+            if needed and needed not in routes:
+                raise ValueError(f"link the recommendation to a deferred design routed to {needed}")
     revisit = f"**Revisit** — {info['reopen']}"
     if version >= 7 and data["closing"]["kind"] == "none":
         closing += f"\n\n{revisit}"
@@ -1092,6 +1124,10 @@ def render(data, with_links=True, check_archive=False):
               (t.values() for t in trials)),
     ])
     files = {}
+    if deferred:
+        parts.extend(["### Deferred design decisions",
+                      table(["Opportunity", "Disposition", "Evidence and constraint", "Next step or trigger"],
+                            (item.values() for item in deferred))])
     if plans:
         title = "### Modernization · separate approval needed" if legacy else "### Modernization proposals"
         parts.extend([title,
@@ -1230,7 +1266,7 @@ def check_index(text, data):
                 raise ValueError(f"{item['workflow']}: current benchmark cannot be an alias")
 
 
-def check_links(run, index, generated, data):
+def check_links(run, index, generated, data, *, before_push=False):
     """Check inline file links in the current handoff, without crawling their targets."""
     for source in [index, run / "state.md", *(run / name for name in generated)]:
         path = record_path(source)
@@ -1240,6 +1276,7 @@ def check_links(run, index, generated, data):
             text = re.split(r"(?im)^## +History *$", text, maxsplit=1)[0]
             check_index(text, data)
         text = re.sub(r"`[^`\n]*`", "", text)
+        targets = set()
         for dest in re.findall(r"\]\(([^)\n]*)\)", text):
             dest = re.sub(r"""[ \t]+(?:"[^"]*"|'[^']*')$""", "", dest.strip())
             if dest.startswith("<") and dest.endswith(">"):
@@ -1249,9 +1286,11 @@ def check_links(run, index, generated, data):
             if not dest or dest.lower().startswith(("https://", "http://", "mailto:", "#")):
                 continue
             try:
-                project_path(path.parent, unquote(dest.split("#")[0].split("?")[0]))
+                targets.add(project_path(path.parent, unquote(dest.split("#")[0].split("?")[0])))
             except ValueError as exc:
                 raise ValueError(f"{source}: {exc}") from exc
+        if before_push and source == run / "state.md" and run / "final-report.md" not in targets:
+            raise ValueError("link final-report.md from the run's state.md before pushing")
 
 
 def main():
@@ -1262,14 +1301,19 @@ def main():
     mode.add_argument("--check", action="store_true", help="check saved files against report.json")
     parser.add_argument("--links", type=Path, metavar="INDEX",
                         help="with --check, check current local file links from the project root")
-    parser.add_argument("--reply", action="store_true",
-                        help="with --check --links, print the verified reply with absolute report links")
+    stage = parser.add_mutually_exclusive_group()
+    stage.add_argument("--before-push", action="store_true",
+                       help="require current verified local reports before Full Send")
+    stage.add_argument("--reply", metavar="OUTCOME", choices=sorted(DELIVERY.keys() - {"pending"}),
+                       help="with --check --links, require the observed final outcome and print the reply")
     mode.add_argument("--check-reply", metavar="DRAFT", help="validate the complete reply in a draft path or -")
     args = parser.parse_args()
     if args.links and not args.check:
         parser.error("--links requires --check")
     if args.reply and not args.links:
         parser.error("--reply requires --check --links")
+    if args.before_push and not args.links:
+        parser.error("--before-push requires --check --links")
     path = Path(args.input)
     if args.input == "-" and (args.write or args.check or args.check_reply):
         parser.error("file operations require report.json")
@@ -1279,7 +1323,11 @@ def main():
         raw = sys.stdin.read() if args.input == "-" else path.read_text(encoding="utf-8")
         data = json.loads(raw, object_pairs_hook=unique_object)
         files = render(data, with_links=args.input != "-",
-                       check_archive=(args.check and not args.reply) or bool(args.check_reply))
+                       check_archive=(args.check and not (args.reply or args.before_push)) or bool(args.check_reply))
+        if args.before_push and (data["delivery"] != "local" or not data["activity"]["checkpoints"]):
+            raise ValueError("before pushing require local delivery with a verified checkpoint")
+        if args.reply and data["delivery"] != args.reply:
+            raise ValueError(f"record the actual delivery outcome {args.reply} before the final reply")
         if args.check_reply:
             draft = (sys.stdin.read() if args.check_reply == "-"
                      else Path(args.check_reply).read_text(encoding="utf-8"))
@@ -1291,7 +1339,7 @@ def main():
             if "modernization.md" not in files and path.with_name("modernization.md").exists():
                 raise ValueError("stale modernization.md, reconcile or archive the prior proposal")
             if args.links:
-                check_links(path.parent, args.links, files, data)
+                check_links(path.parent, args.links, files, data, before_push=args.before_push)
             for name, contents in files.items():
                 output = path.with_name(name)
                 if args.check:
@@ -1302,7 +1350,9 @@ def main():
                         draft = Path(tmp) / name
                         draft.write_bytes(contents.encode("utf-8"))
                         os.replace(draft, output)
-        if args.reply:
+        if args.before_push:
+            print("Verified local Streamline reports and links. Release approval remains separate.")
+        elif args.reply:
             reply = linked_reply(files["chat.md"], path.parent)
             check_reply(files["chat.md"], reply, path.parent)
             sys.stdout.write(reply)

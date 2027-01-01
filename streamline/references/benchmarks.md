@@ -328,6 +328,10 @@ Check the frequency assumptions behind priorities and reconcile material
 forecasts against measured outcomes, including losses and missing evidence.
 Challenge a generic rerun or no-action recommendation when a recurring
 constraint merits a [focused design decision](reporting.md#recommend-architecture-mode).
+Compare the independent leads, prior proposals and roadmap against every
+[deferred design](reporting.md#account-for-deferred-designs). Challenge a missing
+option or a bare claim that it requires a separate run. Check the structured
+report input against the evidence before endorsing completion.
 Reject an architecture referral that just repeats settled work.
 Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from

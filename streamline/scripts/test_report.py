@@ -198,7 +198,57 @@ class ReportTests(unittest.TestCase):
         threshold["condition"] = "over 1 s"
         self.assertIn("quote", self.cli(invalid=True))
 
+    def remove_v14_fields(self):
+        del self.data["brief"]["discovery"]
+        del self.data["deferred"]
+
+    def test_previous_report_is_readable_but_cannot_qualify_new_delivery(self):
+        self.remove_v14_fields()
+        self.data.update(version=13)
+        archived = runpy.run_path(str(SCRIPT))["render"](self.data, check_archive=True)
+        for name, body in archived.items():
+            (self.folder / name).write_text(body)
+        self.cli("--check")
+        self.cli("--check-reply", str(self.chat))
+        self.assertNotIn("**What we learned**", self.chat.read_text())
+        self.assertIn("version 14", self.cli("--check", "--links", "index.md", "--before-push",
+                                            cwd=self.folder, invalid=True))
+
+    def test_verified_local_record_required_before_push_and_updated_after(self):
+        (self.folder / "index.md").write_text("[Run](state.md)")
+        state = self.folder / "state.md"
+        state.write_text("Short notes only.")
+        args = ("--check", "--links", "index.md")
+        def preflight(invalid=False):
+            return self.cli(*args, "--before-push", cwd=self.folder, invalid=invalid)
+
+        self.cli("--write")
+        self.assertIn("link final-report.md", preflight(True))
+        state.write_text("[Report](final-report.md)")
+        self.assertIn("Verified local", preflight())
+        final = (*args, "--reply", "deployed")
+        self.assertIn("actual delivery", self.cli(*final, cwd=self.folder, invalid=True))
+        self.chat.write_text("Just a brief recap")
+        self.assertIn("stale chat.md", preflight(True))
+        self.cli("--write")
+        self.report.unlink()
+        self.assertIn("final-report.md", preflight(True))
+        self.cli("--write")
+        original = self.data["closing"]
+        self.data.update(delivery="pending", closing=dict(kind="targeted", reason="Waiting for results.",
+                                                         prompt="Check delivery status."))
+        self.assertIn("actual delivery", self.cli(*final, cwd=self.folder, invalid=True))
+        self.data.update(delivery="deployed", release="C deployed and verified.", closing=original)
+        self.assertIn("local delivery", preflight(True))
+        self.assertIn("stale", self.cli(*final, cwd=self.folder, invalid=True))
+        self.cli("--write")
+        reply = self.cli(*final, cwd=self.folder)
+        self.assertIn(self.data["brief"]["discovery"], reply)
+        self.assertIn("What we learned", self.report.read_text())
+        self.assertIn("Deployed and verified", reply)
+
     def test_version_twelve_retains_plain_architecture_advice(self):
+        self.remove_v14_fields()
         self.data.update(version=12, closing=dict(kind="architecture", reason="Two clients differ.",
                                                 prompt="Compare the two readers."))
         del self.data["forecasts"]
@@ -209,9 +259,10 @@ class ReportTests(unittest.TestCase):
         self.cli("--check-reply", str(self.chat))
         self.assertIn("> Compare the two readers.", self.chat.read_text())
         self.assertNotIn("Predictions and results", self.report.read_text())
-        self.assertIn("version 13", self.cli("--write", invalid=True))
+        self.assertIn("version 14", self.cli("--write", invalid=True))
 
     def test_version_eleven_preserves_the_original_reports(self):
+        self.remove_v14_fields()
         self.data.update(version=11)
         del self.data["forecasts"]
         for row in self.data["investigations"]:
@@ -223,9 +274,10 @@ class ReportTests(unittest.TestCase):
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
         self.assertNotIn("**Investigations**", self.chat.read_text())
-        self.assertIn("version 13", self.cli("--write", invalid=True))
+        self.assertIn("version 14", self.cli("--write", invalid=True))
 
     def test_version_ten_keeps_its_original_evidence_and_field_set(self):
+        self.remove_v14_fields()
         self.data.update(version=10)
         del self.data["forecasts"]
         for row in self.data["investigations"]:
@@ -240,9 +292,10 @@ class ReportTests(unittest.TestCase):
             (self.folder / name).write_text(body)
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
-        self.assertIn("version 13", self.cli("--write", invalid=True))
+        self.assertIn("version 14", self.cli("--write", invalid=True))
 
     def test_version_nine_remains_checkable_with_original_sharing_and_link_rules(self):
+        self.remove_v14_fields()
         self.data.update(version=9)
         del self.data["forecasts"]
         for row in self.data["investigations"]:
@@ -259,7 +312,7 @@ class ReportTests(unittest.TestCase):
         draft = self.folder / "draft.md"
         draft.write_text(archived["chat.md"].replace("(final-report.md)", "(/project/final-report.md)"))
         self.cli("--check-reply", str(draft))
-        self.assertIn("version 13", self.cli("--write", invalid=True))
+        self.assertIn("version 14", self.cli("--write", invalid=True))
 
     def test_checked_reply_includes_every_section_and_only_verified_links(self):
         self.folder = self.folder / "Run (local)"
@@ -267,7 +320,7 @@ class ReportTests(unittest.TestCase):
         (self.folder / "index.md").touch()
         (self.folder / "state.md").touch()
         chat = self.cli("--write")
-        args = ("--check", "--links", "index.md", "--reply")
+        args = ("--check", "--links", "index.md", "--reply", "local")
         reply = self.cli(*args, cwd=self.folder)
         self.assertIn("Run%20%28local%29/final-report.md", reply)
         self.assertNotIn(str(self.folder), chat)
@@ -275,7 +328,7 @@ class ReportTests(unittest.TestCase):
         for text in (chat, reply, reply.rstrip()):
             draft.write_text(text)
             self.cli("--check-reply", str(draft))
-        for section in ("progress", "scale", "validation", "review", "proof"):
+        for section in ("progress", "scale", "discovery", "validation", "review", "proof"):
             value = self.data["brief"][section]
             self.assertIn(value, reply)
             draft.write_text(reply.replace(value, ""))
@@ -991,7 +1044,23 @@ class ReportTests(unittest.TestCase):
         self.data["goals"][1] = dict(stretch, display="chat")
         self.assertIn("multiple", self.cli(invalid=True))
 
+    def test_deferred_design_cannot_disappear_or_end_with_no_action(self):
+        row = self.data["deferred"].pop()
+        self.assertIn("design disposition", self.cli(invalid=True))
+        self.data["deferred"] = [row, row]
+        self.assertIn("duplicate deferred", self.cli(invalid=True))
+        self.data["deferred"].pop()
+        for route in ("study", "decision", "blocked"):
+            row.update(route=route)
+            self.assertIn("unfinished work", self.cli(invalid=True))
+        row.update(route="settled")
+        self.cli("--write")
+        self.assertIn(row["next"], self.report.read_text())
+        self.data["closing"].update(kind="design", prompt="Compare design options.")
+        self.assertIn("routed to study", self.cli(invalid=True))
+
     def test_design_followup_offers_a_read_only_command_without_a_rollout_plan(self):
+        self.data["deferred"][0].update(route="study")
         question = "Compare keeping the queue with generating pages on demand for older readers."
         self.data.update(modernization=[], closing=dict(kind="design", reason="The workload changed.",
                                                        prompt=question))
@@ -1014,6 +1083,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("unexpected", self.cli(invalid=True))
         self.data["closing"] = {"kind": "architecture", "reason": "The rollout risks broken links."}
         self.assertIn("prompt", self.cli(invalid=True))
+        self.data["deferred"][0].update(route="decision")
         self.data["closing"]["prompt"] = "Compare upgrade options without changing any clients."
         preview = self.cli("--write")
         closing = preview.split("### What I’d do next")[1].split("[Full report]")[0]

@@ -12,8 +12,11 @@ Give a redesign the same consideration as a local improvement. Preserve
 behavior, appearance, data integrity, security, reliability and performance.
 Make the system easier to understand, change and operate. Treat line
 reduction as evidence, never a quota.
-Use the [verified visual reply](#final-reply) in every mode, including
-after deployment. An explicit user format takes precedence.
+The [verified report](#final-reply) is a deliverable in every mode.
+Saved preferences, previous turns on other tasks and general brevity
+instructions shape wording only. Only a direct format request for this
+run changes the chat presentation. It leaves the report and its checks
+intact. Do not ask the user to choose a format by default.
 
 ## Choose scope and authority first
 
@@ -53,7 +56,8 @@ or `stash clear`. A failed, ambiguous or empty save must never trigger a restore
 
 1. Read project rules. Start the [record](references/record.md) and
    [report data](references/reporting.md#input-example) once. Load only
-   relevant sections. Reuse what is already in context. Capture the starting
+   relevant sections. Create the actual report input at entry. Update it
+   after each round so the work survives a handoff. Capture the starting
    revision, dirty inputs and existing failures. Trace workflows, contracts,
    [rule owners](../council/references/memory.md#reuse-a-finding) and fragile
    dependencies. Define [acceptance](references/measurement.md#define-acceptance-conditions)
@@ -131,13 +135,17 @@ even with no diff. Code approval alone cannot close the run. Resolve
 credible leads in the loop before the [single delivery decision](references/cycles.md#one-delivery-decision).
 In execution, run a material, safe, authorized diagnostic within budget
 before deferring it. Require evidence for any claim of negligible remaining gain.
+Reconcile every material deferred design with the [decision table](references/reporting.md#account-for-deferred-designs).
 Reject a failed design at its own scope. A [practical limit](references/cycles.md#decide-what-remains)
 needs evidence across the workflow and an independent challenge.
 Never weaken a guarantee to hit a number.
 
 Personally complete the [checklist](references/record.md#completion-checklist),
 [reconcile failed checks](references/measurement.md#reconcile-failed-checks)
-and [validate and preview](references/reporting.md#commands) before release.
+and [generate and validate](references/reporting.md#commands) before release.
+For Full Send require a passing `--before-push` check on the final local
+record before approving any push or deployment. Include that result in
+the delivery decision. If it fails, fix it and recheck before proceeding.
 Hold affected steps immediately for missing proof or unmet prerequisites.
 In execution [investigate blocked releases](references/implementation.md#recover-a-blocked-release)
 even after acceptance retries run out. Before deferring for missing evidence,
@@ -157,9 +165,13 @@ Justify numerical follow-up thresholds and give one recommendation.
 When a separate design investigation is the best next step, explain what it
 could decide and [offer a copyable command](references/reporting.md#recommend-architecture-mode).
 
-As the last step [generate and check](references/reporting.md#commands)
-the complete reply with `--check --links "$index" --reply`. Send its output
-verbatim. Do not write a second summary. If anything changes, even a link,
+After delivery or a hold regenerate and [check](references/reporting.md#commands)
+the complete reply with `--check --links "$index" --reply "$outcome"`.
+Use the observed outcome independently of the saved report. Send its output
+verbatim by default. If anything changes, even a link,
 [validate the actual draft](references/record.md#check-the-reply) before
-sending. Fix errors in the source record and regenerate. Preserve explicit
-user format requests and disclose any check that could not run.
+sending. For a requested shorter reply, preserve the decision, risks,
+next step, any generated command verbatim and the full report link.
+Report any missing artifacts or failed
+checks explicitly, even after a successful release. Repair the report
+without repeating delivery. Never mark incomplete reporting complete.

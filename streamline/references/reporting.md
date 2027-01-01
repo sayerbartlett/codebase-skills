@@ -20,14 +20,38 @@ outside the standard library. Preview from the record before delivery.
 python3 "$skill/scripts/report.py" "$run/report.json"
 ```
 
-Generate and check the exact Markdown before delivery using the current
-status. After the final decision, including after deployment, update the
-evidence and repeat both commands. Use the second command's output as
-the final response with local report links ready to open.
+### Before Full Send
+
+After the final local checkpoint and independent verdict, set `delivery`
+to `local`. Describe only completed checks. Link `[Full report](final-report.md)`
+in the run's `state.md`. From the project root with the benchmark index
+in `index`, run both commands **before approving the push**.
 
 ```sh
 python3 "$skill/scripts/report.py" "$run/report.json" --write >/dev/null &&
-python3 "$skill/scripts/report.py" "$run/report.json" --check --links "$index" --reply
+python3 "$skill/scripts/report.py" "$run/report.json" --check --links "$index" --before-push
+```
+
+Require a zero exit. Inspect the generated summary and full report against
+the final reviewed scope. Record the revision and check result in the
+release decision. This check validates reports only. Confirm revision,
+evidence and authorization separately. Repeat if the candidate or evidence
+changes. Never push with missing or stale reports. On resuming after a
+push, verify the original preflight evidence and actual state, then repair
+any missing records before proceeding. Never simulate a past preflight.
+
+### Final outcome in every mode
+
+After the decision, hold or deployment update the source with the actual
+outcome. Set `outcome` independently from the actual evidence using the
+[delivery values](#field-rules). For example, use `deployed` after verifying
+a deployment. Never read this argument from the report. Regenerate and
+check again. Keep both commands even for a short reply. The second prints
+the final response with local links ready to open.
+
+```sh
+python3 "$skill/scripts/report.py" "$run/report.json" --write >/dev/null &&
+python3 "$skill/scripts/report.py" "$run/report.json" --check --links "$index" --reply "$outcome"
 ```
 
 For current handoffs verify the working directory is the project root.
@@ -61,21 +85,29 @@ Pass a draft path or `-` for standard input. Since version 10 only the
 generated text with either the original relative footer or the generated
 absolute footer is accepted. Earlier reports retain their original validation rules.
 Fix the source and repeat generation and checks on failure. The script
-cannot inspect a message once sent. When a user explicitly requests an
-incompatible format, check the generated report, compare the requested
-format manually against it and disclose that the final format differs.
+cannot inspect a message once sent. A saved style preference, an inferred
+preference or the effort required never excuses skipping these steps.
+Only a direct request for this run can change the final format. For an
+incompatible format, still generate and validate the complete reports,
+compare the requested reply manually against them and disclose that the
+format differs. Include the outcome, evidence, unresolved risks, next
+decision, any copyable command verbatim and report link. If a check remains impossible, identify it,
+its impact and the true delivery state in chat. A post-release reporting
+failure calls for repairing the record without repeating the release.
 
 ```sh
 python3 "$skill/scripts/report.py" "$run/report.json" --check-reply "$run/draft.md"
 ```
 
-For chat-only work pipe sanitized JSON to `python3 "$skill/scripts/report.py" -`
+For genuinely chat-only work such as a no-write assessment, pipe
+sanitized JSON to `python3 "$skill/scripts/report.py" -`
 without writing files. This prints the summary followed by the full record
 and proposals for inspection. Return the summary without file links. Include
 essential decisions, safety warnings and any requested detail inline.
-If Python is unavailable, use an authorized local interpreter when possible. Otherwise disclose the limitation and use the same structure and
-[manual checks](record.md#check-the-reply). Never claim automated validation
-you could not run.
+If Python is unavailable, use an authorized local interpreter when possible.
+Otherwise disclose the limitation and use the same structure and
+[manual checks](record.md#check-the-reply). Manual checks cannot replace the
+required Full Send preflight. Never claim automated validation you could not run.
 
 ## Input example
 
@@ -85,7 +117,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":13,
+  "version":14,
   "incidents":[],
   "thresholds":[],
   "closing":{
@@ -113,6 +145,7 @@ change. Use an empty `modernization` array when none qualifies.
     "impact":"A layout fix now applies to both, and local exports finished a second sooner.",
     "progress":"100 pages took 12 s originally, 8 s at entry and 7 s now. Live speed is unverified.",
     "scale":"Two layout implementations became one, removing 310 production lines.",
+    "discovery":"The remaining delay comes from rebuilding the catalog. Improving layout alone cannot reach the six-second goal.",
     "validation":"Interrupted exports resumed without skipping or repeating a page.",
     "review":"Reviewers asked for an older client check. Every original link opened on the final build.",
     "proof":"Local commit C passed 28 tests. Nothing shipped. Release needs a separate request."
@@ -150,6 +183,9 @@ change. Use an empty `modernization` array when none qualifies.
   "investigations": [
     {"workflow":"Export","question":"Can preview and export share layout rules?","evidence":"100 pages matched","decision":"Keep shared renderer","outcome":"achieved","next":"settled"},
     {"workflow":"Export","question":"Can we skip rewriting unchanged pages?","outcome":"research exhausted","next":"answered","diagnostic":"Replay both reader versions","evidence":"A new replay lost two older links","decision":"Reverted. The compatible alternative had no reliable additional gain."}
+  ],
+  "deferred": [
+    {"opportunity":"Versioned catalog","route":"settled","evidence":"Supporting both formats restored links but gave no reliable improvement.","next":"Recheck after older clients support both formats."}
   ],
   "modernization": [
     {
@@ -226,6 +262,12 @@ in the full report.
   reduction from comparable entry and final scans. Keep tests, generated
   files and unrelated changes separate. If no structural work was retained,
   give the scope investigated or the limitation. Avoid repeating round notes.
+- In `brief.discovery` explain the most consequential finding and how it
+  changed the decision. Favor a corrected assumption, rejected shortcut,
+  unexpected cost or newly exposed risk. If nothing surprising emerged,
+  say what the evidence established and where it stops. Avoid repeating
+  the opening or round list. Keep the health table, measurements and one
+  recommendation in the generated response.
 - Mark the most useful 2–4 goals `display: chat`, others `detail`.
   Include a representative engineering objective and material aspirations.
   For material performance work surface the leading engineering estimate,
@@ -326,6 +368,28 @@ for the observation that would settle the decision without inventing
 a number. Check prose manually too. The script recognizes common numeric
 comparisons such as “above 4 s”. Keep background measurements in the scorecard.
 
+## Account for deferred designs
+
+In `deferred` record each material structural option left for later, even
+without a proposal. Use an empty array only after checking prior runs,
+independent leads and the roadmap. Include every proposal under its exact
+`opportunity` name. For each state the decisive `evidence`, specific
+constraint and `next` test, decision or reopening condition.
+
+| Route | Disposition |
+|---|---|
+| `study` | A separate design comparison could change the decision. Explain what stopped this run and what new evidence or scope makes another pass valuable. |
+| `decision` | Research is sufficient for an owner decision. Link a matching proposal and specify the change in guarantees, cost or authority. |
+| `blocked` | Identify the missing prerequisite and who can provide it. |
+| `settled` | Evidence supports keeping the current design until a stated condition changes. |
+
+Resolve feasible work in this run. A deferred row cannot waive a required
+test or turn unfinished work into a justified stop. Keep every row in the
+full report and surface the highest priority in chat. Unresolved choices
+rule out `none`. Prioritize blockers and serious defects. Otherwise use
+`design` for a leading study and `architecture` for a leading owner
+decision. Explain any competing priority in the stopping decision.
+
 ## Recommend architecture mode
 
 At every close ask whether an unresolved design decision now offers the
@@ -422,7 +486,7 @@ medians without raw data as context and mark the current result unverified.
 
 ## Attribute progress
 
-Use `version: 13`. For each goal, record `observed` as `better`, `worse`,
+Use `version: 14`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -753,7 +817,8 @@ each row even when automated checks pass.
   `pending`). `decision` is the launching agent's rationale. `delivery` is
   `assessment`, `pending`, `held`, `local`, `no-change`, `pushed`, `deployed`,
   `paused` or `rolled-back`. Use `pending` while an authorized release is still
-  underway and `local` when the requested work ends locally. A completed
+  underway and `local` for a verified local finish or the Full Send check
+  before approval. After any push, `local` is no longer accurate. A completed
   local or no-change run also requires a stop verdict and all binding
   checks applicable to that scope. For partial
   delivery or missing proof use `held` and report actions already taken
