@@ -273,7 +273,8 @@ permission to collect it. Rare correctness risks can outweigh volume.
   [stopping decision](cycles.md#decide-what-remains).
 
 A shrinking diff cannot establish convergence. Keep independent gaps in
-view. In assessment rank the experiments without implementing them.
+view. In assessment rank the experiments and apply the
+[assessment trial boundaries](architecture.md#assessment-trials).
 
 ## Reassess open goals
 
@@ -292,7 +293,7 @@ attainability and risk. Revisit near misses where modest gains could matter.
 For each open goal record the remaining gap, what prior attempts actually
 ruled out, the strongest different approach, and the decision with evidence.
 Specify what would reopen a closed investigation. In assessment give the
-ranked proof plan.
+ranked proof plan and results of authorized trials.
 In execution run material safe checks now, including [isolated experiments](architecture.md).
 Reuse sound evidence and respect the [retry budget](implementation.md#when-proof-stalls).
 Never repeat failed work merely to fill a quota.
@@ -337,7 +338,8 @@ Require an explicit
 **continue** or **stop** verdict on investigation depth, separate from
 correctness and release advice. For proposals, first [derive the criteria
 independently](modernization.md#audit-research-coverage), then share the
-recorded dispositions. In assessment judge the proof plan.
+recorded dispositions. In assessment judge the proof plan and check whether
+a decisive trial that the user explicitly authorized was needlessly deferred.
 
 Ask the reviewer to check the whole requested scope against actual entry
 points, including untouched workflows, reused evidence and prior exclusions.

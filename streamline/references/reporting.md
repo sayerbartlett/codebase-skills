@@ -117,7 +117,7 @@ change. Use an empty `modernization` array when none qualifies.
 
 ```json
 {
-  "version":14,
+  "version":15,
   "incidents":[],
   "thresholds":[],
   "closing":{
@@ -486,7 +486,34 @@ medians without raw data as context and mark the current result unverified.
 
 ## Attribute progress
 
-Use `version: 14`. For each goal, record `observed` as `better`, `worse`,
+### Assessment reports
+
+For `delivery: assessment`, give the decision, the consequence for someone
+using the system, and the strongest finding or uncertainty first. Explain
+what needs approval now and what can wait. A completed investigation may
+find serious unresolved problems. Keep those two conclusions separate.
+
+Add a short `direction` to **every assessment goal only**. Use `name` for
+the capability, `result` for what the system does today and `direction` for
+the recommended action or a reason to retain it. For example, “Offline
+access”, “A partial download appears complete”, “Show missing pages before
+opening the file”. Preserve the source, prior observations, requirements
+and uncertainty in the evidence. Keep `before`, `entry`, `change` and
+`observed` for validation even when the table shows only current state.
+Never credit a prototype as shipped work.
+Use the decision field to explain the choice and its tradeoff, without
+repeating the round count. Keep actual implementation comparisons in the
+usual execution format.
+
+In any mode, if a visual executive report was requested or prepared, save
+it as `executive.html` beside the report and include
+`[Visual executive report](executive.html)` in `links`. Verify the artifact
+and inspect the generated reply for its direct link. A visual supplements
+the required report. No visual is required by default.
+
+### Goal evidence
+
+Use `version: 15`. For each goal, record `observed` as `better`, `worse`,
 `same` or `unclear` from the comparable primary observations in the
 goal's preferred direction. This describes the raw comparison. Use
 `worse` even for one slower comparable sample. With `change: unknown`
@@ -591,7 +618,10 @@ reviewer can catch criteria missing from both lists.
 
 Listing only restricted checks leaves local feasibility unaccounted for. Include
 a local result, blocker, open test or evidence that no useful isolated
-test exists. Assessment may list planned tests without running them.
+test exists. Assessments may list planned tests outside current authority.
+Report [authorized assessment trials](architecture.md#assessment-trials)
+separately from probes of existing behavior. Give the specific reason for
+any untested alternative that could change the decision.
 In `continuation` refer to the prior evidence or first attempt and the next
 test or reopening trigger. Keep `proof` for overall acceptance criteria.
 Describe the first decision outside authority in `approval`. State when

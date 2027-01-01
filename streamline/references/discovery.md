@@ -89,7 +89,9 @@ preserve both positions in [comparisons](reporting.md#engineering-evidence).
    measured work on the critical path. Check earlier reuse, overlapping
    stages, displaced cost and failure timing.
 2. Run the smallest permitted check that could distinguish the estimates.
-   In assessment use existing evidence and plan any execution-only trial.
+   In assessment use existing evidence, run any decisive, explicitly
+   authorized [assessment trial](architecture.md#assessment-trials) and
+   plan any execution-only trial.
    If blocked, identify the missing input and what outcome would decide it.
 3. Recompute the credible range with the disputed saving removed or
    bounded. Keep supported portions. Never average forecasts or turn

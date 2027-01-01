@@ -249,6 +249,8 @@ def decision_thresholds(data, closing, reopen):
 
 
 def decision_label(data, delivery):
+    if data.get("version", 0) >= 15 and delivery == "assessment":
+        return "Assessment decision"
     if data.get("version", 0) < 6 or delivery == "pending":
         return "Decision"
     count = len(data["rounds"])
@@ -257,7 +259,7 @@ def decision_label(data, delivery):
 
 
 def chat_report(info, brief, health, highlights, headline, activity, plans, with_links, takeaways, notes,
-                decision, closing):
+                decision, closing, *, assessment, visual):
     parts = [headline]
     if "impact" in brief:
         parts.extend([info["summary"], brief["progress"], activity])
@@ -269,11 +271,15 @@ def chat_report(info, brief, health, highlights, headline, activity, plans, with
         parts.append("\n".join(f"- **Round {i}** — {note}" for i, note in enumerate(takeaways, 1)))
     parts.extend(notes)
     result = "Before → now" if takeaways else "Result"
-    parts.append(table(["What we measured", result, "Goal", "Status"], highlights))
+    columns = (["Capability", "Current state", "Recommended direction", "Status"] if assessment
+               else ["What we measured", result, "Goal", "Status"])
+    parts.append(table(columns, highlights))
     if "timing" in brief:
         parts.append(f"{TIMING_WARNING} — † Slower sample, inconclusive. {brief['timing']}")
     parts.append(decision)
     links = ["[Full report](final-report.md)"]
+    if visual:
+        links.insert(0, "[Visual executive report](executive.html)")
     if plans:
         if not closing:  # Preserve archived reports.
             top = plans[0]
@@ -340,7 +346,8 @@ def activity_summary(activity, delivery, version):
         evidence.extend(["Architectural experiment", ref] for ref in experiments)
     totals = [f"{len(items)} {label}{'' if len(items) == 1 else 's'}"
               for items, label in ((checkpoints, "verified checkpoint"),
-                                   (experiments, "architectural experiment"))]
+                                   (experiments, "architectural experiment"))
+              if version < 15 or delivery != "assessment" or items]
     if version >= 9:
         changes = rows(activity, "architecture", ["change", "effect", "evidence"], optional=True)
         if changes and delivery in ("assessment", "no-change", "rolled-back"):
@@ -897,14 +904,17 @@ def render(data, with_links=True, check_archive=False):
     if version >= 6:
         keys.append("closing")
     fields(data, keys if legacy else keys + ["activity"], "report")
-    if version != 14 and not (check_archive and (archived or 2 <= version <= 13)):
-        raise ValueError("use report version 14 for new results")
+    if version != 15 and not (check_archive and (archived or 2 <= version <= 14)):
+        raise ValueError("use report version 15 for new results")
     audited = version >= 4
     current = version >= 3
     info = {name: line(data[name], name) for name in text}
     brief_keys = ("scope", "progress", "proof")
     history = rows(data, "history", "measure original prior entry final impact".split())
     goal_keys = "kind name result target gap status display".split()
+    assessment = version >= 15 and info["delivery"] == "assessment"
+    if assessment:
+        goal_keys.append("direction")
     if not archived:
         goal_keys.extend(["before", "entry", "change"])
     if audited:
@@ -1012,12 +1022,17 @@ def render(data, with_links=True, check_archive=False):
                 raise ValueError("distinguish failed goals by name for separate recovery records")
             prior[kind] = evidence
         label = STATUS[status] if archived else goal_label(goal, version)
+        if assessment and not adverse_signal(goal):
+            label = {"achieved": "🟢 Holds", "open": "🟡 Gap"}.get(status, STATUS[status])
         if blocker and archived:
             label = "🔴 " + status.capitalize()
         elif required_miss and not label.startswith("🔴"):
             label = "🔴 " + label.split(" ", 1)[1]
-        result = goal["result"] if archived else f"{goal['before']} → {goal['result']}"
-        groups[kind].append([goal["name"], result, goal["target"], goal["gap"], label])
+        result = goal["result"] if archived or assessment else f"{goal['before']} → {goal['result']}"
+        record = [goal["name"], result, goal["target"], goal["gap"], label]
+        if assessment:
+            record.insert(-1, goal["direction"])
+        groups[kind].append(record)
         if version >= 6 and goal["display"] == "timing":
             if (blocker or goal["observed"] != "worse" or goal["change"] not in ("unknown", "unchanged")
                     or status not in ("achieved", "open", "constrained", "practical limit")
@@ -1031,6 +1046,10 @@ def render(data, with_links=True, check_archive=False):
             if version >= 7:
                 label_kind = {"required": "Required", "stretch": "Aspiration", "engineering": "Objective"}[kind]
                 target = f"{label_kind} · {goal['target']}"
+            if assessment:
+                target = goal["direction"]
+                if kind == "required":
+                    label += " · Required"
             highlights.append([goal["name"], result, target, label])
 
     if version >= 7 and not groups["engineering"]:
@@ -1055,8 +1074,8 @@ def render(data, with_links=True, check_archive=False):
         unfinished = pending or "open" in research or "improving" in outcomes or info["verdict"] != "stop"
         if version >= 8 and "blocked" in research:
             unfinished = True
-        closing = next_step(data["closing"], delivery, held, plans,
-                            unfinished or bool(routes - {"settled"}), version)
+        unfinished = unfinished or bool(routes - {"settled"})
+        closing = next_step(data["closing"], delivery, held, plans, unfinished, version)
         if version >= 14:
             needed = {"design": "study", "architecture": "decision"}.get(data["closing"]["kind"])
             if needed and needed not in routes:
@@ -1070,10 +1089,21 @@ def render(data, with_links=True, check_archive=False):
         closing, thresholds = decision_thresholds(data, closing, info["reopen"])
     decision = f"**{decision_label(data, delivery)}** — {info['decision']}"
     labels = [DELIVERY[delivery]]
+    if assessment:
+        if not unfinished:
+            labels = ["Assessment complete"]
+        elif info["verdict"] != "stop" or "open" in research or "improving" in outcomes:
+            labels = ["Assessment in progress"]
+        elif data["closing"]["kind"] == "architecture":
+            labels = ["Assessment ready for decision"]
+        else:
+            labels = ["Assessment with open questions"]
     if blocked and delivery not in ("held", "rolled-back"):
-        labels.append("🔴 Unresolved checks")
+        labels.append("🔴 Unresolved system checks" if assessment else "🔴 Unresolved checks")
     if not blocked and groups["required"]:
-        if archived:
+        if assessment:
+            labels.append("🟢 Required checks pass in scope")
+        elif archived:
             labels.append("🟢 Required goals met")
         elif all(g["entry"] == "met" and not adverse_signal(g)
                  for g in goals if g["kind"] == "required"):
@@ -1084,7 +1114,7 @@ def render(data, with_links=True, check_archive=False):
         labels.append("🟡 Aspirations open" if version >= 7 else "🟡 Stretch goals open")
     if not blocked and any(g["kind"] == "engineering" and g["status"] not in ("achieved", "unverified")
                            for g in goals):
-        labels.append("🟡 Engineering objectives open")
+        labels.append("🟡 Capability gaps" if assessment else "🟡 Engineering objectives open")
     elif pending and not blocked:
         labels.append("🟡 Investigation open")
     headline = "**" + " · ".join(labels) + "**"
@@ -1092,7 +1122,7 @@ def render(data, with_links=True, check_archive=False):
     baseline = ["Prior / entry", "Final"] if same_start else ["Prior", "Entry → final"]
     parts = [
         headline, info["summary"], brief["progress"],
-        f"**Since last run** — {info['since']}", "### Changes and progress",
+        f"**Since last run** — {info['since']}", "### Historical evidence" if assessment else "### Changes and progress",
         table(["Measure", "Original", *baseline, "Impact"],
               ([h["measure"], h["original"], h["prior"],
                 h["final"] if same_start else f"{h['entry']} → {h['final']}", h["impact"]]
@@ -1100,10 +1130,11 @@ def render(data, with_links=True, check_archive=False):
     ]
     if version >= 12:
         parts.append(f"**Selection of secondary results** — {reason}")
+    columns = (["Capability", "Current state", "Target", "Margin or gap", "Recommended direction", "Status"]
+               if assessment else ["Workflow", "Result" if archived else "Before → now", "Target", "Margin or gap", "Status"])
     for kind, records in groups.items():
         if records:
-            parts.extend([f"### {titles[kind]}",
-                          table(["Workflow", "Result" if archived else "Before → now", "Target", "Margin or gap", "Status"], records)])
+            parts.extend([f"### {titles[kind]}", table(columns, records)])
     if version >= 8:
         parts.extend(evidence_tables)
         if version >= 9:
@@ -1163,7 +1194,8 @@ def render(data, with_links=True, check_archive=False):
     parts.append(info["links"])
     files["final-report.md"] = "\n\n".join(parts) + "\n"
     files["chat.md"] = chat_report(info, brief, health, highlights, headline, activity, plans, with_links,
-                                   takeaways, notes, decision, closing)
+                                   takeaways, notes, decision, closing, assessment=assessment,
+                                   visual=version >= 15 and "](executive.html)" in info["links"])
     return files
 
 
@@ -1172,7 +1204,7 @@ def linked_reply(chat, run):
     body, footer = chat.rstrip("\n").rsplit("\n", 1)
     def absolute(match):
         return "](" + quote((run.resolve() / match[1]).as_posix(), safe="/:") + ")"
-    footer = re.sub(r"\]\((final-report\.md|modernization\.md)\)", absolute, footer)
+    footer = re.sub(r"\]\((final-report\.md|modernization\.md|executive\.html)\)", absolute, footer)
     return f"{body}\n{footer}\n"
 
 
@@ -1268,6 +1300,13 @@ def check_index(text, data):
 
 def check_links(run, index, generated, data, *, before_push=False):
     """Check inline file links in the current handoff, without crawling their targets."""
+    if data.get("version", 0) >= 15:
+        visual = run / "executive.html"
+        if "](executive.html)" in generated["chat.md"].splitlines()[-1]:
+            if not record_path(visual).stat().st_size:
+                raise ValueError("empty executive.html")
+        elif visual.is_symlink() or visual.exists():
+            raise ValueError("include [Visual executive report](executive.html) in links")
     for source in [index, run / "state.md", *(run / name for name in generated)]:
         path = record_path(source)
         text = path.read_text(encoding="utf-8")

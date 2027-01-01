@@ -23,7 +23,10 @@ intact. Do not ask the user to choose a format by default.
 - `$streamline` assesses the whole application. A named path, workflow or cost
   question narrows scope. Include dependent behavior in proof. Keep proposed
   edits within scope. Assessment writes only the ignored project record.
-  No application edits, test changes, commits or deployment.
+  No application edits, test changes, commits or deployment. When the user
+  explicitly authorizes isolated synthetic experiments, run the smallest
+  [decisive trial](references/architecture.md#assessment-trials) within those
+  bounds before recommending implementation.
 - `$streamline $full-stop` runs through independently reviewed local checkpoints.
   `$streamline $full-send` ships only after the final cumulative comparison.
   Load the selected [Full Stop](../full-stop/SKILL.md) or
@@ -36,7 +39,8 @@ intact. Do not ask the user to choose a format by default.
   a named workflow in depth. Honor plain-language requests for the same
   analysis. Compare alternatives independently and recommend a decision.
   The flag changes depth only. Assessment stays read-only apart from the
-  ignored record. Full Stop and Full Send retain their usual boundaries.
+  ignored record and any explicitly authorized disposable trial. Full Stop
+  and Full Send retain their usual boundaries.
 - `$streamline --resume` reopens the specified or uniquely matching run. Check
   [project memory](../council/references/memory.md) first. Resume under the
   current request's authority. A saved release mode cannot authorize delivery.
@@ -154,6 +158,11 @@ when safe and authorized. Continue independent work. Apply
 the selected boundary and reopen affected checks after changes.
 
 ## Final reply
+
+For assessments, separate the investigation verdict from the state of the
+system. Lead with the decision and its practical consequence. Show current
+capabilities, gaps and recommended actions. Link any visual executive report
+directly in the verified reply.
 
 After the final decision or deployment, reconcile the index and records.
 Write the [plain-language opening](references/reporting.md#writing-for-chat)

@@ -40,7 +40,8 @@ time or cost. A ceiling never requires filling time or making edits.
 1. [Rank the whole scope](benchmarks.md#choose-where-to-focus), including
    untouched areas. State what would disprove the leading benefit.
 2. In execution, test, implement and verify in [reversible waves](implementation.md#work-in-reversible-waves).
-   In assessment, improve the evidence and proof plan without making changes.
+   In assessment, refine the proof plan and run only explicitly authorized
+   [assessment trials](architecture.md#assessment-trials) without project changes.
    Update the scorecard against both the prior checkpoint and the original.
 3. Reassess after meaningful changes or decisive negative evidence.
    Re-rank untouched areas, newly exposed costs and alternative designs.
@@ -65,7 +66,7 @@ work inside the dominant stage. Test the strongest safe alternative or
 bound its benefit. Record what ran, the result and the decision it changed.
 If blocked, record attempts, the specific constraint and what would reopen
 the question. If the budget interrupts actionable work, pause. In assessment
-describe the decisive test without expanding authority.
+report the decisive result or the exact boundary preventing the test.
 
 For a binding failure prioritize [release recovery](implementation.md#recover-a-blocked-release)
 over optional cleanup. Diagnostics are part of the affected round. Count

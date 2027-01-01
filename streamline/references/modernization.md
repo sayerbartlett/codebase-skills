@@ -18,7 +18,8 @@ run. An unfamiliar design or a missed stretch goal alone is insufficient.
    readers and migration rehearsals on synthetic data. Use authorized
    scratch space or a proven isolated sandbox with external effects off.
    Never assume a local command targets a disposable system. In assessment
-   describe the proof plan only.
+   give the proof plan and results of any explicitly authorized
+   [assessment trials](architecture.md#assessment-trials).
 3. Separate the improvement that can ship safely now from the change that
    needs a new decision. Continue independent work. If current acceptance
    depends on that change, hold the affected delivery. Never count a

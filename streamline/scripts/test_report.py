@@ -202,6 +202,76 @@ class ReportTests(unittest.TestCase):
         del self.data["brief"]["discovery"]
         del self.data["deferred"]
 
+    def assessment(self):
+        self.data.update(delivery="assessment", activity={
+            "checkpoints": [], "experiments": [], "maintenance": [], "architecture": []})
+        self.data["investigations"].pop(0)
+        for goal in self.data["goals"]:
+            goal["direction"] = "Test offline access with the network disabled."
+
+    def test_assessment_identifies_findings_and_links_the_visual(self):
+        self.assessment()
+        (self.folder / "index.md").touch()
+        (self.folder / "state.md").touch()
+        args = ("--check", "--links", "index.md", "--reply", "assessment")
+        self.cli("--write")
+        visual = self.folder / "executive.html"
+        visual.touch()
+        self.assertIn("executive.html", self.cli(*args, cwd=self.folder, invalid=True))
+        self.data["links"] += " · [Visual](executive.html)"
+        chat = self.cli("--write")
+        self.assertIn("Assessment complete", chat)
+        self.assertIn("Capability | Current state | Recommended direction", chat)
+        self.assertNotIn("Before → now", chat + self.report.read_text())
+        self.assertIn("Test offline access", chat)
+        self.assertIn("Recommended direction", self.report.read_text())
+        self.assertIn("empty executive.html", self.cli(*args, cwd=self.folder, invalid=True))
+        visual.write_text("<h1>Assessment</h1>")
+        reply = self.cli(*args, cwd=self.folder)
+        self.assertIn(f"]({visual.as_posix()})", reply.splitlines()[-1])
+        visual.unlink()
+        self.assertIn("executive.html", self.cli(*args, cwd=self.folder, invalid=True))
+        del self.data["goals"][0]["direction"]
+        self.assertIn("direction", self.cli(invalid=True))
+
+    def test_pending_decision_is_distinct_from_a_complete_assessment(self):
+        self.assessment()
+        self.data["deferred"][0]["route"] = "decision"
+        self.data["closing"] = dict(kind="architecture", reason="Older readers still need both formats.",
+                                    prerequisite="Approve a compatibility study.")
+        self.assertIn("Assessment ready for decision", self.cli())
+        self.data["deferred"][0]["route"] = "study"
+        self.data["closing"] = dict(kind="design", reason="Older readers need both formats.",
+                                    prompt="Compare reader compatibility.")
+        self.assertIn("Assessment with open questions", self.cli())
+
+    def test_complete_assessment_still_surfaces_a_failed_requirement(self):
+        self.assessment()
+        self.data["goals"][0].update(status="open", entry="missed", change="unchanged",
+                                     before="7 s", observed="same", target="≤5 s", gap="2 s over")
+        self.assertIn("blocker first", self.cli(invalid=True))
+        self.data["closing"] = dict(kind="blocker", reason="Export exceeded the limit.",
+                                    prompt="Investigate the slow export locally.")
+        chat = self.cli()
+        self.assertIn("Assessment complete · 🔴 Unresolved system checks", chat)
+        self.assertIn("🔴 Gap · Required", chat)
+        self.assertNotIn("verified checkpoints", chat)
+
+    def test_archive_preserves_version_fourteen_assessment(self):
+        self.assessment()
+        for goal in self.data["goals"]:
+            del goal["direction"]
+        self.data.update(version=14)
+        self.data["links"] += " · [Visual](executive.html)"
+        archived = runpy.run_path(str(SCRIPT))["render"](self.data, check_archive=True)
+        for name, body in archived.items():
+            (self.folder / name).write_text(body)
+        self.assertIn("Before → now", archived["chat.md"])
+        self.assertNotIn("executive.html", archived["chat.md"])
+        self.cli("--check")
+        self.cli("--check-reply", str(self.chat))
+        self.assertIn("version 15", self.cli("--write", invalid=True))
+
     def test_previous_report_is_readable_but_cannot_qualify_new_delivery(self):
         self.remove_v14_fields()
         self.data.update(version=13)
@@ -211,7 +281,7 @@ class ReportTests(unittest.TestCase):
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
         self.assertNotIn("**What we learned**", self.chat.read_text())
-        self.assertIn("version 14", self.cli("--check", "--links", "index.md", "--before-push",
+        self.assertIn("version 15", self.cli("--check", "--links", "index.md", "--before-push",
                                             cwd=self.folder, invalid=True))
 
     def test_verified_local_record_required_before_push_and_updated_after(self):
@@ -259,7 +329,7 @@ class ReportTests(unittest.TestCase):
         self.cli("--check-reply", str(self.chat))
         self.assertIn("> Compare the two readers.", self.chat.read_text())
         self.assertNotIn("Predictions and results", self.report.read_text())
-        self.assertIn("version 14", self.cli("--write", invalid=True))
+        self.assertIn("version 15", self.cli("--write", invalid=True))
 
     def test_version_eleven_preserves_the_original_reports(self):
         self.remove_v14_fields()
@@ -274,7 +344,7 @@ class ReportTests(unittest.TestCase):
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
         self.assertNotIn("**Investigations**", self.chat.read_text())
-        self.assertIn("version 14", self.cli("--write", invalid=True))
+        self.assertIn("version 15", self.cli("--write", invalid=True))
 
     def test_version_ten_keeps_its_original_evidence_and_field_set(self):
         self.remove_v14_fields()
@@ -292,7 +362,7 @@ class ReportTests(unittest.TestCase):
             (self.folder / name).write_text(body)
         self.cli("--check")
         self.cli("--check-reply", str(self.chat))
-        self.assertIn("version 14", self.cli("--write", invalid=True))
+        self.assertIn("version 15", self.cli("--write", invalid=True))
 
     def test_version_nine_remains_checkable_with_original_sharing_and_link_rules(self):
         self.remove_v14_fields()
@@ -312,7 +382,7 @@ class ReportTests(unittest.TestCase):
         draft = self.folder / "draft.md"
         draft.write_text(archived["chat.md"].replace("(final-report.md)", "(/project/final-report.md)"))
         self.cli("--check-reply", str(draft))
-        self.assertIn("version 14", self.cli("--write", invalid=True))
+        self.assertIn("version 15", self.cli("--write", invalid=True))
 
     def test_checked_reply_includes_every_section_and_only_verified_links(self):
         self.folder = self.folder / "Run (local)"
@@ -884,12 +954,15 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Mixed catalog formats", self.report.read_text(encoding="utf-8"))
         self.data["activity"]["experiments"] *= 2
         self.assertIn("duplicate", self.cli(invalid=True))
+        for goal in self.data["goals"]:
+            goal["direction"] = "Retest with a missing page."
         self.data.update(delivery="assessment", activity={"checkpoints": [], "experiments": [], "maintenance": [], "architecture": []})
         self.assertIn("implemented opportunities", self.cli(invalid=True))
         self.data["investigations"].pop(0)
         preview = self.cli()
         self.assertIn("Autonomous assessment", preview)
-        self.assertIn("0 verified checkpoints · 0 architectural experiments", preview)
+        self.assertNotIn("0 verified checkpoints", preview)
+        self.assertNotIn("0 architectural experiments", preview)
 
     def test_open_local_experiment_cannot_be_deferred_by_a_proposal(self):
         plan = self.data["modernization"][0]
@@ -1152,12 +1225,16 @@ class ReportTests(unittest.TestCase):
         for delivery in ("local", "no-change", "pushed", "deployed"):
             self.data.update(delivery=delivery)
             self.assertIn("unfinished", self.cli(invalid=True))
+        for goal in self.data["goals"]:
+            goal["direction"] = "Retest with a missing page."
         self.data.update(delivery="assessment", closing={
             "kind": "targeted", "reason": "Only the export replay remains.",
             "prompt": "Assess the offline export replay for bottlenecks without edits."})
         self.data["activity"]["checkpoints"] = []
         self.data["activity"]["architecture"] = []
-        self.cli()
+        self.assertIn("Assessment in progress", self.cli())
+        for goal in self.data["goals"]:
+            del goal["direction"]
         self.data.update(delivery="paused", verdict="continue",
                          decision="Time limit reached. Next test the offline replay.")
         preview = self.cli("--write")

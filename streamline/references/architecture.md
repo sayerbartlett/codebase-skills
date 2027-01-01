@@ -13,9 +13,25 @@ avoiding the work dominate making each step faster? Reconcile competing
 assumptions with evidence. Disclose any missing independent perspective.
 Keep discovery distinct from the design challenge and final review.
 
-In assessment use available evidence for a recommendation and rank the
-tests that could reverse it. Reserve prototypes, fault injection and
-application changes for authorized execution.
+## Assessment trials
+
+Use existing evidence by default. An assessment or architecture request
+alone grants no permission to prototype. When the user explicitly permits
+isolated synthetic experiments, identify the uncertainty most likely to
+change the recommendation. If a small disposable alternative can settle it
+safely, test it now within that permission. A probe of today's behavior
+establishes the problem only. Compare the proposed behavior on the same
+cases before claiming it solves the problem.
+
+Use ignored scratch, synthetic inputs and disabled external effects.
+Never modify the application, its tests, shared state or real data.
+Keep the trial separate from implementation and release evidence. Include
+a healthy control, a known failure and incomplete evidence where relevant.
+Report misses, false alarms and unknowns separately. State what the trial
+cannot establish. If blocked, name the specific missing authority, unsafe
+dependency or limit. If a trial would not affect the decision, explain why.
+
+## Compare alternatives
 
 1. Start from the result and guarantees a fresh design must deliver. Trace
    the dominant work across producers, readers and failure paths. Separate

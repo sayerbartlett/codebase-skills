@@ -107,7 +107,8 @@ Mark later steps pending until due. Recheck affected items after changes.
   against distinct decisions and comparable measurements. Every material miss links
   to an [architectural decision](cycles.md#decide-what-remains).
   Before completion no material, safe, authorized test remains. In assessment
-  check the proof plan instead.
+  check the proof plan and the results of any explicitly authorized
+  [assessment trials](architecture.md#assessment-trials).
 - [ ] Independent [depth and stopping verdict](benchmarks.md#challenge-assessment-depth)
   covers the full request, including untouched areas, the case for
   continuing and resolution of objections.
@@ -219,7 +220,7 @@ Quantify material findings. Distinguish fresh trials, earlier evidence,
 reversions and untested ideas. If no new experiment ran, explain why.
 For each material gap give the strongest alternative and decisive test,
 blocker or reopening condition. Group only shared decisions. In assessment
-give proposed tests. For [issues](#bug-findings) state impact,
+distinguish proposed tests from completed trials. For [issues](#bug-findings) state impact,
 evidence, action and reason. Separate suspicions and their next check.
 Group unchanged follow-ups with a shared reason. Link available tickets.
 For requested model comparisons show contributions and differences together.
